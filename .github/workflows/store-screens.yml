@@ -9,6 +9,7 @@ on:
   push:
     paths:
       - apps/player/scripts/store-screens.mjs
+      - apps/player/preview/**
       - .github/workflows/store-screens.yml
 
 permissions:
