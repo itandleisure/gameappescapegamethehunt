@@ -11,7 +11,16 @@ import { leeuwarden, leeuwardenPoints, PUZZLES, theHuntBase } from '../../../pac
 export type Scene = 'join' | 'teamphoto' | 'teamcode' | 'play' | 'task' | 'chat' | 'end';
 export type ImageKind = 'none' | 'normal' | 'huge' | 'tiny' | 'wide' | 'tall' | 'broken';
 
-export function currentScene(): { scene: Scene; img: ImageKind; long: boolean; code: boolean; video: boolean; news: number; realMap: boolean; store: boolean; lang: 'nl' | 'en' } {
+type SceneParams = { scene: Scene; img: ImageKind; long: boolean; code: boolean; video: boolean; news: number; realMap: boolean; store: boolean; lang: 'nl' | 'en' };
+let cached: SceneParams | null = null;
+
+/** De scène uit de URL, één keer gelezen: de app gaat daarna naar een ander adres zonder deze parameters. */
+export function currentScene(): SceneParams {
+  cached ??= readScene();
+  return cached;
+}
+
+function readScene(): SceneParams {
   const params = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
   return {
     scene: (params.get('scene') as Scene | null) ?? 'join',
