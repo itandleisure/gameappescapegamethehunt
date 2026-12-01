@@ -7,7 +7,8 @@ import { currentScene, previewGame, testImage } from '../scenes';
  * Schermvoorbeeld: vervangt src/services/game.ts. Zelfde functies, maar met
  * een nepserver in het geheugen en een spel in de toestand van de scène.
  */
-const { scene, img, long, code, video, news } = currentScene();
+const { scene, img, long, code, video, news, store, lang: teamLang } = currentScene();
+const en = teamLang === 'en';
 
 class PreviewBackend extends FakeBackend {
   override async serverTime() {
@@ -15,8 +16,8 @@ class PreviewBackend extends FakeBackend {
   }
 }
 
-const backend = new PreviewBackend(previewGame(scene, img, long, code, video), Date.now());
-backend.testMode = scene === 'play';
+const backend = new PreviewBackend(previewGame(scene, img, long, code, video, store), Date.now());
+backend.testMode = scene === 'play' && !store;
 backend.teamChat = scene === 'chat' || scene === 'play';
 let n = 0;
 /** Klok van de telefoon iets vooruitzetten, zodat de app meteen weer bij de server kijkt (nieuwsflitsen). */
@@ -42,21 +43,21 @@ export function onGameChange(watch: (controller: GameController | null) => void)
 let prepared: Promise<GameController | null> | null = null;
 async function prepare(): Promise<GameController | null> {
   if (scene === 'join') return null;
-  const teamName = long ? 'De Allerlangste Teamnaam Van Heel Nederland En Omstreken' : 'De Speurneuzen';
-  const controller = await GameController.join(deps, 'LWD001', teamName, 'nl', '+31 6 12345678');
+  const teamName = long ? 'De Allerlangste Teamnaam Van Heel Nederland En Omstreken' : en ? 'The Trackers' : 'De Speurneuzen';
+  const controller = await GameController.join(deps, 'LWD001', teamName, teamLang, '+31 6 12345678');
   if (scene === 'teamphoto') return controller;
   await controller.submitTeamPhoto(testImage(4000, 3000));
   if (scene === 'teamcode') return controller;
   await controller.start();
   if (scene === 'chat') {
     const lang = long ? ' Dit is een heel lang bericht om te zien of het netjes afbreekt op een klein scherm.'.repeat(4) : '';
-    backend.postChat('team-9', long ? 'De Allerlangste Teamnaam Van Heel Nederland En Omstreken' : 'De Wolven', `Wie heeft de sleutel al gevonden?${lang}`);
-    backend.postChat(null, null, 'Nog 20 minuten, zet hem op!');
-    backend.postChat('team-8', 'Vossen', 'Wij zitten bij de Oldehove 🦊');
+    backend.postChat('team-9', long ? 'De Allerlangste Teamnaam Van Heel Nederland En Omstreken' : en ? 'The Wolves' : 'De Wolven', `${en ? 'Who found the key already?' : 'Wie heeft de sleutel al gevonden?'}${lang}`);
+    backend.postChat(null, null, en ? '20 minutes left, go for it!' : 'Nog 20 minuten, zet hem op!');
+    backend.postChat('team-8', en ? 'Foxes' : 'Vossen', en ? 'We are at the Oldehove 🦊' : 'Wij zitten bij de Oldehove 🦊');
     await controller.refreshChat();
     if (long) for (let i = 1; i <= 12; i++) backend.postChat('team-8', 'Vossen', `Bericht ${i}`);
     await controller.refreshChat();
-    await controller.sendChat(long ? `Wij zijn er bijna!${lang}` : 'Wij zijn er bijna!');
+    await controller.sendChat(long ? `Wij zijn er bijna!${lang}` : en ? 'Almost there!' : 'Wij zijn er bijna!');
     if (long) backend.offline = true;
     else await controller.tick();
     return controller;

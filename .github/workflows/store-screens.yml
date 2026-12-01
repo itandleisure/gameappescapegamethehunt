@@ -1,0 +1,41 @@
+name: Storeschermafbeeldingen
+
+# Maakt de schermafbeeldingen voor de App Store (iPhone 6,9 inch) en Google
+# Play (telefoon 16:9), in het Nederlands en Engels, met de echte kaart.
+# Start met de hand via Actions → Storeschermafbeeldingen → Run workflow.
+# De plaatjes staan daarna bij de run onder Artifacts.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - apps/player/scripts/store-screens.mjs
+      - .github/workflows/store-screens.yml
+
+jobs:
+  store-screens:
+    name: Schermafbeeldingen maken
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @hunt/player exec playwright install --with-deps chromium
+      - name: Speler-app bouwen met voorbeelddata
+        working-directory: apps/player
+        run: npx expo export --platform web --clear --output-dir dist-screens
+        env:
+          SCREEN_PREVIEW: '1'
+          EXPO_NO_TELEMETRY: '1'
+      - name: Schermafbeeldingen
+        working-directory: apps/player
+        run: node scripts/store-screens.mjs store-screens
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: storeschermafbeeldingen
+          path: apps/player/store-screens/

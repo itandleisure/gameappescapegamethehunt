@@ -11,7 +11,7 @@ import { leeuwarden, leeuwardenPoints, PUZZLES, theHuntBase } from '../../../pac
 export type Scene = 'join' | 'teamphoto' | 'teamcode' | 'play' | 'task' | 'chat' | 'end';
 export type ImageKind = 'none' | 'normal' | 'huge' | 'tiny' | 'wide' | 'tall' | 'broken';
 
-export function currentScene(): { scene: Scene; img: ImageKind; long: boolean; code: boolean; video: boolean; news: number } {
+export function currentScene(): { scene: Scene; img: ImageKind; long: boolean; code: boolean; video: boolean; news: number; realMap: boolean; store: boolean; lang: 'nl' | 'en' } {
   const params = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
   return {
     scene: (params.get('scene') as Scene | null) ?? 'join',
@@ -23,6 +23,12 @@ export function currentScene(): { scene: Scene; img: ImageKind; long: boolean; c
     video: params.get('video') === '1',
     // Nieuwsflitsen: 1 = een flits onderin, 2 = alleen oudere flitsen (voor de lijst Nieuws).
     news: Number(params.get('news') ?? 0),
+    // De echte webkaart (heeft internet nodig), voor de schermafbeeldingen in de stores.
+    realMap: params.get('realmap') === '1',
+    // Storeschermafbeeldingen: geen testmodus en de trackvragen en extractiepunten op de kaart.
+    store: params.get('store') === '1',
+    // Taal van het team (nl of en), voor Engelse storeschermafbeeldingen.
+    lang: params.get('lang') === 'en' ? 'en' : 'nl',
   };
 }
 
@@ -61,7 +67,7 @@ export function previewImage(kind: ImageKind): string | undefined {
 }
 
 /** Het spel voor de scène: Leeuwarden uit de tests, met opdrachten die meteen in de lijst staan. */
-export function previewGame(scene: Scene, img: ImageKind, long: boolean, code = false, video = false): GamePackage {
+export function previewGame(scene: Scene, img: ImageKind, long: boolean, code = false, video = false, store = false): GamePackage {
   const game = composeGame(theHuntBase, [leeuwarden], { id: 'voorbeeld', version: 1 });
   const image = previewImage(img);
   const tasks: Task[] = game.tasks.map((t) => {
@@ -82,6 +88,12 @@ export function previewGame(scene: Scene, img: ImageKind, long: boolean, code = 
     then: [
       ...[...PUZZLES.map((p) => p.id), 'fotomissie'].map((task) => ({ kind: 'show' as const, select: { task }, on: 'list' as const })),
       { kind: 'show', select: { task: 'start' }, on: 'map' },
+      ...(store
+        ? [
+            { kind: 'show' as const, select: { tag: 'track' }, on: 'map' as const },
+            { kind: 'show' as const, select: { tag: 'extractie' }, on: 'map' as const },
+          ]
+        : []),
       { kind: 'show', select: { task: 'extractie-a' }, on: { playground: 'extractiepunt' } },
       ...(code ? [{ kind: 'show' as const, select: { task: 'extractie-hint' }, on: { playground: 'extractiepunt' } }] : []),
       ...(long ? [{ kind: 'message' as const, text: { nl: LONG, en: LONG } }] : []),
