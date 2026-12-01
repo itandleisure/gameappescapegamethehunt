@@ -14,7 +14,7 @@ export const sl: Messages = {
   'style_toner-kleur': 'Toner z barvo',
   style_kleur: 'Barvni',
   style_spel: 'Zemljevid igre',
-  phone: 'Telefonska številka',
+  phone: 'Telefonska številka (neobvezno)',
   phoneHint: 'Da vas lahko vodja igre med igro po potrebi pokliče.',
   errorPhone: 'Vnesite veljavno telefonsko številko.',
   teamPhotoTitle: 'Fotografija ekipe',

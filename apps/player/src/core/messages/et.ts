@@ -14,7 +14,7 @@ export const et: Messages = {
   'style_toner-kleur': 'Toner värviga',
   style_kleur: 'Värviline',
   style_spel: 'Mängukaart',
-  phone: 'Telefoninumber',
+  phone: 'Telefoninumber (valikuline)',
   phoneHint: 'Et mängujuht saaks teile vajaduse korral mängu ajal helistada.',
   errorPhone: 'Sisestage kehtiv telefoninumber.',
   teamPhotoTitle: 'Meeskonnafoto',

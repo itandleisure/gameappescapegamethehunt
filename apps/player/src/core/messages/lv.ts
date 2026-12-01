@@ -14,7 +14,7 @@ export const lv: Messages = {
   'style_toner-kleur': 'Toner ar krāsām',
   style_kleur: 'Krāsaina',
   style_spel: 'Spēles karte',
-  phone: 'Tālruņa numurs',
+  phone: 'Tālruņa numurs (nav obligāts)',
   phoneHint: 'Lai spēles vadītājs vajadzības gadījumā varētu jums piezvanīt spēles laikā.',
   errorPhone: 'Ievadiet derīgu tālruņa numuru.',
   teamPhotoTitle: 'Komandas foto',

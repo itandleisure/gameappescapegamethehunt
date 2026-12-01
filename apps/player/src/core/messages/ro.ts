@@ -14,7 +14,7 @@ export const ro: Messages = {
   'style_toner-kleur': 'Toner color',
   style_kleur: 'Color',
   style_spel: 'Harta jocului',
-  phone: 'Număr de telefon',
+  phone: 'Număr de telefon (opțional)',
   phoneHint: 'Ca organizatorul să vă poată suna în timpul jocului, dacă este nevoie.',
   errorPhone: 'Introduceți un număr de telefon valid.',
   teamPhotoTitle: 'Fotografia echipei',

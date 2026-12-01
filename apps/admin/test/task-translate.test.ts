@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { theHuntBase } from '../../../packages/engine/test/fixtures/the-hunt.js';
 import type { TranslationRow } from '../src/lib/game-model.js';
 import { taskToForm, type TaskForm } from '../src/lib/task-form.js';
-import { applyTranslations, missingPerTask, newTranslationRows, sourceLanguage, taskLanguageStates, translationJob } from '../src/lib/task-translate.js';
+import { applyTranslations, missingPerTask, newTranslationRows, otherKeys, sourceLanguage, taskLanguageStates, translationJob } from '../src/lib/task-translate.js';
 
 const form = (patch: Partial<TaskForm> = {}): TaskForm => ({
   ...taskToForm(theHuntBase.tasks[0]!),
@@ -93,5 +93,24 @@ describe('vertaalstatus per opdracht', () => {
     ];
     expect(taskLanguageStates(rows, 'a', 'nl', ['nl', 'en', 'de', 'es'])).toEqual({ nl: 'done', en: 'done', de: 'partial', es: 'none' });
     expect(taskLanguageStates(rows, 'leeg', 'nl', ['en'])).toEqual({ en: 'done' });
+  });
+});
+
+describe('berichten van spelregels, eindes en tabbladen vertalen', () => {
+  it('vindt lege vertalingen per regel en maakt rijen voor die regel', () => {
+    const row = (entity: TranslationRow['entity'], entity_id: string, field: string, lang: string, text: string): TranslationRow => ({ entity, entity_id, field, lang, text });
+    const rows = [
+      row('rule', 'tijdlijn-10', 'message.0', 'nl', 'Er zijn 10 minuten verstreken.'),
+      row('rule', 'finale', 'message.0', 'nl', 'Super!'),
+      row('rule', 'finale', 'message.0', 'en', 'Great!'),
+      row('ending', 'ontsnapt', 'title', 'nl', 'Gefeliciteerd!'),
+      row('task', 'tijdlijn-10', 'title', 'nl', 'Opdracht met dezelfde sleutel'),
+    ];
+    expect(otherKeys(rows, 'rule')).toEqual(['finale', 'tijdlijn-10']);
+    const todo = missingPerTask(rows, otherKeys(rows, 'rule'), 'nl', ['en'], 'rule');
+    expect(Object.fromEntries(todo)).toEqual({ 'tijdlijn-10': { 'message.0': 'Er zijn 10 minuten verstreken.' } });
+    const fresh = newTranslationRows(rows, 'tijdlijn-10', { en: { 'message.0': '10 minutes have passed.' } }, 'rule');
+    expect(fresh).toEqual([row('rule', 'tijdlijn-10', 'message.0', 'en', '10 minutes have passed.')]);
+    expect(missingPerTask(rows, ['ontsnapt'], 'nl', ['en'], 'ending').get('ontsnapt')).toEqual({ title: 'Gefeliciteerd!' });
   });
 });

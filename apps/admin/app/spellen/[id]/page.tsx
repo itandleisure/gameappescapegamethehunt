@@ -5,7 +5,7 @@ import { CompositionError } from "@hunt/engine";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import type { LayerRows } from "@/lib/game-model";
+import type { LayerRows, TranslationRow } from "@/lib/game-model";
 import {
   loadBaseVersions,
   loadChain,
@@ -29,7 +29,7 @@ import {
 import { tKey } from "@/lib/i18n";
 import { useLanguage } from "@/lib/language";
 import { supabase } from "@/lib/supabase";
-import { missingPerTask, newTranslationRows, sourceLanguage, taskLanguageStates } from "@/lib/task-translate";
+import { missingPerTask, newTranslationRows, OTHER_ENTITIES, otherKeys, sourceLanguage, taskLanguageStates } from "@/lib/task-translate";
 import { PartialTranslation, translateTexts } from "@/lib/translate-client";
 
 const LAYER_LABEL = {
@@ -367,32 +367,42 @@ export default function GamePage() {
   const source = sourceLanguage(base.game.languages, base.game.default_language);
   const targets = base.game.languages.filter((l) => l !== source);
 
-  /** Basisspel: alle lege vertalingen van alle opdrachten vullen vanuit het Nederlands. */
+  /**
+   * Basisspel: alle lege vertalingen vullen vanuit het Nederlands. Eerst de
+   * opdrachten, daarna de berichten van de spelregels, de eindes en de
+   * tabbladen: die ziet het team ook in zijn eigen taal.
+   */
   const doTranslateAll = async () => {
-    const todo = missingPerTask(base.translations, tasks.map((tk) => tk.key), source, targets);
+    const jobs: { entity: TranslationRow["entity"]; key: string; texts: Record<string, string> }[] = [];
+    const taskTodo = missingPerTask(base.translations, tasks.map((tk) => tk.key), source, targets);
+    for (const tk of tasks) if (taskTodo.has(tk.key)) jobs.push({ entity: "task", key: tk.key, texts: taskTodo.get(tk.key)! });
+    for (const entity of OTHER_ENTITIES) {
+      const todo = missingPerTask(base.translations, otherKeys(base.translations, entity), source, targets, entity);
+      for (const [key, texts] of todo) jobs.push({ entity, key, texts });
+    }
     setErrors([]);
     setNotice(null);
-    if (todo.size === 0) {
+    if (jobs.length === 0) {
       setNotice(t("Alle opdrachten zijn al vertaald."));
       return;
     }
-    const order = tasks.map((tk) => tk.key).filter((k) => todo.has(k));
+    const order = jobs;
     setBusy(true);
     setBulk({ done: 0, total: order.length });
     let added = 0;
     try {
-      for (const [i, key] of order.entries()) {
+      for (const [i, job] of order.entries()) {
         let result;
         let partial: PartialTranslation | null = null;
         try {
-          result = await translateTexts(source, targets, todo.get(key)!);
+          result = await translateTexts(source, targets, job.texts);
         } catch (err) {
           if (!(err instanceof PartialTranslation)) throw err;
           // Wat wel gelukt is opslaan, daarna stoppen met de melding.
           result = err.translations;
           partial = err;
         }
-        const rows = newTranslationRows(base.translations, key, result);
+        const rows = newTranslationRows(base.translations, job.key, result, job.entity);
         if (rows.length) {
           const { error } = await supabase()
             .from("translations")

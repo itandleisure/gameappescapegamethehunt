@@ -14,7 +14,7 @@ export const mt: Messages = {
   'style_toner-kleur': 'Toner bil-kulur',
   style_kleur: 'Bil-kulur',
   style_spel: 'Mappa tal-logħba',
-  phone: 'Numru tat-telefon',
+  phone: 'Numru tat-telefon (mhux obbligatorju)',
   phoneHint: 'Biex il-kap tal-logħba jkun jista’ jċemplilkom waqt il-logħba jekk ikun meħtieġ.',
   errorPhone: 'Daħħlu numru tat-telefon validu.',
   teamPhotoTitle: 'Ritratt tat-tim',

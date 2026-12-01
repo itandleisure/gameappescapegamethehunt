@@ -14,7 +14,7 @@ export const fr: Messages = {
   'style_toner-kleur': 'Toner en couleur',
   style_kleur: 'Couleur',
   style_spel: 'Carte du jeu',
-  phone: 'Numéro de téléphone',
+  phone: 'Numéro de téléphone (facultatif)',
   phoneHint: 'Pour que le maître du jeu puisse vous appeler pendant le jeu si nécessaire.',
   errorPhone: 'Saisissez un numéro de téléphone valide.',
   teamPhotoTitle: "Photo d'équipe",

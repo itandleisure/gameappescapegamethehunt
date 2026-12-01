@@ -14,7 +14,7 @@ export const hu: Messages = {
   'style_toner-kleur': 'Toner színekkel',
   style_kleur: 'Színes',
   style_spel: 'Játéktérkép',
-  phone: 'Telefonszám',
+  phone: 'Telefonszám (nem kötelező)',
   phoneHint: 'Hogy a játékvezető szükség esetén fel tudjon hívni titeket játék közben.',
   errorPhone: 'Adjatok meg egy érvényes telefonszámot.',
   teamPhotoTitle: 'Csapatfotó',

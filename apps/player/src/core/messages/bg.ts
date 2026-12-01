@@ -14,7 +14,7 @@ export const bg: Messages = {
   'style_toner-kleur': 'Тонер с цвят',
   style_kleur: 'Цветна',
   style_spel: 'Карта на играта',
-  phone: 'Телефонен номер',
+  phone: 'Телефонен номер (по избор)',
   phoneHint: 'За да може водещият да ви се обади по време на играта, ако е необходимо.',
   errorPhone: 'Въведете валиден телефонен номер.',
   teamPhotoTitle: 'Снимка на отбора',
