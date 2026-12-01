@@ -11,6 +11,9 @@ on:
       - apps/player/scripts/store-screens.mjs
       - .github/workflows/store-screens.yml
 
+permissions:
+  contents: write
+
 jobs:
   store-screens:
     name: Schermafbeeldingen maken
@@ -39,3 +42,14 @@ jobs:
         with:
           name: storeschermafbeeldingen
           path: apps/player/store-screens/
+      # Op een werkbranch (niet main) ook in de branch zelf zetten, zodat ze zonder
+      # inloggen bij Actions op te halen zijn. Daarna weer weghalen uit de branch.
+      - name: In de werkbranch zetten
+        if: github.ref != 'refs/heads/main'
+        run: |
+          rm -rf store-screens-output && cp -r apps/player/store-screens store-screens-output
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add -f store-screens-output
+          git commit -qm "Storeschermafbeeldingen (tijdelijk)"
+          git push origin HEAD:${{ github.ref_name }}
