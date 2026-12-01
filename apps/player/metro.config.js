@@ -19,10 +19,14 @@ const PREVIEW_MODULES = {
   'expo-keep-awake': 'keep-awake.ts',
 };
 
-function preview(result) {
+// De nepkaart mag zelf de echte webkaart laden (storeschermafbeeldingen, ?realmap=1).
+const PREVIEW_MAP = path.join(__dirname, 'preview', 'ui', 'map', 'GameMap.tsx');
+
+function preview(result, origin) {
   if (!PREVIEW || result.type !== 'sourceFile' || !result.filePath.startsWith(SRC)) return result;
   const rel = result.filePath.slice(SRC.length);
   if (!REPLACED.test(rel)) return result;
+  if (origin === PREVIEW_MAP && /^ui[\\/]map[\\/]GameMap\.web\.tsx$/.test(rel)) return result;
   return { ...result, filePath: path.join(__dirname, 'preview', rel.replace(/\.web(\.tsx?)$/, '$1')) };
 }
 
@@ -51,12 +55,12 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   }
   if (moduleName.startsWith('.') && moduleName.endsWith('.js')) {
     try {
-      return preview(resolve(context, moduleName.slice(0, -3), platform));
+      return preview(resolve(context, moduleName.slice(0, -3), platform), context.originModulePath);
     } catch {
       // geen .ts-bestand: gewoon het .js-bestand
     }
   }
-  return preview(resolve(context, moduleName, platform));
+  return preview(resolve(context, moduleName, platform), context.originModulePath);
 };
 
 module.exports = config;
