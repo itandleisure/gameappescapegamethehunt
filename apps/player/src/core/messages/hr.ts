@@ -14,7 +14,7 @@ export const hr: Messages = {
   'style_toner-kleur': 'Toner u boji',
   style_kleur: 'U boji',
   style_spel: 'Karta igre',
-  phone: 'Broj telefona',
+  phone: 'Broj telefona (neobavezno)',
   phoneHint: 'Kako bi vas voditelj igre mogao nazvati tijekom igre ako bude potrebno.',
   errorPhone: 'Unesite valjani broj telefona.',
   teamPhotoTitle: 'Timska fotografija',

@@ -14,7 +14,7 @@ export const no: Messages = {
   'style_toner-kleur': 'Toner med farge',
   style_kleur: 'Farger',
   style_spel: 'Spillkart',
-  phone: 'Telefonnummer',
+  phone: 'Telefonnummer (valgfritt)',
   phoneHint: 'Slik at spillederen kan ringe dere under spillet om nødvendig.',
   errorPhone: 'Skriv inn et gyldig telefonnummer.',
   teamPhotoTitle: 'Lagbilde',

@@ -14,7 +14,7 @@ export const lt: Messages = {
   'style_toner-kleur': 'Toner su spalvomis',
   style_kleur: 'Spalvotas',
   style_spel: 'Žaidimo žemėlapis',
-  phone: 'Telefono numeris',
+  phone: 'Telefono numeris (neprivaloma)',
   phoneHint: 'Kad žaidimo vedėjas prireikus galėtų jums paskambinti žaidimo metu.',
   errorPhone: 'Įveskite tinkamą telefono numerį.',
   teamPhotoTitle: 'Komandos nuotrauka',

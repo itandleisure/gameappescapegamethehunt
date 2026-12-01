@@ -14,7 +14,7 @@ export const ga: Messages = {
   'style_toner-kleur': 'Toner le dath',
   style_kleur: 'Daite',
   style_spel: 'Léarscáil an chluiche',
-  phone: 'Uimhir theileafóin',
+  phone: 'Uimhir theileafóin (roghnach)',
   phoneHint: 'Ionas gur féidir leis an máistir cluiche glaoch oraibh le linn an chluiche más gá.',
   errorPhone: 'Cuir isteach uimhir theileafóin bhailí.',
   teamPhotoTitle: 'Grianghraf foirne',

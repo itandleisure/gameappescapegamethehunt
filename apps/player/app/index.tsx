@@ -165,9 +165,10 @@ export default function JoinScreen() {
           <Button
             label={t('join')}
             busy={busy === 'join'}
-            disabled={joinCode.trim().length < 4 || teamName.trim().length === 0 || phone.trim().length === 0 || busy !== null}
+            disabled={joinCode.trim().length < 4 || teamName.trim().length === 0 || busy !== null}
             onPress={() => {
-              if (!isValidPhone(phone)) return setError('errorPhone');
+              // Telefoonnummer is optioneel; als het is ingevuld, moet het wel kloppen.
+              if (phone.trim() !== '' && !isValidPhone(phone)) return setError('errorPhone');
               void run('join', () => joinGame(joinCode.trim(), teamName.trim(), lang, phone.trim().replace(/\s+/g, ' ')));
             }}
           />

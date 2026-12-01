@@ -14,7 +14,7 @@ export const fi: Messages = {
   'style_toner-kleur': 'Toner värillä',
   style_kleur: 'Värillinen',
   style_spel: 'Pelikartta',
-  phone: 'Puhelinnumero',
+  phone: 'Puhelinnumero (valinnainen)',
   phoneHint: 'Jotta pelinjohtaja voi tarvittaessa soittaa teille pelin aikana.',
   errorPhone: 'Anna kelvollinen puhelinnumero.',
   teamPhotoTitle: 'Joukkuekuva',

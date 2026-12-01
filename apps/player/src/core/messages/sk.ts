@@ -14,7 +14,7 @@ export const sk: Messages = {
   'style_toner-kleur': 'Toner s farbou',
   style_kleur: 'Farebná',
   style_spel: 'Herná mapa',
-  phone: 'Telefónne číslo',
+  phone: 'Telefónne číslo (nepovinné)',
   phoneHint: 'Aby vám vedúci hry mohol počas hry v prípade potreby zavolať.',
   errorPhone: 'Zadajte platné telefónne číslo.',
   teamPhotoTitle: 'Tímová fotka',

@@ -14,7 +14,7 @@ export const sv: Messages = {
   'style_toner-kleur': 'Toner med färg',
   style_kleur: 'Färg',
   style_spel: 'Spelkarta',
-  phone: 'Telefonnummer',
+  phone: 'Telefonnummer (valfritt)',
   phoneHint: 'Så att spelledaren kan ringa er under spelet om det behövs.',
   errorPhone: 'Ange ett giltigt telefonnummer.',
   teamPhotoTitle: 'Lagfoto',

@@ -102,18 +102,20 @@ export function applyTranslations(form: TaskForm, translations: Translations, em
 }
 
 /**
- * Voor "alle opdrachten vertalen" in het basisspel: per opdracht de velden met
- * een brontekst waarvan minstens één doeltaal nog leeg is.
+ * Voor "alle opdrachten vertalen" in het basisspel: per opdracht (of per regel,
+ * einde of tabblad, met `entity`) de velden met een brontekst waarvan
+ * minstens één doeltaal nog leeg is.
  */
 export function missingPerTask(
   rows: readonly TranslationRow[],
   taskKeys: readonly string[],
   source: string,
   targets: readonly string[],
+  entity: TranslationRow['entity'] = 'task',
 ): Map<string, Record<string, string>> {
   const byField = new Map<string, Map<string, string>>();
   for (const r of rows) {
-    if (r.entity !== 'task') continue;
+    if (r.entity !== entity) continue;
     const k = `${r.entity_id}\u0000${r.field}`;
     if (!byField.has(k)) byField.set(k, new Map());
     byField.get(k)!.set(r.lang, r.text);
@@ -137,15 +139,16 @@ export function newTranslationRows(
   rows: readonly TranslationRow[],
   task: string,
   translations: Translations,
+  entity: TranslationRow['entity'] = 'task',
 ): TranslationRow[] {
   const has = new Set(
-    rows.filter((r) => r.entity === 'task' && r.entity_id === task && !isBlank(r.text)).map((r) => `${r.field}\u0000${r.lang}`),
+    rows.filter((r) => r.entity === entity && r.entity_id === task && !isBlank(r.text)).map((r) => `${r.field}\u0000${r.lang}`),
   );
   const out: TranslationRow[] = [];
   for (const [lang, byField] of Object.entries(translations)) {
     for (const [field, text] of Object.entries(byField)) {
       if (isBlank(text) || has.has(`${field}\u0000${lang}`)) continue;
-      out.push({ entity: 'task', entity_id: task, field, lang, text });
+      out.push({ entity, entity_id: task, field, lang, text });
     }
   }
   return out;
@@ -177,4 +180,15 @@ export function taskLanguageStates(
     out[lang] = filled === fields.length ? 'done' : filled === 0 ? 'none' : 'partial';
   }
   return out;
+}
+
+/**
+ * Teksten van het spel buiten de opdrachten die ook vertaald moeten worden:
+ * berichten van de spelregels (zoals "Er zijn 10 minuten verstreken"), de
+ * eindes en de tabbladen (zoals de speluitleg). Sleutels uit de rijen zelf.
+ */
+export const OTHER_ENTITIES = ['rule', 'ending', 'playground'] as const;
+
+export function otherKeys(rows: readonly TranslationRow[], entity: TranslationRow['entity']): string[] {
+  return [...new Set(rows.filter((r) => r.entity === entity).map((r) => r.entity_id))].sort();
 }
