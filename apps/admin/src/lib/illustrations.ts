@@ -41,7 +41,7 @@ export const INFOGRAPHICS = [
 /** De tekeningen die er zijn (bestanden in public/illustraties). */
 export const ILLUSTRATIONS = ['extractiepunt', ...INFOGRAPHICS] as const;
 export type Illustration = (typeof ILLUSTRATIONS)[number];
-export const ILLUSTRATION_VERSION = 2;
+export const ILLUSTRATION_VERSION = 3;
 
 /** De talen waarin de infographics bestaan (map public/illustraties/<naam>). */
 export const INFOGRAPHIC_LANGUAGES = [
