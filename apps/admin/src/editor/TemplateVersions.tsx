@@ -19,6 +19,8 @@ import {
   type BaseVersion,
 } from '@/lib/game-store';
 import { versionContents, type VersionContents } from '@/lib/template-contents';
+import { templateChanges } from '@/lib/template-diff';
+import { TemplateDiff } from './TemplateDiff';
 import { useLanguage } from '@/lib/language';
 import { supabase } from '@/lib/supabase';
 
@@ -35,12 +37,14 @@ interface Props {
   baseId: string;
   versions: BaseVersion[];
   cities: City[];
+  /** De werkversie zoals die nu is, om te tonen wat er sinds de laatste templateversie is veranderd. */
+  working?: LayerRows;
   /** Na een wijziging: opnieuw laden en een melding tonen. */
   onChanged: (notice: string) => Promise<void>;
   onError: (message: string) => void;
 }
 
-export function TemplateVersions({ baseId, versions, cities, onChanged, onError }: Props) {
+export function TemplateVersions({ baseId, versions, cities, working: workingRows, onChanged, onError }: Props) {
   const { t, locale } = useLanguage();
   const [open, setOpen] = useState<number | null>(null);
   const [snapshots, setSnapshots] = useState<Record<number, LayerRows>>({});
@@ -57,6 +61,17 @@ export function TemplateVersions({ baseId, versions, cities, onChanged, onError 
   const next = (versions[0]?.version ?? 0) + 1;
   const byNumber = (n: number | null) => versions.find((v) => v.version === n);
   const cityName = (c: City) => c.name || c.slug;
+
+  // De nieuwste templateversie, om de werkversie mee te vergelijken.
+  const latest = versions[0]?.version ?? null;
+  useEffect(() => {
+    if (latest === null || snapshots[latest]) return;
+    loadBaseVersionSnapshot(supabase(), baseId, latest)
+      .then((snap) => setSnapshots((s) => ({ ...s, [latest]: snap })))
+      .catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [baseId, latest]);
+  const sinceLatest = latest !== null && snapshots[latest] && workingRows ? templateChanges(snapshots[latest]!, workingRows) : null;
 
   // Vanaf de templatepagina: ?versie=3 opent meteen die versie.
   const wanted = typeof window === 'undefined' ? null : Number(new URLSearchParams(window.location.search).get('versie')) || null;
@@ -255,6 +270,15 @@ export function TemplateVersions({ baseId, versions, cities, onChanged, onError 
                           languages: gameLanguageList(contents.languages),
                         })}
                       </p>
+                      {snapshots[v.version - 1] ? (
+                        <>
+                          <h3>{t('Wat is er anders dan versie {n}', { n: v.version - 1 })}</h3>
+                          <TemplateDiff
+                            changes={templateChanges(snapshots[v.version - 1]!, snapshot!)}
+                            empty={t('Niets veranderd ten opzichte van versie {n}.', { n: v.version - 1 })}
+                          />
+                        </>
+                      ) : null}
                       {contents.compared ? (
                         <p style={{ marginTop: 0 }}>
                           {contents.added.length === 0 && contents.removed.length === 0 && contents.changed.length === 0
@@ -410,6 +434,15 @@ export function TemplateVersions({ baseId, versions, cities, onChanged, onError 
             </span>
           ))}
         </p>
+      ) : null}
+
+      {sinceLatest ? (
+        <details className="version-since" open={creating}>
+          <summary>
+            <strong>{t('Wijzigingen in de werkversie sinds v{n}', { n: latest! })}</strong>
+          </summary>
+          <TemplateDiff changes={sinceLatest} empty={t('Nog niets veranderd sinds v{n}.', { n: latest! })} />
+        </details>
       ) : null}
 
       {creating ? (

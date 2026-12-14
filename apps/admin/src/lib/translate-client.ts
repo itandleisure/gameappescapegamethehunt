@@ -4,13 +4,13 @@ import { supabase } from './supabase';
 import type { Translations } from './task-translate';
 
 /** Eén aanvraag naar de server (/api/vertalen) voor één doeltaal. */
-async function translateOne(token: string, source: string, target: string, texts: Record<string, string>): Promise<Record<string, string>> {
+async function translateOne(token: string, source: string, target: string, texts: Record<string, string>, notes?: string): Promise<Record<string, string>> {
   let res: Response;
   try {
     res = await fetch('/api/vertalen', {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
-      body: JSON.stringify({ source, targets: [target], texts }),
+      body: JSON.stringify({ source, targets: [target], texts, ...(notes?.trim() ? { notes: { [target]: notes } } : {}) }),
     });
   } catch {
     throw new Error(t('Geen verbinding met de vertaaldienst.'));
@@ -52,12 +52,18 @@ async function settleLimited<T>(tasks: (() => Promise<T>)[], limit: number): Pro
 /**
  * Vertaalt teksten naar alle doeltalen. Per taal een eigen aanvraag, een paar
  * tegelijk: dat is sneller en blijft ruim binnen de tijdslimiet van de server.
+ * `glossary`: de woordenlijst per taal van de template (zie glossary.ts).
  */
-export async function translateTexts(source: string, targets: readonly string[], texts: Record<string, string>): Promise<Translations> {
+export async function translateTexts(
+  source: string,
+  targets: readonly string[],
+  texts: Record<string, string>,
+  glossary: Record<string, string> = {},
+): Promise<Translations> {
   const { data } = await supabase().auth.getSession();
   const token = data.session?.access_token;
   if (!token) throw new Error(t('Log opnieuw in om te vertalen.'));
-  const results = await settleLimited(targets.map((l) => () => translateOne(token, source, l, texts)), PARALLEL);
+  const results = await settleLimited(targets.map((l) => () => translateOne(token, source, l, texts, glossary[l])), PARALLEL);
   const out: Translations = {};
   const failed: string[] = [];
   results.forEach((r, i) => {

@@ -43,6 +43,10 @@ export interface RuleFormProps {
   /** Talen van het spel; berichten aan het team zijn er in elke taal. */
   languages: string[];
   defaultLanguage: string;
+  /** Woordenlijst per taal voor de vertaler. */
+  glossary?: Record<string, string>;
+  /** Talen waarin een bericht verouderd is (het Nederlands is gewijzigd na het vertalen). */
+  staleLangs?: string[];
   busy: boolean;
   onSave: (rule: Rule) => void;
   onCancel: () => void;
@@ -54,7 +58,7 @@ export interface RuleFormProps {
  * gebeurt (berichten en opdrachten). De technische JSON staat eronder,
  * ingeklapt, voor alles wat niet in de velden past.
  */
-export function RuleForm({ rule: initial, isNew, names, tasks, playgrounds, languages, defaultLanguage, busy, onSave, onCancel, onDelete }: RuleFormProps) {
+export function RuleForm({ rule: initial, isNew, names, tasks, playgrounds, languages, defaultLanguage, glossary = {}, staleLangs = [], busy, onSave, onCancel, onDelete }: RuleFormProps) {
   const t = useT();
   const source = sourceLanguage(languages, defaultLanguage);
   const targets = languages.filter((code) => code !== source);
@@ -64,6 +68,8 @@ export function RuleForm({ rule: initial, isNew, names, tasks, playgrounds, lang
   const [askOverwrite, setAskOverwrite] = useState<TranslationJob | null>(null);
   const [translating, setTranslating] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  /** Na opnieuw vertalen in dit formulier geen "verouderd" meer tonen. */
+  const [retranslated, setRetranslated] = useState(false);
   const [rule, setRule] = useState<Rule>(initial);
   const [labelTouched, setLabelTouched] = useState(false);
   const [origin, setOrigin] = useState<{ label: string; settings: TimeSetting[] }>({
@@ -141,9 +147,10 @@ export function RuleForm({ rule: initial, isNew, names, tasks, playgrounds, lang
     setError(null);
     setNotice(null);
     try {
-      const result = await translateTexts(source, targets, job.texts);
+      const result = await translateTexts(source, targets, job.texts, glossary);
       update(applyRuleTranslations(rule, result, emptyOnly));
       setSourceChanged(new Set());
+      setRetranslated(true);
       setLang(targets[0]!);
       setNotice(t("Vertaald naar {langs}. Controleer de teksten en klik op Opslaan.", { langs: gameLanguageList(targets) }));
     } catch (err) {
@@ -172,7 +179,11 @@ export function RuleForm({ rule: initial, isNew, names, tasks, playgrounds, lang
             title={gameLanguageName(code)}
           >
             {gameLanguageTag(code)}
-            {missing.has(code) ? <span className="todo" title={t("Nog niet vertaald")} /> : null}
+            {missing.has(code) ? (
+              <span className="todo" title={t("Nog niet vertaald")} />
+            ) : staleLangs.includes(code) && !retranslated ? (
+              <span className="todo" title={t("Verouderd: het Nederlands is gewijzigd")} />
+            ) : null}
           </button>
         ))}
       </div>
@@ -253,6 +264,12 @@ export function RuleForm({ rule: initial, isNew, names, tasks, playgrounds, lang
         </div>
       ) : null}
       {notice ? <p className="notice">{notice}</p> : null}
+      {staleLangs.length && !retranslated ? (
+        <p className="muted small">
+          {t("Verouderd (Nederlands gewijzigd): {langs}", { langs: staleLangs.map((l) => l.toUpperCase()).join(", ") })}.{" "}
+          {t("Kies Vertaal vanuit het Nederlands en dan Alles opnieuw vertalen, of pas de tekst zelf aan.")}
+        </p>
+      ) : null}
       {rule.then.some((a) => a.kind === "message") ? langSwitch : null}
       <ol className="flow-edit-actions">
         {rule.then.map((a, i) => (

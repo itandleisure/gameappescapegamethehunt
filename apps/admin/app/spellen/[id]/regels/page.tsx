@@ -25,6 +25,8 @@ import { loadChain } from "@/lib/game-store";
 import { untranslatedLanguages } from "@/lib/rule-translate";
 import { missingPerTask, newTranslationRows, sourceLanguage } from "@/lib/task-translate";
 import { PartialTranslation, translateTexts } from "@/lib/translate-client";
+import { glossaryOf } from "@/lib/glossary";
+import { loadSources, recordSources, sourcesForEdits, sourcesForTranslations, staleTranslations, type SourceRow } from "@/lib/translation-sources";
 import { useT } from "@/lib/language";
 import { describeRule, formatMinutes } from "@/lib/rules";
 import { supabase } from "@/lib/supabase";
@@ -39,7 +41,7 @@ interface Editing {
 }
 
 /** Wat een regel doet, als lijstje in gewone taal. */
-function ActionList({ rule, names, missing }: { rule: Rule; names: Names; missing: string[] }) {
+function ActionList({ rule, names, missing, stale }: { rule: Rule; names: Names; missing: string[]; stale: string[] }) {
   const t = useT();
   return (
     <ul className="flow-actions">
@@ -61,6 +63,9 @@ function ActionList({ rule, names, missing }: { rule: Rule; names: Names; missin
               {a.kind === "message" && missing.length ? (
                 <p className="muted small">{t("Nog niet vertaald: {langs}", { langs: missing.map((l) => l.toUpperCase()).join(", ") })}</p>
               ) : null}
+              {a.kind === "message" && stale.length ? (
+                <p className="muted small">{t("Verouderd (Nederlands gewijzigd): {langs}", { langs: stale.map((l) => l.toUpperCase()).join(", ") })}</p>
+              ) : null}
             </div>
           </li>
         );
@@ -79,11 +84,13 @@ export default function RulesPage() {
   const [busy, setBusy] = useState(false);
   /** Voortgang van "Alle berichten vertalen". */
   const [bulk, setBulk] = useState<{ done: number; total: number } | null>(null);
+  const [sources, setSources] = useState<SourceRow[]>([]);
 
   const load = useCallback(async () => {
     try {
       const chain = await loadChain(supabase(), id);
       setRows(chain[0]!);
+      setSources(await loadSources(supabase(), chain[0]!.game.id));
     } catch (err) {
       setErrors([err instanceof Error ? err.message : String(err)]);
     }
@@ -121,6 +128,12 @@ export default function RulesPage() {
   const targets = languages.filter((l) => l !== source);
   const missingFor = (rule: Rule) => untranslatedLanguages(rule, source, targets);
   const untranslated = base.rules.filter((r) => missingFor(r).length > 0);
+  const glossary = glossaryOf(rows.game.settings);
+  const staleRows = staleTranslations(rows.translations.filter((r) => r.entity === "rule"), sources, source);
+  const staleFor = (rule: Rule) => [...new Set(staleRows.filter((x) => x.entity_id === rule.id).map((x) => x.lang))];
+  /** Berichtteksten van een regel per veld, zoals in translations (message.<n>). */
+  const messageTexts = (rule: Rule | undefined) =>
+    Object.fromEntries((rule?.then ?? []).flatMap((a, i) => (a.kind === "message" ? [[`message.${i}`, a.text as Record<string, string>]] : [])));
   const db = supabase();
   const must = (r: { error: { message: string } | null }) => {
     if (r.error) throw new Error(r.error.message);
@@ -193,6 +206,9 @@ export default function RulesPage() {
             .from("translations")
             .insert(texts.map((tk) => ({ ...tk, game_id: id }))),
         );
+      // Gewijzigde vertalingen horen nu bij het Nederlands van nu.
+      const before = isNew ? undefined : base.rules.find((r) => r.id === rule.id);
+      await recordSources(db, id, sourcesForEdits("rule", rule.id, messageTexts(before), messageTexts(rule), source));
       setEditing(null);
     }, rows?.game.layer === "base" ? t('Opgeslagen in de template. Steden krijgen dit pas als je bij Templateversies "Opslaan als nieuwe versie" kiest en de steden overzet.') : t("Opgeslagen. Publiceer het spel om het in de app te gebruiken."));
 
@@ -252,7 +268,7 @@ export default function RulesPage() {
         let result;
         let partial: PartialTranslation | null = null;
         try {
-          result = await translateTexts(source, targets, texts);
+          result = await translateTexts(source, targets, texts, glossary);
         } catch (err) {
           if (!(err instanceof PartialTranslation)) throw err;
           // Wat wel gelukt is opslaan, daarna stoppen met de melding.
@@ -267,6 +283,9 @@ export default function RulesPage() {
               .from("translations")
               .upsert(fresh.map((r) => ({ ...r, game_id: id })), { onConflict: "game_id,entity,entity_id,field,lang", ignoreDuplicates: true }),
           );
+          const made: Record<string, Record<string, string>> = {};
+          for (const r of fresh) (made[r.lang] ??= {})[r.field] = r.text;
+          await recordSources(db, id, sourcesForTranslations("rule", key, texts, made));
           added += fresh.length;
         }
         if (partial) throw partial;
@@ -296,6 +315,8 @@ export default function RulesPage() {
       playgrounds={playgroundOptions}
       languages={languages}
       defaultLanguage={rows.game.default_language}
+      glossary={glossary}
+      staleLangs={staleFor(e.rule)}
       busy={busy}
       onSave={(r) => void saveRule(r, e.isNew)}
       onCancel={() => setEditing(null)}
@@ -414,7 +435,7 @@ export default function RulesPage() {
                         })}
                       </p>
                     ) : null}
-                    <ActionList rule={rule} names={names} missing={missingFor(rule)} />
+                    <ActionList rule={rule} names={names} missing={missingFor(rule)} stale={staleFor(rule)} />
                   </div>
                 ),
               )}
@@ -446,7 +467,7 @@ export default function RulesPage() {
                 </button>
               </div>
               <p className="flow-if">{t('Als: {what}', { what: conditionText(rule.when, names) })}</p>
-              <ActionList rule={rule} names={names} missing={missingFor(rule)} />
+              <ActionList rule={rule} names={names} missing={missingFor(rule)} stale={staleFor(rule)} />
             </div>
           ),
         )}

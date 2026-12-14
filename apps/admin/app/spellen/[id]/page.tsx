@@ -18,6 +18,9 @@ import {
 } from "@/lib/game-store";
 import { GameNav } from "@/editor/GameNav";
 import { TemplateVersions } from "@/editor/TemplateVersions";
+import { TranslationTools } from "@/editor/TranslationTools";
+import { glossaryOf } from "@/lib/glossary";
+import { recordSources, sourcesForTranslations } from "@/lib/translation-sources";
 import { CITY_TODOS, setupHref, todoState, type TodoKey } from "@/lib/city-rollout";
 import {
   baseName,
@@ -395,7 +398,7 @@ export default function GamePage() {
         let result;
         let partial: PartialTranslation | null = null;
         try {
-          result = await translateTexts(source, targets, job.texts);
+          result = await translateTexts(source, targets, job.texts, glossaryOf(base.game.settings));
         } catch (err) {
           if (!(err instanceof PartialTranslation)) throw err;
           // Wat wel gelukt is opslaan, daarna stoppen met de melding.
@@ -409,6 +412,10 @@ export default function GamePage() {
             // Bestaat de rij al (bijvoorbeeld omdat het vertalen ook in een ander tabblad liep), dan die laten staan.
             .upsert(rows.map((r) => ({ ...r, game_id: id })), { onConflict: "game_id,entity,entity_id,field,lang", ignoreDuplicates: true });
           if (error) throw new Error(error.message);
+          // Onthouden van welke Nederlandse tekst deze vertalingen komen.
+          const made: Record<string, Record<string, string>> = {};
+          for (const r of rows) (made[r.lang] ??= {})[r.field] = r.text;
+          await recordSources(supabase(), id, sourcesForTranslations(job.entity, job.key, job.texts, made));
           added += rows.length;
         }
         if (partial) throw partial;
@@ -629,9 +636,28 @@ export default function GamePage() {
       ) : null}
 
       {isBase && !legacy ? (
+        <TranslationTools
+          baseId={id}
+          rows={self}
+          busy={busy}
+          setBusy={setBusy}
+          onDone={async (message) => {
+            setErrors([]);
+            setNotice(message);
+            await load();
+          }}
+          onError={(message) => {
+            setNotice(null);
+            setErrors([message]);
+          }}
+        />
+      ) : null}
+
+      {isBase && !legacy ? (
         <TemplateVersions
           baseId={id}
           versions={baseVersions}
+          working={self}
           cities={children.map((c) => ({ ...c, name: displayName(c) }))}
           onChanged={async (message) => {
             setErrors([]);

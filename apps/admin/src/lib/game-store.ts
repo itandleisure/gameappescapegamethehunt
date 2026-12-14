@@ -25,6 +25,9 @@ import { withIllustrations } from './illustrations';
 import { t as tr } from './i18n';
 import type { CustomRows } from './custom-variant';
 
+/** Zoveel rijen geeft Supabase hooguit per aanvraag (max_rows). */
+const PAGE = 1000;
+
 const GAME_COLUMNS = 'id, layer, slug, parent_id, languages, default_language, settings, base_version';
 
 function check<T>(result: { data: T | null; error: { message: string } | null }): T {
@@ -34,8 +37,17 @@ function check<T>(result: { data: T | null; error: { message: string } | null })
 
 /** Alle rijen van één laag. */
 export async function loadLayer(db: SupabaseClient, gameId: string): Promise<LayerRows> {
-  const by = <T>(table: string, columns: string) =>
-    db.from(table).select(columns).eq('game_id', gameId).then((r) => check<T[]>(r as never));
+  // Per 1000 rijen: meer geeft de server niet in één keer. Een template in 25
+  // talen heeft al gauw een paar duizend vertalingen; zonder dit zouden er
+  // stilletjes teksten ontbreken (en bij opslaan verdwijnen).
+  const by = async <T>(table: string, columns: string): Promise<T[]> => {
+    const out: T[] = [];
+    for (let from = 0; ; from += PAGE) {
+      const page = check<T[]>((await db.from(table).select(columns).eq('game_id', gameId).order('id').range(from, from + PAGE - 1)) as never);
+      out.push(...page);
+      if (page.length < PAGE) return out;
+    }
+  };
   const [game, tasks, locations, rules, playgrounds, overridable, overrides, translations] = await Promise.all([
     db.from('games').select(GAME_COLUMNS).eq('id', gameId).single().then((r) => check<GameRow>(r as never)),
     by<TaskRow>('tasks', 'id, key, position, answer, points, wrong_points, tags, hint_costs, has_confirm, retry_until_correct, settings'),
