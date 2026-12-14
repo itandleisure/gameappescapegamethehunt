@@ -9,7 +9,7 @@ import { answerToRow, rowsToBase, taskSettings, rowsToVariant, type GameRow, typ
 import { loadChain } from '@/lib/game-store';
 import { tKey } from '@/lib/i18n';
 import { useT } from '@/lib/language';
-import { ILLUSTRATIONS, ILLUSTRATION_LABELS, illustrationSource, type Illustration } from '@/lib/illustrations';
+import { ILLUSTRATIONS, ILLUSTRATION_LABELS, illustrationSource, isLocalized, type Illustration } from '@/lib/illustrations';
 import { mediaPath } from '@/lib/map-settings';
 import { shrinkImage } from '@/lib/shrink-image';
 import { supabase } from '@/lib/supabase';
@@ -696,8 +696,12 @@ export default function TaskPage() {
               </>
             )}
             {form.illustration ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={illustrationSource(form.illustration as Illustration)} alt="" className="te-photo" />
+              <>
+                {/* Infographics met tekst: voorbeeld in de gekozen taal. */}
+                {isLocalized(form.illustration as Illustration) ? langSwitch : null}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={illustrationSource(form.illustration as Illustration, l)} alt="" className="te-photo" />
+              </>
             ) : null}
           </Panel>
         ) : null}
