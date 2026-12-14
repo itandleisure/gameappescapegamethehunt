@@ -261,7 +261,12 @@ export default function RulesPage() {
         }
         const fresh = newTranslationRows(rows.translations, key, result, "rule");
         if (fresh.length) {
-          must(await db.from("translations").insert(fresh.map((r) => ({ ...r, game_id: id }))));
+          // Bestaat de rij al (bijvoorbeeld omdat het vertalen ook in een ander tabblad liep), dan die laten staan.
+          must(
+            await db
+              .from("translations")
+              .upsert(fresh.map((r) => ({ ...r, game_id: id })), { onConflict: "game_id,entity,entity_id,field,lang", ignoreDuplicates: true }),
+          );
           added += fresh.length;
         }
         if (partial) throw partial;
