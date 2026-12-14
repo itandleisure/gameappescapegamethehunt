@@ -1,3 +1,4 @@
+import type { MapSource } from '@hunt/engine';
 import type { Bounds } from '../../core/play-area';
 
 export interface MapMarker {
@@ -23,7 +24,10 @@ export interface MapOverlayImage {
 }
 
 export interface GameMapProps {
+  /** Gekozen kaartstijl: een adres, of OWN_MAP_STYLE voor de eigen kaart van het spel. */
   styleUrl: string;
+  /** Kaartinstellingen van het spel (huisstijl en kaartbestand voor de eigen kaart). */
+  map?: MapSource;
   bounds?: Bounds;
   markers: MapMarker[];
   overlay?: MapOverlayImage;

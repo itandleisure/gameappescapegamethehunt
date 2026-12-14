@@ -1,5 +1,5 @@
 'use client';
-import { DEFAULT_BOUNDARY_COLOR, DEFAULT_MAP_SOURCE, MAP_STYLES, outsideShade } from '@hunt/engine';
+import { DEFAULT_BOUNDARY_COLOR, gameStyleUrl, MAP_STYLES, mapStyleFor, outsideShade } from '@hunt/engine';
 import type { GeoJSONSource, Map as MlMap, Marker } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -40,11 +40,13 @@ export function LiveMap({ data, colors }: { data: SessionLive; colors: Map<strin
   // Telt op bij elke (nieuwe) kaartstijl, zodat routes opnieuw getekend worden.
   const [ready, setReady] = useState(0);
   const fitted = useRef(false);
-  const gameStyle = game.map?.styleUrl ?? DEFAULT_MAP_SOURCE.styleUrl;
+  // Eigen kaart van het spel (huisstijl op ons kaartbestand) als die er is, anders het stijladres.
+  const gameStyle = gameStyleUrl(game.map);
   const [styleUrl, setStyleUrl] = useState<string>(() => savedStyle() ?? gameStyle);
   const styleOptions = MAP_STYLES.some((x) => x.source.styleUrl === gameStyle)
     ? MAP_STYLES.map((x) => ({ url: x.source.styleUrl, name: t(x.name) }))
     : [{ url: gameStyle, name: t('Stijl van het spel') }, ...MAP_STYLES.map((x) => ({ url: x.source.styleUrl, name: t(x.name) }))];
+  const drawn = (url: string) => mapStyleFor(url, game.map).style as never;
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 5_000);
@@ -81,7 +83,7 @@ export function LiveMap({ data, colors }: { data: SessionLive; colors: Map<strin
       const b = boundsOf(pts);
       const m = new Map({
         container: container.current,
-        style: styleUrl,
+        style: drawn(styleUrl),
         center: b ? [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2] : [5.8, 53.2],
         zoom: 15,
       });
@@ -143,7 +145,7 @@ export function LiveMap({ data, colors }: { data: SessionLive; colors: Map<strin
     } catch {
       // Geen opslag (privévenster): de keuze geldt dan alleen voor nu.
     }
-    map.current?.setStyle(url);
+    map.current?.setStyle(drawn(url));
   };
 
   useEffect(

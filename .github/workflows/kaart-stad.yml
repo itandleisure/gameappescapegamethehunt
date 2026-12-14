@@ -1,0 +1,76 @@
+name: Kaart per stad
+
+# Maakt het kaartbestand van één stad voor de eigen kaart (zie docs/kaart.md):
+# knipt de stad uit de open wereldkaart van Protomaps (geen account nodig) en
+# zet hem in de Supabase-opslag (bak "kaarten"). Daarna is de stad te kiezen in
+# de beheeromgeving bij Kaart › Kaartstijl › Eigen kaart.
+# Met de hand te starten via Actions → Kaart per stad → Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      naam:
+        description: 'Naam van de stad, zoals "Leeuwarden"'
+        required: true
+      bbox:
+        description: 'Gebied (west,zuid,oost,noord). Leeg = gebied van de plaats volgens OpenStreetMap. Tip: de beheeromgeving toont het gebied van het speelveld.'
+        required: false
+      maxzoom:
+        description: 'Hoogste zoomniveau (15 = straatniveau, daarna vergroot de kaart zelf)'
+        required: false
+        default: '15'
+      assets_opnieuw:
+        description: 'Letters en pictogrammen opnieuw uploaden'
+        type: boolean
+        default: false
+
+concurrency:
+  group: kaart-stad
+  cancel-in-progress: false
+
+jobs:
+  knippen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_PROJECT_ID: wrdhjzvgdwatdqubouuk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: pmtiles-programma
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/bin"
+          gh release download -R protomaps/go-pmtiles --pattern '*Linux_x86_64.tar.gz' -D "$RUNNER_TEMP/pm"
+          tar xzf "$RUNNER_TEMP"/pm/*.tar.gz -C "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/bin/pmtiles" version || true
+      - name: Letters en pictogrammen van Protomaps
+        run: git clone --depth 1 https://github.com/protomaps/basemaps-assets "$RUNNER_TEMP/basemaps-assets"
+      - name: Sleutel voor de opslag
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          key=$(curl -sf -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_ID/api-keys?reveal=true" \
+            | jq -r '[.[] | select(.name == "service_role")][0].api_key')
+          if [ -z "$key" ] || [ "$key" = "null" ]; then echo "Geen servicesleutel gevonden"; exit 1; fi
+          echo "::add-mask::$key"
+          echo "SUPABASE_SERVICE_KEY=$key" >> "$GITHUB_ENV"
+          echo "SUPABASE_URL=https://$SUPABASE_PROJECT_ID.supabase.co" >> "$GITHUB_ENV"
+      - name: Kaart knippen en uploaden
+        env:
+          NAAM: ${{ inputs.naam }}
+          BBOX: ${{ inputs.bbox }}
+          MAXZOOM: ${{ inputs.maxzoom }}
+          OPNIEUW: ${{ inputs.assets_opnieuw }}
+        run: |
+          set -euo pipefail
+          extra=()
+          if [ -n "$BBOX" ]; then extra+=(--bbox "$BBOX"); fi
+          if [ "$OPNIEUW" = "true" ]; then extra+=(--assets-opnieuw); fi
+          node scripts/kaart/knip-stad.mjs --naam "$NAAM" --maxzoom "${MAXZOOM:-15}" --assets "$RUNNER_TEMP/basemaps-assets" "${extra[@]}" | tee -a "$GITHUB_STEP_SUMMARY"

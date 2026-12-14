@@ -1,3 +1,4 @@
+import type { MapBrand } from './basemap.js';
 /**
  * Gedeelde datatypes voor speler-app, beheeromgeving en server.
  *
@@ -344,6 +345,22 @@ export interface MapSource {
    * Alleen in de webkaart (webapp en Expo Go); elders blijft het `styleUrl`.
    */
   insideStyleUrl?: string;
+  /**
+   * Eigen kaart: huisstijl op ons eigen kaartbestand van de stad (zie
+   * basemap.ts en docs/kaart.md). Alleen samen met `tiles`. Oudere versies
+   * van de app kennen dit niet en gebruiken dan gewoon `styleUrl`.
+   */
+  brand?: MapBrand;
+  /** Kaartbestand van de stad (https-adres van een .pmtiles-bestand). */
+  tiles?: string;
+}
+
+/** Kaartstijl-adres in de app voor "de eigen kaart van dit spel" (huisstijl + kaartbestand). */
+export const OWN_MAP_STYLE = 'eigen-kaart';
+
+/** Huisstijl en kaartbestand van dit spel, of null als het spel geen eigen kaart heeft. */
+export function ownMap(map: MapSource | undefined | null): { brand: MapBrand; tiles: string } | null {
+  return map?.brand && typeof map.tiles === 'string' && /^https:\/\//.test(map.tiles) ? { brand: map.brand, tiles: map.tiles } : null;
 }
 
 const STYLE_BASE = 'https://raw.githubusercontent.com/itandleisure/gameappescapegamethehunt/main/apps/admin/public/kaart';

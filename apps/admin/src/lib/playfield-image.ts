@@ -17,6 +17,11 @@ import {
   boundaryMaskGeoJson,
   DEFAULT_BOUNDARY_COLOR,
   DEFAULT_MAP_SOURCE,
+  gameStyleUrl,
+  mapStyleFor,
+  mapStyleKey,
+  ownMap,
+  type ResolvedMapStyle,
   outsideShade,
   type GamePackage,
   type PlayBoundary,
@@ -96,7 +101,7 @@ function boundaryBox(boundary: PlayBoundary): [[number, number], [number, number
 export async function renderPlayfieldImage(
   maplibre: typeof import('maplibre-gl'),
   boundary: PlayBoundary,
-  styleUrl: string,
+  style: ResolvedMapStyle,
   attribution: string,
   timeoutMs = 30_000,
 ): Promise<Blob> {
@@ -107,7 +112,7 @@ export async function renderPlayfieldImage(
   try {
     map = new maplibre.Map({
       container: holder,
-      style: styleUrl,
+      style: style as never,
       bounds: boundaryBox(boundary),
       fitBoundsOptions: { padding: 40, maxZoom: 17 },
       interactive: false,
@@ -174,11 +179,18 @@ export async function renderPlayfieldImage(
   }
 }
 
-/** Kaartstijl en bronvermelding zoals de app ze gebruikt. */
-export function playfieldStyle(pkg: Pick<GamePackage, 'map'>): { styleUrl: string; attribution: string } {
+/**
+ * Kaartstijl en bronvermelding zoals de app ze gebruikt. `styleUrl` is een
+ * vaste tekst voor de bestandsnaam (bij de eigen kaart: huisstijl + kaartbestand),
+ * `style` wat MapLibre tekent.
+ */
+export function playfieldStyle(pkg: Pick<GamePackage, 'map'>): { styleUrl: string; style: ResolvedMapStyle; attribution: string } {
+  const url = gameStyleUrl(pkg.map);
+  const own = ownMap(pkg.map);
   return {
-    styleUrl: pkg.map?.styleUrl ?? DEFAULT_MAP_SOURCE.styleUrl,
-    attribution: pkg.map?.attribution ?? DEFAULT_MAP_SOURCE.attribution ?? '',
+    styleUrl: mapStyleKey(url, pkg.map),
+    style: mapStyleFor(url, pkg.map).style,
+    attribution: own ? 'Protomaps © OpenStreetMap' : (pkg.map?.attribution ?? DEFAULT_MAP_SOURCE.attribution ?? ''),
   };
 }
 
@@ -196,13 +208,13 @@ export async function withPlayfieldImage(
 ): Promise<GamePackage> {
   if (!needsPlayfieldImage(pkg) || typeof document === 'undefined') return pkg;
   const boundary = pkg.boundary!;
-  const { styleUrl, attribution } = playfieldStyle(pkg);
+  const { styleUrl, style, attribution } = playfieldStyle(pkg);
   const path = playfieldPath(gameId, boundary, styleUrl);
   const url = db.storage.from('media').getPublicUrl(path).data.publicUrl;
   try {
     const head = await fetch(url, { method: 'HEAD', cache: 'no-store' }).catch(() => null);
     if (!head?.ok) {
-      const blob = await renderPlayfieldImage(await load(), boundary, styleUrl, attribution);
+      const blob = await renderPlayfieldImage(await load(), boundary, style, attribution);
       const up = await db.storage.from('media').upload(path, blob, { contentType: 'image/jpeg', upsert: true });
       if (up.error) throw new Error(up.error.message);
     }

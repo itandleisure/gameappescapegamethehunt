@@ -4,3 +4,6 @@ export function mapStyleUrl(): string {
 }
 export async function downloadPlayArea(): Promise<void> {}
 export async function removePlayAreas(): Promise<void> {}
+export function localOwnMap(): null {
+  return null;
+}
