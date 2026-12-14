@@ -431,14 +431,15 @@ export default function MapPage() {
   const canStyle = gameFieldEditable(chain, 'map');
   // Stad met een kaartbestand waar het speelveld (of anders alle pinnen) in past.
   const areaPoints: LatLng[] = boundary && boundary.points.length >= 3 ? boundary.points : pins.flatMap((p) => (p.location ? [p.location] : []));
-  const suggestedCity = areaPoints.length
-    ? cityForArea(cities, [
+  const area: [number, number, number, number] | undefined = areaPoints.length
+    ? [
         Math.min(...areaPoints.map((p) => p.lng)),
         Math.min(...areaPoints.map((p) => p.lat)),
         Math.max(...areaPoints.map((p) => p.lng)),
         Math.max(...areaPoints.map((p) => p.lat)),
-      ])
+      ]
     : undefined;
+  const suggestedCity = area ? cityForArea(cities, area) : undefined;
   const canOverlay = gameFieldEditable(chain, 'mapOverlay');
   const canHunter = gameFieldEditable(chain, 'hunterAlert');
   const mapCenter = () => {
@@ -664,6 +665,7 @@ export default function MapPage() {
           source={{ ...mapSource, brand: mapSource.brand }}
           cities={cities}
           suggested={suggestedCity}
+          area={area}
           disabled={busy}
           onChange={(next) => {
             setMapSource(next);

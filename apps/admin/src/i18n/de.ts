@@ -1358,4 +1358,5 @@ export const de: Record<string, string> = {
   "Kleuren van de basis": "Farben der Basis",
   "Straat- en plaatsnamen": "Straßen- und Ortsnamen",
   "Pictogrammen (winkels, musea)": "Symbole (Geschäfte, Museen)",
+  "Gebied van dit speelveld voor de workflow:": "Gebiet dieses Spielfelds für den Workflow:",
 };

@@ -34,6 +34,14 @@ function pickerColor(brand: Omit<MapBrand, 'inside'>, group: BrandColor): string
   return /^#[0-9a-f]{6}$/i.test(c) ? c : /^#[0-9a-f]{3}$/i.test(c) ? `#${[...c.slice(1)].map((x) => x + x).join('')}` : '#888888';
 }
 
+/** Gebied met ongeveer 1 km extra rondom, afgerond op 3 decimalen (ruim 100 m). */
+function withMargin([w, s, e, n]: [number, number, number, number]): number[] {
+  const dLat = 0.009;
+  const dLng = 0.009 / Math.cos((((s + n) / 2) * Math.PI) / 180);
+  const r = (v: number) => Math.round(v * 1000) / 1000;
+  return [r(w - dLng), r(s - dLat), r(e + dLng), r(n + dLat)];
+}
+
 /**
  * Huisstijl van de eigen kaart aanpassen: kaartbestand, basisstijl, kleuren
  * en wat er op de kaart staat, apart voor binnen en buiten het speelveld.
@@ -43,9 +51,12 @@ export function BrandMapEditor({
   source,
   cities,
   suggested,
+  area,
   disabled,
   onChange,
 }: {
+  /** Gebied van het speelveld (west, zuid, oost, noord), om een kaartbestand voor te maken. */
+  area?: [number, number, number, number] | undefined;
   source: MapSource & { brand: MapBrand };
   cities: MapCity[];
   /** Stad waarin het speelveld past (voorstel als er nog geen kaartbestand gekozen is). */
@@ -120,6 +131,12 @@ export function BrandMapEditor({
           {suggested
             ? t('Kies een kaartbestand; {name} past bij dit speelveld.', { name: suggested.name })
             : t('Nog geen kaartbestand voor dit speelveld. Maak er een via GitHub › Actions › Kaart per stad; tot die tijd zien spelers de gewone kaart.')}
+          {area ? (
+            <>
+              <br />
+              {t('Gebied van dit speelveld voor de workflow:')} <code>{withMargin(area).join(',')}</code>
+            </>
+          ) : null}
         </p>
       ) : null}
       <div className="row" style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-end', marginTop: 8 }}>
