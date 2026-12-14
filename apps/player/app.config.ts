@@ -19,7 +19,7 @@ const config: ExpoConfig = {
   slug: 'gameappescapegamethehunt',
   owner: 'the-badass-group',
   scheme: 'thehunt',
-  version: '0.1.0',
+  version: '1.0.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'light',
