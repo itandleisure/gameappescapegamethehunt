@@ -8,6 +8,8 @@ import { LOGO_ICON_DATA_URI } from './logo-data';
 // Versie 5: de laatste met een los script (UMD). Versie 6 levert alleen nog
 // ES-modules, waardoor een gewone <script>-tag niets laadt en de kaart leeg bleef.
 export const MAPLIBRE = 'https://unpkg.com/maplibre-gl@5.6.0/dist';
+/** Leest de eigen kaartbestanden (PMTiles) voor MapLibre GL JS; zie docs/kaart.md. */
+export const PMTILES_JS = 'https://unpkg.com/pmtiles@4.5.0/dist/pmtiles.js';
 
 /** Opmaak van de markeringen en de foutmelding (pagina en webapp). */
 export function mapCss(accent: string, dark: string) {
@@ -28,7 +30,9 @@ export function mapCss(accent: string, dark: string) {
  * terug. Dezelfde code draait in de kaartpagina (Expo Go) en rechtstreeks in
  * de webapp (GameMap.web.tsx).
  */
-export const MAP_SCRIPT = String.raw`// Kaartdienst: adressen omzetten naar MapTiler (zie map-provider.ts in de engine).
+export const MAP_SCRIPT = String.raw`// Eigen kaartbestanden (pmtiles://...) leesbaar maken, één keer per pagina.
+if (window.pmtiles && !window.__huntPmtiles) { window.__huntPmtiles = true; maplibregl.addProtocol('pmtiles', new pmtiles.Protocol().tile); }
+// Kaartdienst: adressen omzetten naar MapTiler (zie map-provider.ts in de engine).
 const rewrites = rewriteList.map((r) => [new RegExp(r.find), r.replace]);
 const transformRequest = (url) => ({ url: rewrites.reduce((u, [find, replace]) => u.replace(find, replace), url) });
 const map = new maplibregl.Map({ container, style: styleUrl, attributionControl: { compact: true }, transformRequest });
@@ -38,7 +42,8 @@ let markers = [], me = null, fitted = false, followKey = null, userMoved = false
 map.on('dragstart', () => { userMoved = true; });
 map.on('zoomstart', (e) => { if (e && e.originalEvent) userMoved = true; });
 map.on('rotatestart', (e) => { if (e && e.originalEvent) userMoved = true; });
-let current = styleUrl, last = null;
+const styleKey = (s) => (typeof s === 'string' ? s : JSON.stringify(s));
+let current = styleKey(styleUrl), last = null;
 // Kleur binnen het speelveld (zoals "Toner met kleur"): een tweede kaart met een eigen stijl,
 // direct boven de onderste kaart en onder de pinnen, uitgeknipt op de vorm van het speelveld.
 let inner = null, innerUrl = null, ring = null;
@@ -54,8 +59,8 @@ function syncInner() {
 map.on('move', syncInner);
 map.on('resize', () => { if (inner) { inner.resize(); syncInner(); } });
 function setInner(url) {
-  if (url === innerUrl) return;
-  innerUrl = url;
+  if (styleKey(url) === innerUrl) return;
+  innerUrl = url ? styleKey(url) : null;
   if (!url) { if (inner) { const el = inner.getContainer(); inner.remove(); el.remove(); inner = null; } return; }
   if (inner) { inner.once('style.load', () => last && lines(inner, last)); inner.setStyle(url, { diff: false }); return; }
   const el = document.createElement('div');
@@ -72,7 +77,7 @@ const hunt = (data) => {
   // Andere kaartstijl gekozen: stijl wisselen zonder het beeld te verplaatsen, daarna alles er weer op.
   // Zonder diff: false komt er geen 'style.load' als de nieuwe stijl op de oude lijkt (zoals Toner
   // zonder MapTiler, die zwart-wit wordt), en dan kwamen de pinnen en de eigen positie nooit op de kaart.
-  if (data.style && data.style !== current) { current = data.style; map.once('style.load', () => apply(last)); map.setStyle(data.style, { diff: false }); return; }
+  if (data.style && styleKey(data.style) !== current) { current = styleKey(data.style); map.once('style.load', () => apply(last)); map.setStyle(data.style, { diff: false }); return; }
   map.loaded() ? apply(data) : map.once('load', () => apply(data));
 };
 function apply(d) {
@@ -135,7 +140,7 @@ hunt.remove = () => { if (inner) inner.remove(); map.remove(); };
 return hunt;
 `;
 
-export function webMapHtml(styleUrl: string, accent: string, dark: string, rewrites: UrlRewrite[]) {
+export function webMapHtml(styleUrl: unknown, accent: string, dark: string, rewrites: UrlRewrite[]) {
   return `<!doctype html><html><head>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="${MAPLIBRE}/maplibre-gl.css">
@@ -145,6 +150,7 @@ function showError(msg) { var e = document.getElementById('err'); if (!e) { docu
 window.onerror = function (m) { showError(String(m)); };
 </script>
 <script src="${MAPLIBRE}/maplibre-gl.js"></script>
+<script src="${PMTILES_JS}"></script>
 <style>
 html,body,#map{margin:0;height:100%;background:${dark}}
 ${mapCss(accent, dark)}

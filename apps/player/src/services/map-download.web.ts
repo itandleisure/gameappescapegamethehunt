@@ -1,4 +1,4 @@
-import { DEFAULT_MAP_SOURCE, insideStyleUrl, rewriteMapUrl, type GamePackage } from '@hunt/engine';
+import { brandAssetUrls, brandStyle, DEFAULT_MAP_SOURCE, insideStyleUrl, ownMap, rewriteMapUrl, type GamePackage } from '@hunt/engine';
 import { styleAssetUrls, tileUrls, type MapStyleJson } from '../core/offline-map';
 import { playAreaBounds } from '../core/play-area';
 import { prepareMapProvider } from './map-provider';
@@ -25,7 +25,37 @@ async function getJson<T>(url: string): Promise<T> {
   return (await res.json()) as T;
 }
 
+/** In de browser leest de kaart altijd via het adres; de service worker geeft het bewaarde bestand. */
+export function localOwnMap(_tilesUrl: string): null {
+  return null;
+}
+
+/**
+ * Eigen kaart: het hele kaartbestand van de stad (enkele MB) plus letters en
+ * pictogrammen in de opslag. De kaart vraagt steeds stukjes van het bestand
+ * op; die snijdt de service worker uit het bewaarde bestand (public/sw.js).
+ */
+async function downloadOwnMap(game: GamePackage, onProgress: (percent: number) => void): Promise<void> {
+  const own = ownMap(game.map)!;
+  if (typeof caches === 'undefined') return;
+  const cache = await caches.open(MAP_CACHE);
+  const styles = [brandStyle(own.brand, own.tiles), ...(own.brand.inside ? [brandStyle(own.brand.inside, own.tiles)] : [])];
+  for (const url of new Set(styles.flatMap(brandAssetUrls))) {
+    if (await cache.match(url)) continue;
+    const res = await fetch(url, { mode: 'cors' }).catch(() => null);
+    if (res?.ok) await cache.put(url, res);
+  }
+  onProgress(5);
+  if (!(await cache.match(own.tiles))) {
+    const res = await fetch(own.tiles, { mode: 'cors' });
+    if (!res.ok) throw new Error(`${res.status} ${own.tiles}`);
+    await cache.put(own.tiles, res);
+  }
+  onProgress(100);
+}
+
 export async function downloadPlayArea(_sessionId: string, game: GamePackage, onProgress: (percent: number) => void): Promise<void> {
+  if (ownMap(game.map)) return downloadOwnMap(game, onProgress);
   const rewrites = await prepareMapProvider();
   const bounds = playAreaBounds(game);
   if (!bounds || typeof caches === 'undefined') return;

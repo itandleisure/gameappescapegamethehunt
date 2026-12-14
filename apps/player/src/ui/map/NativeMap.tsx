@@ -8,13 +8,17 @@ import {
   NativeUserLocation,
 } from "@maplibre/maplibre-react-native";
 import { boundaryGeoJson, boundaryMaskGeoJson, circlesGeoJson } from "@hunt/engine";
+import { useMemo } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
+import { localOwnMap } from "../../services/map-download";
+import { resolveMapStyle } from "../../services/map-style";
 import { colors, radius, space } from "../theme";
 import type { GameMapProps } from "./types";
 
 /** Kaart met de native MapLibre-module (in de echte app). */
 export default function NativeMap({
   styleUrl,
+  map,
   bounds,
   markers,
   overlay,
@@ -29,10 +33,18 @@ export default function NativeMap({
     ? ([Math.min(...lng), Math.min(...lat), Math.max(...lng), Math.max(...lat)] as [number, number, number, number])
     : undefined;
   const start = followBounds ?? bounds;
+  // Eigen kaart: van het bestand op de telefoon zodra dat er staat, anders via internet.
+  const mapKey = JSON.stringify(map ?? null);
+  const local = map?.tiles ? localOwnMap(map.tiles)?.tiles ?? "" : "";
+  const mapStyle = useMemo(
+    () => resolveMapStyle(styleUrl, map).style,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [styleUrl, mapKey, local],
+  );
   return (
     <Map
       style={StyleSheet.absoluteFill}
-      mapStyle={styleUrl}
+      mapStyle={mapStyle as string}
       attribution
       attributionPosition={{ bottom: 8, left: 8 }}
       logo={false}

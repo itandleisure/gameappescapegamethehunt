@@ -1,10 +1,11 @@
-import { boundaryMaskGeoJson, circlesGeoJson, insideStyleUrl } from '@hunt/engine';
-import { useEffect, useRef, useState } from 'react';
+import { boundaryMaskGeoJson, circlesGeoJson } from '@hunt/engine';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { prepareMapProvider } from '../../services/map-provider';
+import { resolveMapStyle } from '../../services/map-style';
 import { colors } from '../theme';
 import type { GameMapProps } from './types';
-import { MAPLIBRE, MAP_SCRIPT, mapCss } from './web-map-html';
+import { MAPLIBRE, MAP_SCRIPT, mapCss, PMTILES_JS } from './web-map-html';
 
 /**
  * Kaart in de webapp: dezelfde kaartcode als in Expo Go (MapLibre GL JS),
@@ -14,7 +15,7 @@ import { MAPLIBRE, MAP_SCRIPT, mapCss } from './web-map-html';
  * geen straten, en zoomt de kaart nooit in op het speelveld.
  */
 type Hunt = ((data: unknown) => void) & { remove: () => void };
-type MapFactory = (maplibregl: unknown, container: HTMLElement, styleUrl: string, rewrites: unknown, showError: (msg: string) => void) => Hunt;
+type MapFactory = (maplibregl: unknown, container: HTMLElement, styleUrl: unknown, rewrites: unknown, showError: (msg: string) => void) => Hunt;
 
 let library: Promise<unknown> | null = null;
 
@@ -29,10 +30,18 @@ function loadMaplibre(accent: string, dark: string): Promise<unknown> {
     link.rel = 'stylesheet';
     link.href = `${MAPLIBRE}/maplibre-gl.css`;
     document.head.appendChild(link);
-    if (w.maplibregl) return resolve(w.maplibregl);
+    // Lezer voor de eigen kaartbestanden; mag mislukken (dan alleen de gewone kaarten).
+    const reader = document.createElement('script');
+    reader.src = PMTILES_JS;
+    const readerLoaded = new Promise<void>((done) => {
+      reader.onload = () => done();
+      reader.onerror = () => done();
+    });
+    document.head.appendChild(reader);
+    if (w.maplibregl) return void readerLoaded.then(() => resolve(w.maplibregl));
     const script = document.createElement('script');
     script.src = `${MAPLIBRE}/maplibre-gl.js`;
-    script.onload = () => (w.maplibregl ? resolve(w.maplibregl) : reject(new Error('maplibre ontbreekt')));
+    script.onload = () => void readerLoaded.then(() => (w.maplibregl ? resolve(w.maplibregl) : reject(new Error('maplibre ontbreekt'))));
     script.onerror = () => reject(new Error('kon niet laden (geen internet?)'));
     document.head.appendChild(script);
   }).catch((e: unknown) => {
@@ -42,15 +51,18 @@ function loadMaplibre(accent: string, dark: string): Promise<unknown> {
   return library;
 }
 
-export default function GameMap({ styleUrl, bounds, markers, overlay, boundary, circles, position, follow, line }: GameMapProps) {
+export default function GameMap({ styleUrl, map, bounds, markers, overlay, boundary, circles, position, follow, line }: GameMapProps) {
+  const mapKey = JSON.stringify(map ?? null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const resolved = useMemo(() => resolveMapStyle(styleUrl, map), [styleUrl, mapKey]);
   const container = useRef<HTMLDivElement>(null);
   const hunt = useRef<Hunt | null>(null);
   const [error, setError] = useState<string | null>(null);
   const mask = boundary && boundary.outside.opacity > 0 ? boundaryMaskGeoJson(boundary) : null;
-  const payload = JSON.stringify({ bounds, markers, overlay, boundary, mask, circles: circles?.length ? circlesGeoJson(circles) : null, position, follow: follow?.length ? follow : null, line: line ?? null, style: styleUrl, inside: insideStyleUrl(styleUrl) ?? null });
+  const payload = JSON.stringify({ bounds, markers, overlay, boundary, mask, circles: circles?.length ? circlesGeoJson(circles) : null, position, follow: follow?.length ? follow : null, line: line ?? null, style: resolved.style, inside: resolved.inside ?? null });
   const latest = useRef(payload);
   latest.current = payload;
-  const [firstStyle] = useState(styleUrl);
+  const [firstStyle] = useState(resolved.style);
 
   const send = () => {
     try {

@@ -1,6 +1,7 @@
 import { composeGame, computeState } from '@hunt/engine';
 import { describe, expect, it } from 'vitest';
 import { INTRO, leeuwarden, leeuwardenPoints, PUZZLES, theHuntBase } from '../../../packages/engine/test/fixtures/the-hunt.js';
+import { OWN_MAP_STYLE } from '@hunt/engine';
 import { answerFeedback, isAnswerable, isValidPhone, listGroups, mapStyleChoice, puzzleProgress, taskToShow } from '../src/core/view.js';
 import { insideStyleUrl, MAP_STYLES } from '@hunt/engine';
 
@@ -96,5 +97,8 @@ describe('schermen', () => {
     // Een eigen stijl van het spel staat vooraan.
     const own = mapStyleChoice({ ...game, map: { styleUrl: 'https://example.org/eigen.json' } }, null);
     expect(own.id).toBe('spel');
+    // Eigen kaart (huisstijl + kaartbestand van de stad) gaat voor de stijl van het spel.
+    const brand = mapStyleChoice({ ...game, map: { styleUrl: 'https://example.org/eigen.json', brand: { flavor: 'light' }, tiles: 'https://x.supabase.co/storage/v1/object/public/kaarten/steden/a.pmtiles' } }, null);
+    expect(brand).toMatchObject({ url: OWN_MAP_STYLE, id: 'spel' });
   });
 });

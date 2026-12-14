@@ -113,6 +113,7 @@ export default function EndScreen() {
             <View style={styles.map}>
               <GameMap
                 styleUrl={mapStyleChoice(game, null).url}
+                map={game.map}
                 bounds={[meeting.lng - d, meeting.lat - d, meeting.lng + d, meeting.lat + d]}
                 markers={[{ id: 'verzamelpunt', lat: meeting.lat, lng: meeting.lng, label: t('meetingPoint') }]}
                 circles={[{ lat: meeting.lat, lng: meeting.lng, radius: meetingRadius, color: colors.accent }]}

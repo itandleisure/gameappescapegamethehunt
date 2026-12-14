@@ -1,10 +1,11 @@
-import { useEffect, useRef, type ComponentType, type Ref, useState } from 'react';
+import { useEffect, useMemo, useRef, type ComponentType, type Ref, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { WebView as RNWebView, type WebViewProps } from 'react-native-webview';
 import { colors } from '../theme';
 import { webMapHtml } from './web-map-html';
-import { boundaryMaskGeoJson, circlesGeoJson, insideStyleUrl, type UrlRewrite } from '@hunt/engine';
+import { boundaryMaskGeoJson, circlesGeoJson, type UrlRewrite } from '@hunt/engine';
 import { prepareMapProvider } from '../../services/map-provider';
+import { resolveMapStyle } from '../../services/map-style';
 import type { GameMapProps } from './types';
 
 /**
@@ -15,12 +16,15 @@ import type { GameMapProps } from './types';
 type WebViewHandle = { injectJavaScript: (script: string) => void };
 const WebView = RNWebView as unknown as ComponentType<WebViewProps & { ref?: Ref<WebViewHandle> }>;
 
-export default function WebMap({ styleUrl, bounds, markers, overlay, boundary, circles, position, follow, line }: GameMapProps) {
+export default function WebMap({ styleUrl, map, bounds, markers, overlay, boundary, circles, position, follow, line }: GameMapProps) {
   const ref = useRef<WebViewHandle>(null);
+  const mapKey = JSON.stringify(map ?? null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const resolved = useMemo(() => resolveMapStyle(styleUrl, map), [styleUrl, mapKey]);
   const mask = boundary && boundary.outside.opacity > 0 ? boundaryMaskGeoJson(boundary) : null;
-  const payload = JSON.stringify({ bounds, markers, overlay, boundary, mask, circles: circles?.length ? circlesGeoJson(circles) : null, position, follow: follow?.length ? follow : null, line: line ?? null, style: styleUrl, inside: insideStyleUrl(styleUrl) ?? null });
+  const payload = JSON.stringify({ bounds, markers, overlay, boundary, mask, circles: circles?.length ? circlesGeoJson(circles) : null, position, follow: follow?.length ? follow : null, line: line ?? null, style: resolved.style, inside: resolved.inside ?? null });
   // De pagina zelf blijft op de eerste stijl; wisselen gaat via window.hunt.
-  const [firstStyle] = useState(styleUrl);
+  const [firstStyle] = useState(resolved.style);
 
   useEffect(() => {
     ref.current?.injectJavaScript(`window.hunt && window.hunt(${payload}); true;`);
