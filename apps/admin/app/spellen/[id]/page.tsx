@@ -406,7 +406,8 @@ export default function GamePage() {
         if (rows.length) {
           const { error } = await supabase()
             .from("translations")
-            .insert(rows.map((r) => ({ ...r, game_id: id })));
+            // Bestaat de rij al (bijvoorbeeld omdat het vertalen ook in een ander tabblad liep), dan die laten staan.
+            .upsert(rows.map((r) => ({ ...r, game_id: id })), { onConflict: "game_id,entity,entity_id,field,lang", ignoreDuplicates: true });
           if (error) throw new Error(error.message);
           added += rows.length;
         }
