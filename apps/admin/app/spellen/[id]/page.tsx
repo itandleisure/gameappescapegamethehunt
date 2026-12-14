@@ -720,7 +720,7 @@ export default function GamePage() {
               >
                 {bulk
                   ? t("Vertalen… {done} van {n}", { done: bulk.done, n: bulk.total })
-                  : t("Alle opdrachten vertalen vanuit het Nederlands")}
+                  : t("Alle teksten vertalen vanuit het Nederlands")}
               </button>
               <span className="muted small">
                 {t("Vult alleen lege vertalingen in ({langs}); wat er al staat blijft staan.", {
