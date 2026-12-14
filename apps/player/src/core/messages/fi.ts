@@ -118,8 +118,6 @@ export const fi: Messages = {
   permSkip: "Ei nyt",
   taskOpenedNotice: "Tehtävä avattu",
   nearTaskNotice: "Melkein tehtävällä",
-  hunterNearNotice: "Hunter lähellä!",
-  hunterNearBody: "Hunter on alle {m} metrin päässä. Pitäkää silmät auki!",
   caughtTitle: "Joukkue kiinni!",
   caughtBody: "Hunter sai joukkueen {team} kiinni.",
   caughtOwnTitle: "Jäitte kiinni!",

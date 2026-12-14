@@ -15,7 +15,7 @@ const COMPANY = {
   email: 'info@badassgames.nl',
   website: 'https://badassgames.nl',
 };
-const VERSION = 'Versie 1.0, geldig vanaf 20 november 2026';
+const VERSION = 'Versie 1.1, geldig vanaf 14 december 2026';
 
 export const metadata: Metadata = { title: 'Privacyverklaring – Escape Game The Hunt' };
 
@@ -102,7 +102,7 @@ export default function PrivacyPage() {
         rows={[
           ['Locatie tijdens gebruik', 'Opdrachten openen op locatie', 'Spelen is dan niet mogelijk'],
           ['Locatie altijd (achtergrond)', 'GPS blijft werken met het scherm uit, alleen tijdens een lopend spel', 'GPS werkt alleen met de app open'],
-          ['Meldingen', 'Trillen en een melding met het scherm uit als een opdracht opengaat of een Hunter in de buurt is', 'Geen melding met het scherm uit'],
+          ['Meldingen', 'Trillen en een melding met het scherm uit als een opdracht opengaat of er een team gepakt is', 'Geen melding met het scherm uit'],
           ['Camera', "Teamfoto en foto- en video-opdrachten", "Geen foto's of video's"],
           ['Microfoon', 'Alleen geluid bij een video-opdracht', 'Video zonder geluid of geen video'],
           ["Foto's bewaren in je galerij", "Een kopie van je spelfoto's en -video's op je telefoon", "Foto's gaan alleen naar het spel"],
@@ -116,8 +116,8 @@ export default function PrivacyPage() {
         </li>
         <li>De app stuurt geen pushberichten via een server; meldingen komen van je telefoon zelf.</li>
         <li>
-          Is een spelleider (Hunter) ingelogd, dan vergelijkt de server zijn laatste positie met die van de teams. Een team
-          hoort alleen dát er een Hunter in de buurt is, niet waar hij is of wie het is.
+          Is een spelleider (Hunter) ingelogd in de spelleider-modus, dan ziet alleen de spelleiding van dezelfde hunt
+          zijn positie. Teams zien nooit waar een Hunter is en krijgen geen melding of trilling als er een in de buurt is.
         </li>
         <li>Geen advertenties, geen analyse- of trackingdiensten, en we verkopen geen gegevens.</li>
         <li>We gebruiken je gegevens niet voor geautomatiseerde besluitvorming of profilering.</li>

@@ -4,7 +4,7 @@ import { GameController, type ControllerDeps } from '../core/game-controller';
 import { msg } from '../core/i18n';
 import { withIssueLog } from '../core/logged-backend';
 import { SupabaseBackend } from '../core/supabase-backend';
-import { alertHunter } from './alerts';
+import { alertCaught } from './alerts';
 import { logIssue, setLogContext } from './diagnostics';
 import { readFile } from './read-file';
 import { buzzNews } from './siren';
@@ -19,17 +19,12 @@ const deps: ControllerDeps = {
   backend: withIssueLog(new SupabaseBackend(supabase, readFile), logIssue),
   store: AsyncStorage,
   newId: () => Crypto.randomUUID(),
-  // Hunter in de buurt: trillen, met het scherm uit via een melding op de telefoon.
-  onHunterNear: (team) => {
-    const radius = current?.hunterAlertRadius ?? 100;
-    void alertHunter(msg(team.language, 'hunterNearNotice'), msg(team.language, 'hunterNearBody', { m: radius }));
-  },
   // Team gepakt: trillen, met het scherm uit via een melding op de telefoon.
   onCaught: (team, notice) => {
     const lang = team.language;
     const title = msg(lang, notice.own ? 'caughtOwnTitle' : 'caughtTitle');
     const body = notice.own ? msg(lang, 'caughtOwnBody', { points: notice.points }) : msg(lang, 'caughtBody', { team: notice.teamName });
-    void alertHunter(title, body);
+    void alertCaught(title, body);
   },
   // Nieuwsflits: kort trillen (alleen met de app open; nieuws is nooit dringend).
   onNews: () => {

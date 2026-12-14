@@ -118,8 +118,6 @@ export const lv: Messages = {
   permSkip: "Ne tagad",
   taskOpenedNotice: "Uzdevums atvērts",
   nearTaskNotice: "Gandrīz pie uzdevuma",
-  hunterNearNotice: "Hunter tuvumā!",
-  hunterNearBody: "Hunter ir {m} metru rādiusā. Turiet acis vaļā!",
   caughtTitle: "Komanda noķerta!",
   caughtBody: "Hunter noķēra komandu {team}.",
   caughtOwnTitle: "Jūs noķēra!",

@@ -221,13 +221,11 @@ export class SupabaseBackend implements Backend {
     const { data, error } = await this.client.rpc('team_signals', args);
     if (error) throw translate(error, 'errorNetwork');
     const raw = (data ?? {}) as {
-      hunter_near?: boolean;
       caught?: { id: string; team_id: string; team_name: string; points: number | string; at: number | string }[];
       news?: NewsRow[];
       news_auto?: Partial<NewsAuto>;
     };
     return {
-      hunterNear: raw.hunter_near === true,
       caught: (raw.caught ?? []).map((c) => ({ id: c.id, teamId: c.team_id, teamName: c.team_name, points: Number(c.points) || 0, at: Number(c.at) })),
       ...(raw.news ? { news: raw.news.map(toNewsSignal) } : {}),
       ...(raw.news_auto ? { newsAuto: raw.news_auto } : {}),

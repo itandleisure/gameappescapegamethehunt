@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text } from 'react-native';
 
 /**
- * Rood alarm over het hele scherm, met een grote tekst: "Hunter in de buurt!"
- * of "Team gepakt!". Knippert `blinks` keer en verdwijnt dan; tikken gaat
+ * Rood alarm over het hele scherm, met een grote tekst, zoals "Team gepakt!". Knippert `blinks` keer en verdwijnt dan; tikken gaat
  * gewoon door naar het scherm eronder. Een nieuwe `trigger` start het opnieuw.
  */
 export function RedAlarm({ trigger, title, body, blinks = 6 }: { trigger: number; title: string; body?: string; blinks?: number }) {

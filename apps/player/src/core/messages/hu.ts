@@ -118,8 +118,6 @@ export const hu: Messages = {
   permSkip: "Most nem",
   taskOpenedNotice: "Feladat megnyitva",
   nearTaskNotice: "Majdnem egy feladatnál",
-  hunterNearNotice: "Hunter a közelben!",
-  hunterNearBody: "Egy Hunter {m} méteren belül van. Nyissátok ki a szemeteket!",
   caughtTitle: "Csapat elkapva!",
   caughtBody: "Egy Hunter elkapta: {team}.",
   caughtOwnTitle: "Elkaptak titeket!",

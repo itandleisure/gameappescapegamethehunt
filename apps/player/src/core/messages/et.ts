@@ -118,8 +118,6 @@ export const et: Messages = {
   permSkip: "Mitte praegu",
   taskOpenedNotice: "Ülesanne avatud",
   nearTaskNotice: "Peaaegu ülesande juures",
-  hunterNearNotice: "Hunter on lähedal!",
-  hunterNearBody: "Hunter on {m} meetri raadiuses. Hoidke silmad lahti!",
   caughtTitle: "Võistkond tabatud!",
   caughtBody: "Hunter tabas võistkonna {team}.",
   caughtOwnTitle: "Teid tabati!",

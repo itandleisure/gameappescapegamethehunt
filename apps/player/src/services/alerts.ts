@@ -106,10 +106,10 @@ export async function alertNear(title: string, body: string): Promise<void> {
 }
 
 /**
- * Er kwam een Hunter in de buurt: lang en dringend trillen, anders dan bij een
+ * Er is een team gepakt: lang en dringend trillen, anders dan bij een
  * opdracht. Met het scherm uit via een melding, net als bij een opdracht.
  */
-export async function alertHunter(title: string, body: string): Promise<void> {
+export async function alertCaught(title: string, body: string): Promise<void> {
   if (inForeground()) {
     if (Platform.OS === 'android') Vibration.vibrate([0, 500, 150, 500, 150, 500]);
     else {

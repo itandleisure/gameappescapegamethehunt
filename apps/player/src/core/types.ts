@@ -94,7 +94,6 @@ export interface NewsSignal {
 }
 
 export interface TeamSignals {
-  hunterNear: boolean;
   caught: CaughtSignal[];
   /** Alleen als de app `newsSince` meegaf. */
   news?: NewsSignal[];

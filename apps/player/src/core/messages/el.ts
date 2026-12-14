@@ -118,8 +118,6 @@ export const el: Messages = {
   permSkip: "Όχι τώρα",
   taskOpenedNotice: "Η αποστολή άνοιξε",
   nearTaskNotice: "Σχεδόν σε μια αποστολή",
-  hunterNearNotice: "Hunter κοντά!",
-  hunterNearBody: "Ένας Hunter είναι σε απόσταση {m} μέτρων. Ανοιχτά τα μάτια!",
   caughtTitle: "Ομάδα πιάστηκε!",
   caughtBody: "Η ομάδα {team} πιάστηκε από έναν Hunter.",
   caughtOwnTitle: "Σας έπιασαν!",

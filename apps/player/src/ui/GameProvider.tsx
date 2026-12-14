@@ -96,8 +96,6 @@ export function GameProvider({ children, deviceLanguage }: { children: ReactNode
   return (
     <GameContext.Provider value={value}>
       {children}
-      {/* Hunter in de buurt: het scherm knippert rood (naast trillen en de rode balk). */}
-      <RedAlarm trigger={snapshot?.hunterAlerts ?? 0} title={msg(lang, 'hunterNearNotice')} />
       <RedAlarm
         trigger={caughtFlash}
         blinks={3}

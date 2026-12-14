@@ -432,86 +432,23 @@ describe('teamchat', () => {
   });
 });
 
-describe('Hunter in de buurt', () => {
-  async function playing(g = game) {
-    const s = setup(g);
-    const alerts: string[] = [];
-    const c = await GameController.join({ ...s.deps, onHunterNear: (team) => alerts.push(team.name) }, 'LWD001', 'Vossen', 'nl', '06 12345678');
-    return { ...s, c, alerts };
-  }
-
-  it('trilt één keer als er een Hunter dichtbij komt en toont het zolang hij er is', async () => {
-    const { c, backend, advance, alerts } = await playing();
+describe('Signalen van de server', () => {
+  it('vraagt pas na de start, hooguit elke 10 seconden, en nooit naar Hunters in de buurt', async () => {
+    const s = setup();
+    const c = await GameController.join(s.deps, 'LWD001', 'Vossen', 'nl', '06 12345678');
     await c.tick();
-    expect(backend.hunterChecks).toBe(0); // nog niet gestart: niet vragen
+    expect(s.backend.signalChecks).toBe(0); // nog niet gestart: niet vragen
     await c.start();
     await c.tick();
-    expect(backend.hunterChecks).toBe(1);
-    expect(c.snapshot().hunterNear).toBe(false);
-
-    backend.hunterNear = true;
-    advance(5_000);
+    expect(s.backend.signalChecks).toBe(1);
+    s.advance(5_000);
     await c.tick();
-    expect(backend.hunterChecks).toBe(1); // hooguit elke 10 seconden
-    advance(5_000);
+    expect(s.backend.signalChecks).toBe(1);
+    s.advance(5_000);
     await c.tick();
-    expect(alerts).toEqual(['Vossen']);
-    expect(c.snapshot().hunterNear).toBe(true);
-
-    // Blijft hij in de buurt, dan niet steeds opnieuw trillen.
-    advance(10_000);
-    await c.tick();
-    expect(alerts).toHaveLength(1);
-
-    // Even weg en meteen terug: pas na twee minuten weer trillen.
-    backend.hunterNear = false;
-    advance(10_000);
-    await c.tick();
-    expect(c.snapshot().hunterNear).toBe(false);
-    backend.hunterNear = true;
-    advance(10_000);
-    await c.tick();
-    expect(alerts).toHaveLength(1);
-    expect(c.snapshot().hunterNear).toBe(true);
-    backend.hunterNear = false;
-    advance(10_000);
-    await c.tick();
-    advance(120_000);
-    backend.hunterNear = true;
-    await c.tick();
-    expect(alerts).toHaveLength(2);
-  });
-
-  it('zonder bereik verdwijnt de waarschuwing na een tijdje van het scherm', async () => {
-    const { c, backend, advance } = await playing();
-    await c.start();
-    backend.hunterNear = true;
-    await c.tick();
-    expect(c.snapshot().hunterNear).toBe(true);
-    backend.offline = true;
-    advance(50_000);
-    await c.tick();
-    expect(c.snapshot().hunterNear).toBe(false);
-  });
-
-  it('waarschuwt niet als de waarschuwing in dit spel uit staat', async () => {
-    const off = { ...game, hunterAlert: { radius: 0 } };
-    const { c, backend, alerts } = await playing(off);
-    await c.start();
-    backend.hunterNear = true;
-    await c.tick();
-    expect(alerts).toEqual([]);
-    expect(c.snapshot().hunterNear).toBe(false);
-    expect(c.hunterAlertRadius).toBe(0);
-  });
-
-  it('telt de waarschuwingen voor het rode alarm', async () => {
-    const { c, backend } = await playing();
-    await c.start();
-    expect(c.snapshot().hunterAlerts).toBe(0);
-    backend.hunterNear = true;
-    await c.tick();
-    expect(c.snapshot().hunterAlerts).toBe(1);
+    expect(s.backend.signalChecks).toBe(2);
+    // Een team krijgt nooit te horen dat er een Hunter in de buurt is.
+    expect(Object.keys(c.snapshot()).filter((k) => /hunter/i.test(k))).toEqual([]);
   });
 });
 
@@ -560,14 +497,6 @@ describe('Team gepakt', () => {
     advance(30_000);
     await c.tick();
     expect(c.snapshot().state!.score).toBe(score);
-  });
-});
-
-describe('Hunter in de buurt, standaard', () => {
-  it('gebruikt 100 meter voor een spel zonder instelling', async () => {
-    const c = await GameController.join(setup().deps, 'LWD001', 'Vossen', 'nl', '06 12345678');
-    expect(game.hunterAlert).toBeUndefined();
-    expect(c.hunterAlertRadius).toBe(100);
   });
 });
 

@@ -118,8 +118,6 @@ export const pl: Messages = {
   permSkip: "Nie teraz",
   taskOpenedNotice: "Zadanie otwarte",
   nearTaskNotice: "Prawie przy zadaniu",
-  hunterNearNotice: "Hunter w pobliżu!",
-  hunterNearBody: "Hunter jest w promieniu {m} metrów. Miejcie oczy szeroko otwarte!",
   caughtTitle: "Drużyna złapana!",
   caughtBody: "{team} została złapana przez Huntera.",
   caughtOwnTitle: "Złapano was!",

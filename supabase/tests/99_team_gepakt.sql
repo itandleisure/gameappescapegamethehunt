@@ -76,7 +76,7 @@ begin
   assert jsonb_array_length(s -> 'caught') = 1, 'één keer gepakt';
   assert s #>> '{caught,0,team_name}' = 'Vossen', 'naam';
   assert (s #>> '{caught,0,points}')::numeric = -100, 'punten';
-  assert not (s ->> 'hunter_near')::boolean, 'geen Hunter in de buurt';
+  assert not (s ? 'hunter_near'), 'nooit iets over Hunters in de buurt';
   assert jsonb_array_length(public.team_signals(current_setting('tests.dassen')::uuid,
     (s #>> '{caught,0,at}')::double precision) -> 'caught') = 0, 'al gezien';
   begin
