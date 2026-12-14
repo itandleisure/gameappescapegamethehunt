@@ -18,6 +18,10 @@ on:
         type: choice
         options: [preview, production]
         default: preview
+      submit:
+        description: 'Na de build vanzelf naar Google Play sturen (interne test, als concept). Alleen bij production en Android, en pas na de eerste upload met de hand (zie docs/google-play.md)'
+        type: boolean
+        default: false
 
 concurrency:
   group: expo-build
@@ -41,4 +45,4 @@ jobs:
           token: ${{ secrets.EXPO_TOKEN }}
       - name: Build starten op expo.dev
         working-directory: apps/player
-        run: eas build --platform "${{ inputs.platform }}" --profile "${{ inputs.profile }}" --non-interactive --no-wait
+        run: eas build --platform "${{ inputs.platform }}" --profile "${{ inputs.profile }}" --non-interactive --no-wait ${{ (inputs.submit && inputs.profile == 'production' && inputs.platform == 'android') && '--auto-submit' || '' }}
