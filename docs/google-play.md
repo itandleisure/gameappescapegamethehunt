@@ -40,7 +40,7 @@ en zet die bij Vercel als `ANDROID_SHA256_FINGERPRINTS` (zie [spellinks.md](spel
 | Onderdeel | Invullen |
 |---|---|
 | Privacy policy | https://escapegamethehunt.badassgames.nl/privacy |
-| App access | "All or some functionality is restricted": een spelcode van een test-event dat open blijft, met de uitleg "Enter this game code on the first screen, choose any team name and tap Start." Zonder werkende code keurt Google de app af. |
+| App access | "All or some functionality is restricted": spelcode **APPREVIEW** (event "App Review Apple en Google (niet verwijderen)", testmodus, blijft open), met de uitleg "Enter the game code APPREVIEW on the first screen, choose any team name and tap Start. Game master mode: code GAME751." Zonder werkende code keurt Google de app af. |
 | Ads | Nee |
 | Content rating | Vragenlijst invullen (categorie Game). Geen geweld, geen gokken; er is een teamchat tussen spelers, dus "users can interact" = ja |
 | Target audience | 13+ (de app is niet voor jonge kinderen gemaakt; kies geen leeftijd onder 13, anders gelden de strenge kinderregels) |
@@ -97,10 +97,24 @@ EN:
 Afbeeldingen: app-icoon 512 × 512, feature graphic 1024 × 500, en de zes schermafbeeldingen per taal (zie boven).
 Categorie: Adventure. Contact-e-mail en website invullen.
 
+## Test-events
+
+Alle in testmodus en open, op de hunt Groningen. Testteams tellen niet mee in de resultaten.
+
+| Spelcode | Spelleidercode | Wat |
+|---|---|---|
+| APPREVIEW | GAME751 | Voor de keurders van Google en Apple. Niet verwijderen |
+| TEST | | Bestaand test-event, met teamchat |
+| TEST1 | | Zelf starten, zonder chat |
+| TEST2 | LEIDER2 | Met teamchat en spelleider |
+| TEST3 | LEIDER3 | De spelleider start alle teams tegelijk |
+
 ## 6. Naar productie
 
-Als de interne test goed is: Test and release → **Production** → Countries/regions kiezen (bijvoorbeeld Nederland en
-België, later meer) → Create new release → de build uit de interne test toevoegen ("Add from library") → Review →
+Als de interne test goed is: Test and release → **Production** → Countries/regions: eerst alleen **Nederland**. Daarna
+Spanje, Frankrijk, Portugal, Italië, Duitsland en het Verenigd Koninkrijk toevoegen (Production → Countries/regions →
+Add countries, geen nieuwe build nodig); zet dan ook de storevermelding in die talen (Store presence → Main store listing
+→ Manage translations) → Create new release → de build uit de interne test toevoegen ("Add from library") → Review →
 Send for review. De eerste controle door Google duurt meestal een paar dagen, soms langer.
 
 ## Volgende versies automatisch
