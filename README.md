@@ -9,6 +9,7 @@ Onderdelen (gepland):
 - **Server** voor accounts, data, live-updates en resultaten
 
 Zie [docs/ontwerp.md](docs/ontwerp.md) voor het technisch ontwerp en de planning.
+Android-app in Google Play zetten: [docs/google-play.md](docs/google-play.md).
 
 ## Opbouw van de repository
 
