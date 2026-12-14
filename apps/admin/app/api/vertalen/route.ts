@@ -6,7 +6,8 @@
  * eigenaren van een organisatie mogen vertalen, en een spelleider van een
  * lopende hunt (met `session`) voor een korte nieuwsflits vanuit de app.
  *
- * Invoer:  { source: "nl", targets: ["en", "de"], texts: { title: "…", "hint.0": "…" }, session?: "…" }
+ * Invoer:  { source: "nl", targets: ["en", "de"], texts: { title: "…", "hint.0": "…" }, notes?: { fr: "…" }, session?: "…" }
+ *         notes: de woordenlijst per doeltaal (vaste vertalingen en stijl), uit de template.
  * Uitvoer: { translations: { en: { title: "…" }, de: { … } } }
  */
 import Anthropic from '@anthropic-ai/sdk';
@@ -26,6 +27,8 @@ const LANGUAGE_NAMES: Record<string, string> = GAME_LANGUAGE_ENGLISH;
 
 const MAX_FIELDS = 120;
 const MAX_CHARS = 40_000;
+/** Woordenlijst per taal. */
+const MAX_NOTES = 4000;
 
 const SYSTEM = `You translate the player-facing texts of an outdoor GPS escape game / city hunt ("Escape Game The Hunt"), played by teams on their phones.
 
@@ -92,7 +95,7 @@ export async function POST(request: Request) {
   const { data: who, error: authError } = await db.auth.getUser(token);
   if (authError || !who.user) return json(401, { error: 'Log opnieuw in om te vertalen.' });
 
-  let input: { source?: unknown; targets?: unknown; texts?: unknown; session?: unknown };
+  let input: { source?: unknown; targets?: unknown; texts?: unknown; notes?: unknown; session?: unknown };
   try {
     input = (await request.json()) as typeof input;
   } catch {
@@ -129,6 +132,12 @@ export async function POST(request: Request) {
     return json(413, { error: 'Te veel tekst om in één keer te vertalen.' });
   }
 
+  // Woordenlijst per doeltaal: alleen tekst, kort gehouden.
+  const rawNotes = input.notes && typeof input.notes === 'object' ? (input.notes as Record<string, unknown>) : {};
+  const notes = targets
+    .map((l) => [l, typeof rawNotes[l] === 'string' ? (rawNotes[l] as string).trim().slice(0, MAX_NOTES) : ''] as const)
+    .filter(([, n]) => n !== '');
+
   const apiKey = readKey();
   if (!apiKey) {
     return json(503, { error: 'Vertalen is nog niet ingesteld: de sleutel ANTHROPIC_API_KEY ontbreekt op de server (Vercel). Zet hem bij Settings → Environment Variables en deploy opnieuw.' });
@@ -153,7 +162,13 @@ export async function POST(request: Request) {
             role: 'user',
             content:
               `Translate from ${LANGUAGE_NAMES[source]} into: ${targets.map((l) => `${l} = ${LANGUAGE_NAMES[l]}`).join(', ')}.\n` +
-              `Use the language codes as keys.\n\n${JSON.stringify(payload, null, 1)}`,
+              `Use the language codes as keys.\n\n` +
+              (notes.length
+                ? `Glossary and style notes from the game owner. Follow them; they win over your own preferences:\n${notes
+                    .map(([l, n]) => `[${l} = ${LANGUAGE_NAMES[l]}]\n${n}`)
+                    .join('\n\n')}\n\n`
+                : '') +
+              JSON.stringify(payload, null, 1),
           },
         ],
       })

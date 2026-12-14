@@ -62,6 +62,12 @@ tr:last-child td { border-bottom: none; }
 .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; border: 1px solid var(--line); }
 .badge.open { color: var(--ok); border-color: var(--ok); }
 .badge.test { color: var(--accent); border-color: var(--accent); }
+.badge.closed { color: var(--danger); border-color: var(--danger); }
+.template-diff details { margin: 6px 0; }
+.diff-list { list-style: none; padding-left: 0; margin: 6px 0 10px; }
+.diff-list li { padding: 4px 0; border-bottom: 1px solid var(--line); }
+.diff-list li:last-child { border-bottom: none; }
+.version-since { margin: 12px 0; }
 .langstate { display: inline-flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; font-weight: 600; white-space: nowrap; }
 .langstate .done { color: var(--ok); }
 .langstate .partial { color: var(--accent); }

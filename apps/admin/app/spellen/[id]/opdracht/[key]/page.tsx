@@ -14,7 +14,9 @@ import { mediaPath } from '@/lib/map-settings';
 import { shrinkImage } from '@/lib/shrink-image';
 import { supabase } from '@/lib/supabase';
 import { cleanText, formToTask, taskToForm, type AnswerType, type TaskForm, type Texts } from '@/lib/task-form';
-import { applyTranslations, sourceLanguage, translationJob, type FieldGroup, type TranslationJob } from '@/lib/task-translate';
+import { applyTranslations, formFields, sourceLanguage, translationJob, type FieldGroup, type TranslationJob } from '@/lib/task-translate';
+import { glossaryOf } from '@/lib/glossary';
+import { loadSources, recordSources, sourcesForEdits, staleJobs, staleTranslations, type SourceRow } from '@/lib/translation-sources';
 import { PartialTranslation, translateTexts } from '@/lib/translate-client';
 
 const ANSWER_TYPES: { value: AnswerType; label: string }[] = [
@@ -86,6 +88,8 @@ export default function TaskPage() {
   /** Vertalen: bezig, of wachten op de keuze "alleen lege velden" of "alles opnieuw". */
   const [translating, setTranslating] = useState(false);
   const [askOverwrite, setAskOverwrite] = useState<TranslationJob | null>(null);
+  /** Van welke brontekst de vertalingen komen (om verouderde te herkennen). */
+  const [sources, setSources] = useState<SourceRow[]>([]);
 
   const load = useCallback(async () => {
     try {
@@ -111,6 +115,7 @@ export default function TaskPage() {
       }
       const f = taskToForm(current);
       setChain(c);
+      setSources(await loadSources(db, id));
       setForm(f);
       setOn(flags);
       setSaved(JSON.stringify([f, flags]));
@@ -185,6 +190,9 @@ export default function TaskPage() {
     try {
       if (isVariant) await saveVariant(task);
       else await saveBase(task);
+      // Gewijzigde vertalingen (met de hand of via de vertaalknop) horen nu bij de brontekst van nu.
+      const asRecord = (fm: TaskForm) => Object.fromEntries(formFields(fm));
+      await recordSources(db, id, sourcesForEdits('task', key, asRecord((JSON.parse(saved) as [TaskForm])[0]), asRecord(form), source));
       setNotice(layer === 'base' ? t('Opgeslagen in de template. Steden krijgen dit pas als je bij Templateversies "Opslaan als nieuwe versie" kiest en de steden overzet.') : t('Opgeslagen. Publiceer het spel om het in nieuwe tickets te gebruiken.'));
       await load();
     } catch (err) {
@@ -303,7 +311,7 @@ export default function TaskPage() {
     setErrors([]);
     setNotice(null);
     try {
-      const result = await translateTexts(source, targets, job.texts);
+      const result = await translateTexts(source, targets, job.texts, glossary);
       // Het formulier kan intussen zijn aangepast; vertalingen op de nieuwste versie zetten.
       setForm((current) => (current ? applyTranslations(current, result, emptyOnly) : current));
       setLang(targets[0]!);
@@ -313,6 +321,45 @@ export default function TaskPage() {
         // Wat wel gelukt is alvast invullen.
         setForm((current) => (current ? applyTranslations(current, err.translations, emptyOnly) : current));
       }
+      setErrors([err instanceof Error ? err.message : String(err)]);
+    } finally {
+      setTranslating(false);
+    }
+  };
+  // Verouderd: het Nederlands is veranderd nadat de vertaling is gemaakt.
+  const glossary = glossaryOf(baseRows.game.settings);
+  const fieldsNow: Record<string, Texts> = Object.fromEntries(formFields(form));
+  const stale = staleTranslations(
+    self.translations.filter((r) => r.entity === 'task' && r.entity_id === key),
+    sources,
+    source,
+  )
+    // Al opnieuw vertaald in het formulier (nog niet opgeslagen)? Dan niet meer tonen.
+    .filter((st) => fieldsNow[st.field]?.[st.lang] === st.text)
+    // Vertalen vanuit de brontekst zoals die nu in het formulier staat.
+    .map((st) => ({ ...st, source: fieldsNow[st.field]?.[source] ?? st.source }));
+  const staleLangs = new Set(stale.map((st) => st.lang));
+  const runStale = async () => {
+    const [job] = staleJobs(stale);
+    if (!job) return;
+    setTranslating(true);
+    setErrors([]);
+    setNotice(null);
+    try {
+      let result;
+      try {
+        result = await translateTexts(source, job.langs, job.texts, glossary);
+      } catch (err) {
+        if (!(err instanceof PartialTranslation)) throw err;
+        result = err.translations;
+      }
+      const only: Record<string, Record<string, string>> = {};
+      for (const [lg, byField] of Object.entries(result))
+        for (const [field, text] of Object.entries(byField)) if (job.pairs.has(`${field}\u0000${lg}`)) (only[lg] ??= {})[field] = text;
+      setForm((current) => (current ? applyTranslations(current, only, false) : current));
+      setLang(job.langs[0]!);
+      setNotice(t('Verouderde vertalingen opnieuw vertaald ({langs}). Controleer ze en klik op Wijzigingen opslaan.', { langs: gameLanguageList(job.langs) }));
+    } catch (err) {
       setErrors([err instanceof Error ? err.message : String(err)]);
     } finally {
       setTranslating(false);
@@ -353,7 +400,7 @@ export default function TaskPage() {
         {languages.map((code) => (
           <button key={code} type="button" role="tab" aria-selected={code === l} className={code === l ? 'active' : ''} onClick={() => setLang(code)} title={gameLanguageName(code)}>
             {gameLanguageTag(code)}
-            {missing(code) ? <span className="todo" title={t('Nog niet vertaald')} /> : null}
+            {missing(code) ? <span className="todo" title={t('Nog niet vertaald')} /> : staleLangs.has(code) ? <span className="todo" title={t('Verouderd: het Nederlands is gewijzigd')} /> : null}
           </button>
         ))}
       </div>
@@ -382,6 +429,19 @@ export default function TaskPage() {
         ))}
       </nav>
 
+      {stale.length && !askOverwrite ? (
+        <div className="te-translate">
+          <span>
+            {t('{n} vertalingen zijn verouderd omdat het Nederlands is gewijzigd ({langs}).', {
+              n: stale.length,
+              langs: [...staleLangs].map((x) => x.toUpperCase()).join(', '),
+            })}
+          </span>
+          <button type="button" className="secondary" onClick={() => void runStale()} disabled={translating || busy}>
+            {t('Alleen verouderde opnieuw vertalen')}
+          </button>
+        </div>
+      ) : null}
       {canTranslate ? (
         <div className="te-translate">
           {askOverwrite ? (
