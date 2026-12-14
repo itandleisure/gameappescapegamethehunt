@@ -83,7 +83,7 @@ export default function PrivacyPage() {
           ['Teamnaam, taal en spelcode', 'Je team herkennen, de ranglijst en de juiste taal', 'Je team, de andere teams in dezelfde hunt (ranglijst) en de spelleiding'],
           ['Teamcode', 'Met een tweede telefoon of later verder spelen', 'Je team en de spelleiding'],
           ['Telefoonnummer van het team', 'De spelleiding kan het team bellen tijdens het spel, bijvoorbeeld bij problemen of voor je veiligheid', 'Alleen je team en de spelleiding; andere teams nooit'],
-          ['Locatie (GPS), ook op de achtergrond, alleen tijdens een lopend spel', 'Opdrachten openen als je ter plekke bent; de spelleiding ziet waar teams lopen; de afgelegde afstand berekenen', 'Je team en de spelleiding'],
+          ['Locatie (GPS), ook op de achtergrond, alleen tijdens een lopend spel', 'Opdrachten openen als je ter plekke bent; de spelleiding (de Hunters) ziet live waar teams lopen, zodat ze tijdens het spel op de teams kunnen jagen en voor je veiligheid; de afgelegde afstand berekenen', 'Je team en de spelleiding'],
           ["Foto's en video's uit het spel (ook de teamfoto), met geluid bij video", "Opdrachten beoordelen, de fotowall, de resultaten en het fotoboek", 'Je team, de spelleiding, de andere deelnemers aan dezelfde hunt en de klant die de hunt boekte (fotoboek)'],
           ["Chatberichten en foto's in de chat", 'Contact tussen teams en spelleiding tijdens de hunt', 'De deelnemers en de spelleiding van dezelfde hunt'],
           ['Antwoorden, punten, hints en tijden', 'Het spel spelen, de stand en de ranglijst', 'Je team, de andere teams (stand) en de spelleiding'],
@@ -100,7 +100,7 @@ export default function PrivacyPage() {
       <Table
         head={['Toestemming', 'Waarvoor', 'Zonder toestemming']}
         rows={[
-          ['Locatie tijdens gebruik', 'Opdrachten openen op locatie', 'Spelen is dan niet mogelijk'],
+          ['Locatie tijdens gebruik', 'Opdrachten openen op locatie, en de spelleiding laten zien waar je team is zodat de Hunters op jullie kunnen jagen', 'Spelen is dan niet mogelijk'],
           ['Locatie altijd (achtergrond)', 'GPS blijft werken met het scherm uit, alleen tijdens een lopend spel', 'GPS werkt alleen met de app open'],
           ['Meldingen', 'Trillen en een melding met het scherm uit als een opdracht opengaat of er een team gepakt is', 'Geen melding met het scherm uit'],
           ['Camera', "Teamfoto en foto- en video-opdrachten", "Geen foto's of video's"],
