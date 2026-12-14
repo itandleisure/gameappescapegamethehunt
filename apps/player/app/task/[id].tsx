@@ -198,11 +198,6 @@ export default function TaskScreen() {
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
         >
-          {snapshot.hunterNear ? (
-            <Banner tone="danger">
-              {`${t("hunterNearNotice")} ${t("hunterNearBody", { m: controller.hunterAlertRadius })}`}
-            </Banner>
-          ) : null}
           <Title>{tr(task.title)}</Title>
           {photoOf(task, lang) ? <TaskImage uri={photoOf(task, lang)!} tall={!!task.images} /> : null}
           {task.mapImage ? <TaskImage uri={task.mapImage} /> : null}

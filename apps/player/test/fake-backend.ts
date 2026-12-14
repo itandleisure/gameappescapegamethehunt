@@ -107,9 +107,8 @@ export class FakeBackend implements Backend {
     this.events.set(teamId, list);
   }
 
-  /** Antwoord op "is er een Hunter in de buurt?", en hoe vaak het gevraagd is. */
-  hunterNear = false;
-  hunterChecks = 0;
+  /** Hoe vaak de app om signalen (gepakt, nieuws) vroeg. */
+  signalChecks = 0;
 
   /** Teams die gepakt zijn (de spelleider meldde het). */
   caught: CaughtSignal[] = [];
@@ -124,9 +123,8 @@ export class FakeBackend implements Backend {
 
   async teamSignals(teamId: string, since: number, newsSince?: number) {
     this.guard();
-    this.hunterChecks += 1;
+    this.signalChecks += 1;
     return {
-      hunterNear: this.hunterNear,
       caught: this.caught.filter((c) => c.at > since),
       ...(newsSince === undefined
         ? {}

@@ -118,8 +118,6 @@ export const sv: Messages = {
   permSkip: "Inte nu",
   taskOpenedNotice: "Uppdrag öppnat",
   nearTaskNotice: "Nästan vid ett uppdrag",
-  hunterNearNotice: "Hunter i närheten!",
-  hunterNearBody: "En Hunter är inom {m} meter. Håll ögonen öppna!",
   caughtTitle: "Lag fångat!",
   caughtBody: "{team} har fångats av en Hunter.",
   caughtOwnTitle: "Ni är fångade!",

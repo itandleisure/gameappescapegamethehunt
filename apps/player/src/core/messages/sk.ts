@@ -118,8 +118,6 @@ export const sk: Messages = {
   permSkip: "Teraz nie",
   taskOpenedNotice: "Úloha otvorená",
   nearTaskNotice: "Takmer pri úlohe",
-  hunterNearNotice: "Hunter nablízku!",
-  hunterNearBody: "Hunter je do {m} metrov od vás. Majte oči otvorené!",
   caughtTitle: "Tím chytený!",
   caughtBody: "{team} chytil Hunter.",
   caughtOwnTitle: "Chytili vás!",

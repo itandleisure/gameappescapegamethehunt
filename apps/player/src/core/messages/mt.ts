@@ -118,8 +118,6 @@ export const mt: Messages = {
   permSkip: "Mhux issa",
   taskOpenedNotice: "Kompitu miftuħ",
   nearTaskNotice: "Kważi fi kompitu",
-  hunterNearNotice: "Hunter fil-qrib!",
-  hunterNearBody: "Hemm Hunter fi ħdan {m} metri. Żommu għajnejkom miftuħa!",
   caughtTitle: "Tim maqbud!",
   caughtBody: "{team} inqabad minn Hunter.",
   caughtOwnTitle: "Inqbadtu!",

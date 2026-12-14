@@ -100,14 +100,9 @@ Dit is de reden voor een eigen app, dus hier zit extra aandacht:
 - Elke sessie logt de nauwkeurigheid van de metingen. Bij de veldtest vergelijken we dat met Loquiz op dezelfde route.
 - Als vangnet kan de spelleiding een opdracht vanuit de monitor handmatig openen voor een team.
 
-### 3.4 Hunter in de buurt
+### 3.4 Geen waarschuwing "Hunter in de buurt"
 
-Spelleiders (de Hunters) loggen in de app in en delen hun positie elke 10 seconden. Elke 10 seconden vraagt de app van een spelend team aan de server of er een Hunter binnen de ingestelde afstand is (standaard 100 meter; per spel in te stellen op de kaartpagina, standaard voor alle spellen in Instellingen › Spellen en landen; 0 = uit). De telefoon trilt dan (met het scherm uit via een melding op de telefoon zelf) en de kaart en opdracht tonen een rode balk.
-
-- Alleen ja of nee: nooit waar de Hunter is, welke kant op of hoe ver. Zo blijft het spel spannend.
-- De server vergelijkt met de laatst verstuurde positie van het team zelf, niet met een positie die de app meestuurt; een team kan dus niet met verzonnen coördinaten zoeken waar de Hunters zijn.
-- Alleen verse posities tellen (2 minuten), van Hunters met redelijke GPS (tot 75 meter onzekerheid).
-- Eén keer trillen per keer dat een Hunter in de buurt komt; is hij weg geweest, dan pas na twee minuten weer, zodat de telefoon niet blijft zoemen tijdens een achtervolging. Het scherm knippert dan een paar seconden rood met "Hunter in de buurt!"; de rode balk blijft zolang hij dichtbij is.
+Een team krijgt nooit een melding, trilling, rood scherm of balk dat er een Hunter in de buurt is, en ziet nooit waar een Hunter is. Spelleiders (de Hunters) die in de app inloggen delen hun positie alleen met de spelleiding van dezelfde hunt (de kaart in de spelleider-modus en de live-kaart in het beheer). De vroegere waarschuwing (december 2026 weggehaald) is ook op de server verwijderd: `team_signals` geeft er niets meer over terug.
 
 ### 3.5 Team gepakt
 
@@ -116,7 +111,7 @@ De spelleider kiest in de app (tabblad Teams, knop "Team gepakt") het team uit e
 - Het team krijgt strafpunten (standaard -100, per spel `caughtPenalty`). Die zijn een gebeurtenis `caught` in de tabel events, dus ze tellen overal mee waar de score uit de gebeurtenissen wordt berekend (app, ranglijst, resultaten, logboek). Teams kunnen zelf geen `caught` insturen.
 - De teller "Gepakt" (ook in het beheer) loopt mee; min op de teller haalt de laatste straf weer weg, voor een vergissing.
 - Alle teams krijgen binnen ~10 seconden een melding met trillen (met het scherm uit via een melding op de telefoon), het scherm knippert kort rood en ze zien "Team gepakt! … is gepakt door een Hunter." Het gepakte team zelf ziet "Jullie zijn gepakt!" met de strafpunten.
-- De app vraagt dit samen met "Hunter in de buurt" in één verzoek (`team_signals`).
+- De app vraagt dit samen met de nieuwsflitsen in één verzoek (`team_signals`).
 
 ## 4. Gelaagd gamemodel
 

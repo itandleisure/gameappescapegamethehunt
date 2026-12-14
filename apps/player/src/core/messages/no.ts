@@ -118,8 +118,6 @@ export const no: Messages = {
   permSkip: "Ikke nå",
   taskOpenedNotice: "Oppgave åpnet",
   nearTaskNotice: "Nesten ved en oppgave",
-  hunterNearNotice: "Hunter i nærheten!",
-  hunterNearBody: "En Hunter er innenfor {m} meter. Hold øynene åpne!",
   caughtTitle: "Lag tatt!",
   caughtBody: "{team} er tatt av en Hunter.",
   caughtOwnTitle: "Dere er tatt!",

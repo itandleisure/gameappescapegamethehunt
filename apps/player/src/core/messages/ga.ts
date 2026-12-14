@@ -118,8 +118,6 @@ export const ga: Messages = {
   permSkip: "Ní anois",
   taskOpenedNotice: "Tasc oscailte",
   nearTaskNotice: "Beagnach ag tasc",
-  hunterNearNotice: "Hunter in aice láimhe!",
-  hunterNearBody: "Tá Hunter laistigh de {m} méadar. Coinnígí bhur súile ar oscailt!",
   caughtTitle: "Foireann gafa!",
   caughtBody: "Tá {team} gafa ag Hunter.",
   caughtOwnTitle: "Tá sibh gafa!",

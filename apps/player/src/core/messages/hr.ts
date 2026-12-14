@@ -118,8 +118,6 @@ export const hr: Messages = {
   permSkip: "Ne sada",
   taskOpenedNotice: "Zadatak otvoren",
   nearTaskNotice: "Gotovo kod zadatka",
-  hunterNearNotice: "Hunter u blizini!",
-  hunterNearBody: "Hunter je unutar {m} metara. Otvorite oči!",
   caughtTitle: "Tim uhvaćen!",
   caughtBody: "Hunter je uhvatio tim {team}.",
   caughtOwnTitle: "Uhvaćeni ste!",

@@ -1,7 +1,6 @@
 import {
   LocationGate,
   PositionUploader,
-  DEFAULT_HUNTER_ALERT_RADIUS,
   TIME_LEFT_NOTICE_MINUTES,
   addDistance,
   canUseHint,
@@ -48,10 +47,6 @@ export interface Snapshot {
   chatUnread: number;
   /** De spelleiding heeft het spel live bijgewerkt en het team heeft de melding nog niet gezien. */
   gameUpdated: boolean;
-  /** Er is nu een Hunter (spelleider) in de buurt. Alleen dát, niet waar. */
-  hunterNear: boolean;
-  /** Telt op bij elke waarschuwing "Hunter in de buurt" (voor het rode alarm op het scherm). */
-  hunterAlerts: number;
   /** Een team is net gepakt (dit team zelf of een ander) en het team heeft de melding nog niet gezien. */
   caughtNotice: CaughtNotice | null;
   /** Nieuwsflitsen van deze hunt, oudste eerst. */
@@ -79,12 +74,8 @@ export const CHAT_MAX_LENGTH = 500;
 /** Afstand buiten de cirkel waarop de telefoon trilt: "je bent er bijna". */
 export const NEAR_MARGIN_METERS = 40;
 
-/** Zo vaak vraagt de app of er een Hunter in de buurt is (de Hunters delen hun positie elke 10 s). */
-export const HUNTER_CHECK_MS = 10_000;
-/** Na een waarschuwing trilt de telefoon voor een Hunter pas na deze tijd opnieuw. */
-export const HUNTER_REALERT_MS = 120_000;
-/** Zonder gelukte controle in deze tijd (geen bereik) verdwijnt "Hunter in de buurt" van het scherm. */
-export const HUNTER_STALE_MS = 45_000;
+/** Zo vaak vraagt de app of er een team gepakt is en of er nieuws is. */
+export const SIGNALS_CHECK_MS = 10_000;
 
 /** Opdrachtsleutel van de teamfoto in de tabel photos (een echte sleutel begint nooit met _). */
 export const TEAM_PHOTO_KEY = '_teamfoto';
@@ -96,8 +87,6 @@ export interface ControllerDeps {
   deviceNow?: () => number;
   /** Maakt unieke id's voor gebeurtenissen en foto's. */
   newId?: () => string;
-  /** Er kwam net een Hunter in de buurt: trillen (met het scherm uit via een melding). */
-  onHunterNear?: (team: TeamRecord) => void;
   /** Een team is net gepakt: trillen (met het scherm uit via een melding). */
   onCaught?: (team: TeamRecord, notice: CaughtNotice) => void;
   /** Er is een nieuwsflits binnengekomen: kort trillen. */
@@ -186,12 +175,8 @@ export class GameController {
   private readonly snoozed = new Map<string, number>();
   /** Opdrachten waarvoor de telefoon al getrild heeft omdat het team in de buurt kwam. */
   private readonly nearAlerted = new Set<string>();
-  /** Hunter in de buurt: laatste antwoord van de server, en wanneer (telefoontijd). */
-  private hunterNear = false;
-  private hunterCheckedAt = 0;
-  private lastHunterCheckAt = 0;
-  private lastHunterAlertAt = Number.NEGATIVE_INFINITY;
-  private hunterAlerts = 0;
+  /** Wanneer (telefoontijd) de app voor het laatst vroeg of er een team gepakt is. */
+  private lastSignalsCheckAt = 0;
 
   private constructor(
     private readonly deps: ControllerDeps,
@@ -289,8 +274,6 @@ export class GameController {
       chat: this.chatMessages(),
       chatUnread: this.chatUnread(),
       gameUpdated: this.data.gameUpdated === true,
-      hunterNear: this.hunterNear && this.device() - this.hunterCheckedAt < HUNTER_STALE_MS,
-      hunterAlerts: this.hunterAlerts,
       caughtNotice: this.data.caughtNotice ?? null,
       news: this.data.news ?? [],
       newsCurrent: currentNews(this.data.news ?? [], now),
@@ -634,49 +617,30 @@ export class GameController {
     }
   }
 
-  /** Afstand (meter) voor de waarschuwing "Hunter in de buurt"; 0 = uit. */
-  get hunterAlertRadius(): number {
-    return this.game.hunterAlert?.radius ?? DEFAULT_HUNTER_ALERT_RADIUS;
-  }
-
   /**
-   * Elke 10 seconden, zolang het team speelt: is er een Hunter in de buurt, en
-   * is er een team gepakt?
-   *
-   * Hunter in de buurt: één keer trillen; daarna pas opnieuw als hij weg was en
-   * na twee minuten terugkomt, zodat de telefoon niet blijft zoemen tijdens
-   * een achtervolging.
+   * Elke 10 seconden, zolang het team speelt: is er een team gepakt, en is er
+   * nieuws?
    *
    * Gepakt: de spelleider meldt het; dit team trilt en ziet "Team gepakt". Is
    * dit team zelf gepakt, dan telt de straf meteen mee in de score.
+   *
+   * Een team krijgt nooit een melding of trilling dat er een Hunter in de
+   * buurt is: de app vraagt daar niet naar.
    */
   private async checkSignals(device: number) {
     if (!this.deps.backend.teamSignals) return;
-    if (device - this.lastHunterCheckAt < HUNTER_CHECK_MS) return;
+    if (device - this.lastSignalsCheckAt < SIGNALS_CHECK_MS) return;
     const ctx = this.context;
-    if (!ctx || computeState(this.game, ctx, this.data.events, this.now()).ended) {
-      this.hunterNear = false;
-      return;
-    }
-    this.lastHunterCheckAt = device;
+    if (!ctx || computeState(this.game, ctx, this.data.events, this.now()).ended) return;
+    this.lastSignalsCheckAt = device;
     try {
       const since = this.data.caughtSince ?? ctx.startedAt;
       const signals = await this.deps.backend.teamSignals(this.data.team.id, since, this.data.newsSince ?? ctx.startedAt);
-      const near = signals.hunterNear && this.hunterAlertRadius > 0;
-      // Lang geen bereik gehad: telt als "weg geweest", dus weer trillen als hij er nog is.
-      if (device - this.hunterCheckedAt >= HUNTER_STALE_MS) this.hunterNear = false;
-      this.hunterCheckedAt = device;
-      if (near && !this.hunterNear && device - this.lastHunterAlertAt >= HUNTER_REALERT_MS) {
-        this.lastHunterAlertAt = device;
-        this.hunterAlerts += 1;
-        this.deps.onHunterNear?.(this.data.team);
-      }
-      this.hunterNear = near;
       if (signals.caught.length > 0) await this.onCaughtSignals(signals.caught);
       if (signals.newsAuto) this.data.newsAuto = signals.newsAuto;
       if (signals.news?.length) await this.addNews(signals.news.map(fromSignal));
     } catch {
-      // Geen bereik: na HUNTER_STALE_MS verdwijnt de waarschuwing vanzelf van het scherm.
+      // Geen bereik: de volgende keer opnieuw.
     }
   }
 
