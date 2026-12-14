@@ -99,7 +99,7 @@ Categorie: Adventure. Contact-e-mail en website invullen.
 
 ## Test-events
 
-Alle in testmodus en open, op de hunt Groningen. Testteams tellen niet mee in de resultaten.
+Alle in testmodus en open, op de hunt Groningen.
 
 | Spelcode | Spelleidercode | Wat |
 |---|---|---|
