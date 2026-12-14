@@ -20,7 +20,11 @@ import {
   type LayerRows,
   type TranslationRow,
 } from "@/lib/game-model";
+import { gameLanguageList } from "@/lib/game-languages";
 import { loadChain } from "@/lib/game-store";
+import { untranslatedLanguages } from "@/lib/rule-translate";
+import { missingPerTask, newTranslationRows, sourceLanguage } from "@/lib/task-translate";
+import { PartialTranslation, translateTexts } from "@/lib/translate-client";
 import { useT } from "@/lib/language";
 import { describeRule, formatMinutes } from "@/lib/rules";
 import { supabase } from "@/lib/supabase";
@@ -35,7 +39,8 @@ interface Editing {
 }
 
 /** Wat een regel doet, als lijstje in gewone taal. */
-function ActionList({ rule, names }: { rule: Rule; names: Names }) {
+function ActionList({ rule, names, missing }: { rule: Rule; names: Names; missing: string[] }) {
+  const t = useT();
   return (
     <ul className="flow-actions">
       {rule.then.map((a, i) => {
@@ -53,6 +58,9 @@ function ActionList({ rule, names }: { rule: Rule; names: Names }) {
                   <p>{line.detail}</p>
                 </details>
               ) : null}
+              {a.kind === "message" && missing.length ? (
+                <p className="muted small">{t("Nog niet vertaald: {langs}", { langs: missing.map((l) => l.toUpperCase()).join(", ") })}</p>
+              ) : null}
             </div>
           </li>
         );
@@ -69,6 +77,8 @@ export default function RulesPage() {
   const [errors, setErrors] = useState<string[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Voortgang van "Alle berichten vertalen". */
+  const [bulk, setBulk] = useState<{ done: number; total: number } | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -106,6 +116,11 @@ export default function RulesPage() {
   const taskOptions = base.tasks.map((x) => ({ id: x.id, name: names.task(x.id) }));
   const playgroundOptions = base.playgrounds.map((p) => ({ id: p.id, name: tx(p.name) || p.id }));
   const { moments, other } = timeline(base.rules);
+  const languages = rows.game.languages;
+  const source = sourceLanguage(languages, rows.game.default_language);
+  const targets = languages.filter((l) => l !== source);
+  const missingFor = (rule: Rule) => untranslatedLanguages(rule, source, targets);
+  const untranslated = base.rules.filter((r) => missingFor(r).length > 0);
   const db = supabase();
   const must = (r: { error: { message: string } | null }) => {
     if (r.error) throw new Error(r.error.message);
@@ -220,6 +235,52 @@ export default function RulesPage() {
       }
     }, t("Volgorde opgeslagen."));
 
+  /** Alle lege vertalingen van de berichten vullen vanuit het Nederlands (of de standaardtaal). */
+  const translateAll = async () => {
+    const todo = missingPerTask(rows.translations, base.rules.map((r) => r.id), source, targets, "rule");
+    setErrors([]);
+    setNotice(null);
+    if (todo.size === 0) {
+      setNotice(t("Alle velden zijn al vertaald."));
+      return;
+    }
+    setBusy(true);
+    setBulk({ done: 0, total: todo.size });
+    let added = 0;
+    try {
+      for (const [i, [key, texts]] of [...todo].entries()) {
+        let result;
+        let partial: PartialTranslation | null = null;
+        try {
+          result = await translateTexts(source, targets, texts);
+        } catch (err) {
+          if (!(err instanceof PartialTranslation)) throw err;
+          // Wat wel gelukt is opslaan, daarna stoppen met de melding.
+          result = err.translations;
+          partial = err;
+        }
+        const fresh = newTranslationRows(rows.translations, key, result, "rule");
+        if (fresh.length) {
+          must(await db.from("translations").insert(fresh.map((r) => ({ ...r, game_id: id }))));
+          added += fresh.length;
+        }
+        if (partial) throw partial;
+        setBulk({ done: i + 1, total: todo.size });
+      }
+      setNotice(
+        rows.game.layer === "base"
+          ? t("{n} berichten vertaald. Controleer ze met Wijzigen en sla de template daarna op als nieuwe versie.", { n: added })
+          : t("{n} berichten vertaald. Controleer ze met Wijzigen en publiceer daarna het spel.", { n: added }),
+      );
+    } catch (err) {
+      setErrors([err instanceof Error ? err.message : String(err)]);
+    } finally {
+      setBusy(false);
+      setBulk(null);
+      await load();
+    }
+  };
+
   const form = (e: Editing) => (
     <RuleForm
       key={`${e.where}-${e.rule.id}`}
@@ -228,6 +289,8 @@ export default function RulesPage() {
       names={names}
       tasks={taskOptions}
       playgrounds={playgroundOptions}
+      languages={languages}
+      defaultLanguage={rows.game.default_language}
       busy={busy}
       onSave={(r) => void saveRule(r, e.isNew)}
       onCancel={() => setEditing(null)}
@@ -246,7 +309,7 @@ export default function RulesPage() {
         id: newRuleKey(base.rules, `moment-${formatMinutes(seconds).replace(":", "-")}`),
         label: `${formatMinutes(seconds)} - `,
         when: { kind: "elapsed", minutes: seconds / 60 },
-        then: [{ kind: "message", text: { nl: "" } }],
+        then: [{ kind: "message", text: { [source]: "" } }],
       },
       isNew: true,
       where: "flow",
@@ -259,7 +322,7 @@ export default function RulesPage() {
         id: newRuleKey(base.rules, "regel"),
         label: "",
         when: { kind: "completed", select: { task: first } },
-        then: [{ kind: "message", text: { nl: "" } }],
+        then: [{ kind: "message", text: { [source]: "" } }],
       },
       isNew: true,
       where: "flow",
@@ -283,6 +346,33 @@ export default function RulesPage() {
           ? t('Wat er tijdens het spel gebeurt en wanneer. Elk moment gaat één keer per team. Wijzig een moment met Wijzigen. Steden krijgen het pas als je de template opslaat als nieuwe versie en de steden overzet. In een testticket kun je in de app de tijd vooruitzetten, zodat je niet hoeft te wachten.')
           : t('Wat er tijdens het spel gebeurt en wanneer. Elk moment gaat één keer per team. Wijzig een moment met Wijzigen en publiceer het spel om het in de app te gebruiken. In een testticket kun je in de app de tijd vooruitzetten, zodat je niet hoeft te wachten.')}
       </p>
+      {targets.length ? (
+        <div className="actions">
+          <span className="muted small">
+            {untranslated.length
+              ? t("Berichten aan het team gaan in de taal van het team ({langs}). {n} regels hebben nog berichten zonder vertaling.", {
+                  langs: gameLanguageList(languages),
+                  n: untranslated.length,
+                })
+              : t("Berichten aan het team gaan in de taal van het team ({langs}). Alles is vertaald.", { langs: gameLanguageList(languages) })}
+          </span>
+          {untranslated.length ? (
+            <button className="secondary" disabled={busy} onClick={() => void translateAll()}>
+              {bulk
+                ? t("Vertalen… {done} van {n}", { done: bulk.done, n: bulk.total })
+                : source === "nl"
+                  ? t("Alle berichten vertalen vanuit het Nederlands")
+                  : t("Alle berichten vertalen")}
+            </button>
+          ) : null}
+        </div>
+      ) : (
+        <p className="muted small">
+          {t("Dit spel heeft alleen {lang} als taal. Voeg op de spelpagina een taal toe; daarna kun je de berichten hier laten vertalen.", {
+            lang: gameLanguageList(languages),
+          })}
+        </p>
+      )}
       {notice ? <p className="notice">{notice}</p> : null}
       {errors.length > 0 ? (
         <ul className="errors">
@@ -319,7 +409,7 @@ export default function RulesPage() {
                         })}
                       </p>
                     ) : null}
-                    <ActionList rule={rule} names={names} />
+                    <ActionList rule={rule} names={names} missing={missingFor(rule)} />
                   </div>
                 ),
               )}
@@ -351,7 +441,7 @@ export default function RulesPage() {
                 </button>
               </div>
               <p className="flow-if">{t('Als: {what}', { what: conditionText(rule.when, names) })}</p>
-              <ActionList rule={rule} names={names} />
+              <ActionList rule={rule} names={names} missing={missingFor(rule)} />
             </div>
           ),
         )}

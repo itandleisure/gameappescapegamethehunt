@@ -2,7 +2,11 @@
 import type { Action, Placement, Rule } from "@hunt/engine";
 import { useState } from "react";
 import { actionLine, conditionText, type Names } from "@/lib/flow";
+import { gameLanguageList, gameLanguageName, gameLanguageTag, languageName } from "@/lib/game-languages";
 import { useT } from "@/lib/language";
+import { applyRuleTranslations, ruleTranslationJob, untranslatedLanguages } from "@/lib/rule-translate";
+import { sourceLanguage, type TranslationJob } from "@/lib/task-translate";
+import { PartialTranslation, translateTexts } from "@/lib/translate-client";
 import {
   parseRule,
   relabel,
@@ -36,6 +40,9 @@ export interface RuleFormProps {
   names: Names;
   tasks: { id: string; name: string }[];
   playgrounds: { id: string; name: string }[];
+  /** Talen van het spel; berichten aan het team zijn er in elke taal. */
+  languages: string[];
+  defaultLanguage: string;
   busy: boolean;
   onSave: (rule: Rule) => void;
   onCancel: () => void;
@@ -47,8 +54,16 @@ export interface RuleFormProps {
  * gebeurt (berichten en opdrachten). De technische JSON staat eronder,
  * ingeklapt, voor alles wat niet in de velden past.
  */
-export function RuleForm({ rule: initial, isNew, names, tasks, playgrounds, busy, onSave, onCancel, onDelete }: RuleFormProps) {
+export function RuleForm({ rule: initial, isNew, names, tasks, playgrounds, languages, defaultLanguage, busy, onSave, onCancel, onDelete }: RuleFormProps) {
   const t = useT();
+  const source = sourceLanguage(languages, defaultLanguage);
+  const targets = languages.filter((code) => code !== source);
+  const [lang, setLang] = useState(source);
+  /** Berichten waarvan de brontekst is gewijzigd terwijl er al andere talen zijn. */
+  const [sourceChanged, setSourceChanged] = useState<Set<number>>(new Set());
+  const [askOverwrite, setAskOverwrite] = useState<TranslationJob | null>(null);
+  const [translating, setTranslating] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const [rule, setRule] = useState<Rule>(initial);
   const [labelTouched, setLabelTouched] = useState(false);
   const [origin, setOrigin] = useState<{ label: string; settings: TimeSetting[] }>({
@@ -111,6 +126,58 @@ export function RuleForm({ rule: initial, isNew, names, tasks, playgrounds, busy
     onSave(out);
   };
 
+  // Vertalen vanuit het Nederlands (of de standaardtaal als het spel geen Nederlands heeft).
+  const fullJob = ruleTranslationJob(rule, source, targets);
+  const canTranslate = targets.length > 0 && Object.keys(fullJob.texts).length > 0;
+  const runTranslation = async (emptyOnly: boolean) => {
+    setAskOverwrite(null);
+    const job = ruleTranslationJob(rule, source, targets, emptyOnly);
+    if (Object.keys(job.texts).length === 0) {
+      setError(null);
+      setNotice(t("Alle velden zijn al vertaald."));
+      return;
+    }
+    setTranslating(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const result = await translateTexts(source, targets, job.texts);
+      update(applyRuleTranslations(rule, result, emptyOnly));
+      setSourceChanged(new Set());
+      setLang(targets[0]!);
+      setNotice(t("Vertaald naar {langs}. Controleer de teksten en klik op Opslaan.", { langs: gameLanguageList(targets) }));
+    } catch (err) {
+      if (err instanceof PartialTranslation) update(applyRuleTranslations(rule, err.translations, emptyOnly));
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setTranslating(false);
+    }
+  };
+  const startTranslation = () => {
+    if (fullJob.filled > 0) setAskOverwrite(fullJob);
+    else void runTranslation(false);
+  };
+  const missing = new Set(untranslatedLanguages(rule, source, targets));
+  const langSwitch =
+    languages.length > 1 ? (
+      <div className="langs" role="tablist" aria-label={t("Taal")}>
+        {languages.map((code) => (
+          <button
+            key={code}
+            type="button"
+            role="tab"
+            aria-selected={code === lang}
+            className={code === lang ? "active" : ""}
+            onClick={() => setLang(code)}
+            title={gameLanguageName(code)}
+          >
+            {gameLanguageTag(code)}
+            {missing.has(code) ? <span className="todo" title={t("Nog niet vertaald")} /> : null}
+          </button>
+        ))}
+      </div>
+    ) : null;
+
   return (
     <div className="card flow-form">
       <label htmlFor="rule-label">{t("Omschrijving")}</label>
@@ -150,6 +217,43 @@ export function RuleForm({ rule: initial, isNew, names, tasks, playgrounds, busy
       ) : null}
 
       <h3>{t("Wat er gebeurt")}</h3>
+      {canTranslate ? (
+        <div className="te-translate">
+          {askOverwrite ? (
+            <>
+              <span>
+                {askOverwrite.filled === 1
+                  ? t("In 1 veld staat al een vertaling. Wat wil je doen?")
+                  : t("In {n} velden staat al een vertaling. Wat wil je doen?", { n: askOverwrite.filled })}
+              </span>
+              <button type="button" onClick={() => void runTranslation(true)}>
+                {t("Alleen lege velden vullen")}
+              </button>
+              <button type="button" className="secondary" onClick={() => void runTranslation(false)}>
+                {t("Alles opnieuw vertalen")}
+              </button>
+              <button type="button" className="link" onClick={() => setAskOverwrite(null)}>
+                {t("Annuleren")}
+              </button>
+            </>
+          ) : (
+            <>
+              <button type="button" className="secondary" onClick={startTranslation} disabled={translating || busy}>
+                {translating
+                  ? t("Bezig met vertalen…")
+                  : source === "nl"
+                    ? t("Vertaal vanuit het Nederlands")
+                    : t("Vertaal vanuit {lang}", { lang: languageName(source) })}
+              </button>
+              <span className="muted small">
+                {t("Vult {langs} automatisch in. Je kunt alles daarna nog aanpassen.", { langs: gameLanguageList(targets) })}
+              </span>
+            </>
+          )}
+        </div>
+      ) : null}
+      {notice ? <p className="notice">{notice}</p> : null}
+      {rule.then.some((a) => a.kind === "message") ? langSwitch : null}
       <ol className="flow-edit-actions">
         {rule.then.map((a, i) => (
           <li key={i}>
@@ -159,11 +263,15 @@ export function RuleForm({ rule: initial, isNew, names, tasks, playgrounds, busy
                 <textarea
                   id={`msg-${i}`}
                   rows={5}
-                  value={a.text.nl ?? ""}
-                  onChange={(e) => setAction(i, { ...a, text: { ...a.text, nl: e.target.value } })}
+                  value={(a.text as Record<string, string | undefined>)[lang] ?? ""}
+                  placeholder={lang !== source ? (a.text as Record<string, string | undefined>)[source] ?? "" : undefined}
+                  onChange={(e) => {
+                    if (lang === source && Object.keys(a.text).some((l) => l !== source)) setSourceChanged((s) => new Set(s).add(i));
+                    setAction(i, { ...a, text: { ...a.text, [lang]: e.target.value } });
+                  }}
                 />
-                {Object.keys(a.text).some((l) => l !== "nl") ? (
-                  <p className="muted small">{t("Dit bericht heeft ook andere talen; die veranderen niet mee.")}</p>
+                {sourceChanged.has(i) ? (
+                  <p className="muted small">{t("Je hebt de brontekst gewijzigd. De andere talen veranderen niet vanzelf mee: vertaal opnieuw of pas ze zelf aan.")}</p>
                 ) : null}
               </>
             ) : a.kind === "show" && "task" in a.select ? (
@@ -224,7 +332,7 @@ export function RuleForm({ rule: initial, isNew, names, tasks, playgrounds, busy
         ))}
       </ol>
       <div className="actions">
-        <button className="secondary" onClick={() => addAction({ kind: "message", text: { nl: "" } })}>
+        <button className="secondary" onClick={() => addAction({ kind: "message", text: { [source]: "" } })}>
           + {t("Bericht")}
         </button>
         <button
