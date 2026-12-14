@@ -28,7 +28,8 @@ const base = arg('base', '/speel').replace(/\/$/, '');
 // Kaartbibliotheek van de kaartpagina (src/ui/map/web-map-html.ts).
 const mapHtml = readFileSync(join(root, 'src/ui/map/web-map-html.ts'), 'utf8');
 const maplibre = /MAPLIBRE = '([^']+)'/.exec(mapHtml)?.[1];
-const EXTERNAL = maplibre ? [`${maplibre}/maplibre-gl.js`, `${maplibre}/maplibre-gl.css`] : [];
+const pmtiles = /PMTILES_JS = '([^']+)'/.exec(mapHtml)?.[1];
+const EXTERNAL = [...(maplibre ? [`${maplibre}/maplibre-gl.js`, `${maplibre}/maplibre-gl.css`] : []), ...(pmtiles ? [pmtiles] : [])];
 
 rmSync(out, { recursive: true, force: true });
 const result = spawnSync('npx', ['expo', 'export', '--platform', 'web', '--output-dir', out], {

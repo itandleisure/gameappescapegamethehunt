@@ -1,4 +1,4 @@
-import { DEFAULT_MAP_SOURCE, locationFor, MAP_STYLES, type GamePackage, type Task, type TeamContext, type TeamState } from '@hunt/engine';
+import { gameStyleUrl, locationFor, MAP_STYLES, type GamePackage, type Task, type TeamContext, type TeamState } from '@hunt/engine';
 
 /**
  * Afleidingen uit de toestand voor de schermen. Puur rekenwerk, zodat het
@@ -87,7 +87,8 @@ export function isValidPhone(input: string): boolean {
  * het spel instelde. `next` geeft de volgende stijl voor de wisselknop.
  */
 export function mapStyleChoice(game: GamePackage, chosenUrl: string | null): { url: string; id: string; next: string } {
-  const gameUrl = game.map?.styleUrl ?? DEFAULT_MAP_SOURCE.styleUrl;
+  // Eigen kaart (huisstijl op ons kaartbestand) gaat voor; anders de stijl van het spel.
+  const gameUrl = gameStyleUrl(game.map);
   const options = MAP_STYLES.map((s) => ({ url: s.source.styleUrl, id: s.id }));
   if (!options.some((o) => o.url === gameUrl)) options.unshift({ url: gameUrl, id: 'spel' });
   const url = chosenUrl && options.some((o) => o.url === chosenUrl) ? chosenUrl : gameUrl;

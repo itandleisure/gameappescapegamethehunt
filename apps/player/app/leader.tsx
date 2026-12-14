@@ -265,6 +265,7 @@ function LeaderMap({
   return (
     <GameMap
       styleUrl={style.url}
+      map={game.map}
       bounds={bounds}
       position={position}
       markers={markers}

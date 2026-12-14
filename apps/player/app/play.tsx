@@ -328,6 +328,7 @@ export default function PlayScreen() {
     <View style={styles.safe}>
       <GameMap
         styleUrl={style.url}
+        map={game.map}
         bounds={bounds}
         position={position}
         markers={markers.map((m) => ({

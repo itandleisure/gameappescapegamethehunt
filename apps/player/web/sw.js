@@ -12,7 +12,11 @@
  *   een nieuwe map en haalt oude weg; een bewaarde tegelbeschrijving wijst dan
  *   naar tegels die niet meer bestaan en de kaart blijft leeg. Zonder bereik
  *   komt de bewaarde versie.
- * - De server (Supabase) gaat altijd rechtstreeks; zonder bereik bewaart het
+ * - Eigen kaart (Supabase-opslag, map kaarten/): letters en pictogrammen
+ *   eerst uit de opslag. Het kaartbestand (.pmtiles) vraagt de kaart in
+ *   stukjes op (Range); staat het hele bestand in de opslag (gezet door
+ *   map-download.web.ts), dan snijden we het stukje daaruit, ook zonder bereik.
+ * - De server (Supabase) gaat verder altijd rechtstreeks; zonder bereik bewaart het
  *   spel zelf wat er nog verstuurd moet worden.
  */
 const VERSION = '__VERSION__';
@@ -94,6 +98,40 @@ async function page(request) {
   return (await caches.match(BASE + '/index.html')) || (await caches.match(BASE)) || Response.error();
 }
 
+/** Map met de eigen kaart in de Supabase-opslag. */
+function isOwnMap(url) {
+  return url.pathname.includes('/storage/v1/object/public/kaarten/');
+}
+
+/** Laatst gelezen kaartbestand in het geheugen, zodat niet elk stukje het hele bestand opnieuw leest. */
+const pmtilesMemory = new Map();
+/** Stukje uit het bewaarde kaartbestand; zonder bewaard bestand gewoon van het netwerk. */
+async function pmtilesRangeCached(request) {
+  const key = request.url.split('?')[0];
+  let body = pmtilesMemory.get(key);
+  if (!body) {
+    const hit = await caches.match(request.url, { ignoreVary: true, ignoreSearch: true });
+    if (!hit) return fetch(request);
+    body = await hit.arrayBuffer();
+    pmtilesMemory.clear();
+    pmtilesMemory.set(key, body);
+  }
+  const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.get('range') || '');
+  if (!range) return new Response(body.slice(0), { status: 200, headers: { 'Content-Type': 'application/octet-stream', 'Content-Length': String(body.byteLength) } });
+  const start = Number(range[1]);
+  const end = Math.min(range[2] ? Number(range[2]) : body.byteLength - 1, body.byteLength - 1);
+  if (start >= body.byteLength) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + body.byteLength } });
+  const part = body.slice(start, end + 1);
+  return new Response(part, {
+    status: 206,
+    headers: {
+      'Content-Type': 'application/octet-stream',
+      'Content-Length': String(part.byteLength),
+      'Content-Range': 'bytes ' + start + '-' + end + '/' + body.byteLength,
+    },
+  });
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
@@ -103,6 +141,11 @@ self.addEventListener('fetch', (event) => {
     if (request.mode === 'navigate') return event.respondWith(page(request));
     if (url.pathname.endsWith('/sw.js')) return;
     return event.respondWith(cacheFirst(request, APP_CACHE));
+  }
+  if (isOwnMap(url)) {
+    if (url.pathname.endsWith('.pmtiles')) return event.respondWith(pmtilesRangeCached(request));
+    if (url.pathname.endsWith('/steden.json')) return event.respondWith(networkFirst(request, MAP_CACHE));
+    return event.respondWith(cacheFirst(request, MAP_CACHE));
   }
   if (MAP_HOSTS.includes(url.hostname)) {
     if (url.hostname === 'unpkg.com') return event.respondWith(cacheFirst(request, APP_CACHE));

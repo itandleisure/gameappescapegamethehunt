@@ -14,6 +14,9 @@ export function loadMaplibre(): Promise<typeof import('maplibre-gl')> {
   loading ??= (async () => {
     const [lib, rewrites] = await Promise.all([import('maplibre-gl'), chooseMapRewrites(process.env.NEXT_PUBLIC_MAPTILER_KEY)]);
     lib.setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
+    // Eigen kaartbestanden per stad (pmtiles://...), zie docs/kaart.md.
+    const { Protocol } = await import('pmtiles');
+    lib.addProtocol('pmtiles', new Protocol().tile);
     if (!rewrites.length) return lib;
     class MapWithProvider extends lib.Map {
       constructor(options: ConstructorParameters<typeof lib.Map>[0]) {
