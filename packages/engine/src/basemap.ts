@@ -2,9 +2,9 @@
  * Eigen kaart: kaartbestanden per stad (PMTiles, uit de open wereldkaart van
  * Protomaps) met een huisstijl per spel of merk. Zie docs/kaart.md.
  *
- * Dit bestand hangt nergens anders in de engine van af, zodat andere spellen
- * en merken (Nest Mundo, World of City Escapes) het één op één kunnen
- * gebruiken: kaartbestand + huisstijl in, MapLibre-stijl uit.
+ * Dit bestand hangt nergens anders in de engine van af, zodat het later
+ * ook in andere apps te gebruiken is: kaartbestand + huisstijl in,
+ * MapLibre-stijl uit.
  */
 
 import { layers, namedFlavor, type Flavor } from '@protomaps/basemaps';
@@ -127,23 +127,6 @@ export const BRAND_PRESETS: readonly { id: string; name: string; brand: MapBrand
     brand: {
       flavor: 'light',
       colors: { land: '#ead8b1', water: '#9fbcb4', green: '#dcc79a', buildings: '#d2b885', roads: '#4e321a', roadEdges: '#ead8b1', railway: '#3b2412', labels: '#3b2412', labelHalo: '#ead8b1' },
-    },
-  },
-  {
-    id: 'nest-mundo',
-    name: 'Nest Mundo (licht en vriendelijk)',
-    brand: {
-      flavor: 'light',
-      colors: { land: '#f7f4ec', water: '#9fd3e8', green: '#bfe3a5', buildings: '#e8e0d0', roads: '#ffffff', roadEdges: '#d8cfbd', labels: '#4a4a4a', labelHalo: '#f7f4ec' },
-      pois: true,
-    },
-  },
-  {
-    id: 'world-of-city-escapes',
-    name: 'World of City Escapes (donker met goud)',
-    brand: {
-      flavor: 'black',
-      colors: { land: '#101114', water: '#1c2a38', green: '#17201a', buildings: '#22242a', roads: '#c9a24a', roadEdges: '#101114', railway: '#7a6630', labels: '#e8d9a8', labelHalo: '#101114' },
     },
   },
   { id: 'licht', name: 'Gewone kleurenkaart', brand: { flavor: 'light', pois: true } },

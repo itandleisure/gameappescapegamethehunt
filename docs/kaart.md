@@ -38,7 +38,7 @@ Een stad opnieuw knippen (nieuwere kaart) maakt een nieuw bestand met de nieuwe 
 
 **Oudere versies van de app** kennen de eigen kaart niet. Daarom blijft `styleUrl` altijd gevuld: die versies tonen dan gewoon de oude kaart.
 
-**Andere spellen en merken** (Nest Mundo, World of City Escapes): de kaartbestanden in `kaarten/` zijn openbaar en voor elke app bruikbaar. `basemap.ts` heeft alleen `@protomaps/basemaps` nodig en kan zo worden overgenomen. Wel telt het dataverkeer dan mee bij dit Supabase-project.
+**Later in andere apps**: dit is nu alleen voor The Hunt, maar zo opgezet dat het mee kan naar andere apps. `basemap.ts` heeft alleen `@protomaps/basemaps` nodig en kan zo worden overgenomen, en het knipscript werkt voor elk Supabase-project met een bak `kaarten`.
 
 ## Huisstijl
 
@@ -50,4 +50,4 @@ Een huisstijl (`MapBrand`) bestaat uit:
 - `inside`: optioneel een tweede stijl binnen het speelveld (zoals The Hunt: zwart-wit buiten, kleur binnen). Alleen in de webkaart; de native app toont de buitenstijl;
 - `advanced`: losse Protomaps-kleuren voor wie verder wil.
 
-Kant-en-klaar: The Hunt, Zwart-wit, Nacht, Schatkaart, Nest Mundo, World of City Escapes en een gewone kleurenkaart. De kleuren van Nest Mundo en World of City Escapes zijn een eerste voorstel.
+Kant-en-klaar: The Hunt, Zwart-wit, Nacht, Schatkaart en een gewone kleurenkaart.
