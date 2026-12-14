@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BRAND_PRESETS, brandAssetsBase, brandAssetUrls, brandFlavor, brandStyle, cityForArea, mapCitiesUrl, type MapCity } from '../src/basemap.js';
-import { ownMap } from '../src/types.js';
+import { OWN_MAP_STYLE, ownMap } from '../src/types.js';
+import { gameStyleUrl, mapStyleFor, mapStyleKey } from '../src/own-map.js';
+import type { BrandStyle } from '../src/basemap.js';
 
 const TILES = 'https://abc.supabase.co/storage/v1/object/public/kaarten/steden/leeuwarden-20261214.pmtiles';
 
@@ -83,5 +85,36 @@ describe('letters en pictogrammen vooraf ophalen', () => {
     expect(urls).toContain(`${base}fonts/Noto%20Sans%20Italic/256-511.pbf`);
     expect(urls).toContain(`${base}sprites/v4/light@2x.png`);
     expect(urls.every((u) => u.startsWith(base))).toBe(true);
+  });
+});
+
+describe('stijl kiezen voor de kaart', () => {
+  const map = { styleUrl: 'https://example.org/oud.json', brand: BRAND_PRESETS[0]!.brand, tiles: TILES };
+
+  it('maakt de eigen kaart, met binnenstijl', () => {
+    expect(gameStyleUrl(map)).toBe(OWN_MAP_STYLE);
+    const r = mapStyleFor(OWN_MAP_STYLE, map);
+    expect(typeof r.style).toBe('object');
+    expect(typeof r.inside).toBe('object');
+  });
+
+  it('leest het bestand op het apparaat als dat er is', () => {
+    const r = mapStyleFor(OWN_MAP_STYLE, map, { local: { tiles: 'pmtiles://file:///k/a.pmtiles', assets: 'file:///k/assets/' } });
+    expect((r.style as BrandStyle).sources.protomaps!.url).toBe('pmtiles://file:///k/a.pmtiles');
+    expect((r.style as BrandStyle).glyphs).toBe('file:///k/assets/fonts/{fontstack}/{range}.pbf');
+  });
+
+  it('valt terug op het stijladres zonder kaartbestand', () => {
+    const { tiles: _t, ...withoutTiles } = map;
+    expect(gameStyleUrl(withoutTiles)).toBe('https://example.org/oud.json');
+    expect(mapStyleFor(OWN_MAP_STYLE, withoutTiles).style).toBe('https://example.org/oud.json');
+    expect(mapStyleFor('https://example.org/x.json', map).style).toBe('https://example.org/x.json');
+  });
+
+  it('geeft een vaste sleutel die meeverandert met de huisstijl', () => {
+    const a = mapStyleKey(OWN_MAP_STYLE, map);
+    expect(a).toBe(mapStyleKey(OWN_MAP_STYLE, { ...map }));
+    expect(a).not.toBe(mapStyleKey(OWN_MAP_STYLE, { ...map, brand: { flavor: 'dark' } }));
+    expect(mapStyleKey('https://example.org/x.json', map)).toBe('https://example.org/x.json');
   });
 });

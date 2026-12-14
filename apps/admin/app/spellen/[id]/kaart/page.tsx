@@ -1,7 +1,13 @@
 'use client';
 import { gameLanguageShort } from '@/lib/game-languages';
 import {
+  BRAND_PRESETS,
+  cityForArea,
   circlesGeoJson,
+  gameStyleUrl,
+  mapStyleFor,
+  mapStyleKey,
+  type MapCity,
   DEFAULT_BOUNDARY_COLOR,
   DEFAULT_HUNTER_ALERT_RADIUS,
   DEFAULT_MEETING_RADIUS,
@@ -37,6 +43,8 @@ import { playfieldStyle, renderPlayfieldImage } from '@/lib/playfield-image';
 import { supabase } from '@/lib/supabase';
 import { tx } from '@/lib/text';
 import { GameNav } from '@/editor/GameNav';
+import { BrandMapEditor } from '@/editor/BrandMapEditor';
+import { loadMapCities } from '@/lib/map-cities';
 
 /** Spelvelden die deze pagina naast de pinnen en de grens bewaart. */
 type SettingField = Exclude<MapGameField, 'boundary'>;
@@ -56,6 +64,15 @@ export default function MapPage() {
   /** Standaard uit Instellingen › Spellen en landen, voor wat het spel zelf niet kiest. */
   const gs = (useOrgSettings(org?.id) ?? DEFAULT_SETTINGS).games;
   const fallbackStyle = defaultMapSource(gs).styleUrl;
+  /** Wat de kaart tekent bij deze kaartinstellingen (eigen kaart of stijladres). */
+  const shownUrl = (src: MapSource | null | undefined) => (src ? gameStyleUrl(src) : fallbackStyle);
+  const styleOf = (src: MapSource | null | undefined) => mapStyleFor(shownUrl(src), src).style;
+  const keyOf = (src: MapSource | null | undefined) => mapStyleKey(shownUrl(src), src);
+  /** Steden met een eigen kaartbestand. */
+  const [cities, setCities] = useState<MapCity[]>([]);
+  useEffect(() => {
+    void loadMapCities().then(setCities);
+  }, []);
   const shadeOf = (b: PlayBoundary | null) =>
     outsideShade({ outsideColor: b?.outsideColor ?? gs.outside_color, outsideOpacity: b?.outsideOpacity ?? gs.outside_opacity });
   const [chain, setChain] = useState<LayerRows[] | null>(null);
@@ -166,11 +183,11 @@ export default function MapPage() {
       const first = located[0] ?? game.meetingPoint ?? { lat: 52.37, lng: 4.89 };
       const m = new Map({
         container: container.current,
-        style: game.map?.styleUrl ?? fallbackStyle,
+        style: styleOf(game.map) as never,
         center: [first.lng, first.lat],
         zoom: 14,
       });
-      shownStyle.current = game.map?.styleUrl ?? fallbackStyle;
+      shownStyle.current = keyOf(game.map);
       m.on('load', () => {
         if (located.length > 1) {
           const lats = located.map((l) => l.lat);
@@ -199,10 +216,10 @@ export default function MapPage() {
   // Andere kaartstijl gekozen: stijl wisselen, daarna de eigen lagen er weer op.
   useEffect(() => {
     const m = map.current;
-    const url = mapSource?.styleUrl ?? fallbackStyle;
-    if (!m || !ready || shownStyle.current === url) return;
-    shownStyle.current = url;
-    m.setStyle(url, { diff: false });
+    const key = keyOf(mapSource);
+    if (!m || !ready || shownStyle.current === key) return;
+    shownStyle.current = key;
+    m.setStyle(styleOf(mapSource) as never, { diff: false });
     m.once('style.load', () => {
       addLayers(m);
       setReady((n) => n + 1);
@@ -412,6 +429,16 @@ export default function MapPage() {
   const dirty = Object.keys(changes).length + (boundaryDirty ? 1 : 0) + fieldsDirty.size + (allowedDirty ? 1 : 0);
   const canBoundary = gameFieldEditable(chain, 'boundary');
   const canStyle = gameFieldEditable(chain, 'map');
+  // Stad met een kaartbestand waar het speelveld (of anders alle pinnen) in past.
+  const areaPoints: LatLng[] = boundary && boundary.points.length >= 3 ? boundary.points : pins.flatMap((p) => (p.location ? [p.location] : []));
+  const suggestedCity = areaPoints.length
+    ? cityForArea(cities, [
+        Math.min(...areaPoints.map((p) => p.lng)),
+        Math.min(...areaPoints.map((p) => p.lat)),
+        Math.max(...areaPoints.map((p) => p.lng)),
+        Math.max(...areaPoints.map((p) => p.lat)),
+      ])
+    : undefined;
   const canOverlay = gameFieldEditable(chain, 'mapOverlay');
   const canHunter = gameFieldEditable(chain, 'hunterAlert');
   const mapCenter = () => {
@@ -509,8 +536,8 @@ export default function MapPage() {
     setPreviewBusy(true);
     setErrors([]);
     try {
-      const { styleUrl, attribution } = playfieldStyle({ map: mapSource ?? undefined });
-      const blob = await renderPlayfieldImage(await loadMaplibre(), boundary, styleUrl, attribution);
+      const { style, attribution } = playfieldStyle({ map: mapSource ?? undefined });
+      const blob = await renderPlayfieldImage(await loadMaplibre(), boundary, style, attribution);
       setPreview((old) => {
         if (old) URL.revokeObjectURL(old);
         return URL.createObjectURL(blob);
@@ -571,9 +598,28 @@ export default function MapPage() {
             <label htmlFor="style">{t('Kaartstijl')}</label>
             <select
               id="style"
-              value={MAP_STYLES.find((s) => s.source.styleUrl === (mapSource?.styleUrl ?? fallbackStyle))?.id ?? 'eigen'}
+              value={
+                mapSource?.brand
+                  ? `merk:${BRAND_PRESETS.find((p) => JSON.stringify(p.brand) === JSON.stringify(mapSource.brand))?.id ?? 'eigen'}`
+                  : (MAP_STYLES.find((s) => s.source.styleUrl === (mapSource?.styleUrl ?? fallbackStyle))?.id ?? 'eigen')
+              }
               onChange={(e) => {
-                const style = MAP_STYLES.find((s) => s.id === e.target.value);
+                const value = e.target.value;
+                if (value.startsWith('merk:')) {
+                  const preset = BRAND_PRESETS.find((p) => `merk:${p.id}` === value);
+                  if (!preset) return;
+                  // styleUrl blijft staan: oudere versies van de app kennen de eigen kaart niet en tonen die stijl.
+                  const tiles = mapSource?.tiles ?? suggestedCity?.url;
+                  setMapSource({
+                    styleUrl: mapSource?.styleUrl ?? fallbackStyle,
+                    ...(mapSource?.attribution ? { attribution: mapSource.attribution } : {}),
+                    brand: preset.brand,
+                    ...(tiles ? { tiles } : {}),
+                  });
+                  touchField('map');
+                  return;
+                }
+                const style = MAP_STYLES.find((s) => s.id === value);
                 if (!style) return;
                 setMapSource(style.id === gs.map_style ? null : style.source);
                 touchField('map');
@@ -584,7 +630,17 @@ export default function MapPage() {
                   {t(s.name)}
                 </option>
               ))}
-              {mapSource && !MAP_STYLES.some((s) => s.source.styleUrl === mapSource.styleUrl) ? <option value="eigen">{t('Eigen stijl')}</option> : null}
+              {mapSource && !mapSource.brand && !MAP_STYLES.some((s) => s.source.styleUrl === mapSource.styleUrl) ? <option value="eigen">{t('Eigen stijl')}</option> : null}
+              <optgroup label={t('Eigen kaart (huisstijl)')}>
+                {BRAND_PRESETS.map((p) => (
+                  <option key={p.id} value={`merk:${p.id}`}>
+                    {p.name}
+                  </option>
+                ))}
+                {mapSource?.brand && !BRAND_PRESETS.some((p) => JSON.stringify(p.brand) === JSON.stringify(mapSource.brand)) ? (
+                  <option value="merk:eigen">{t('Eigen huisstijl')}</option>
+                ) : null}
+              </optgroup>
             </select>
             {!isBase && ownGameField(chain, 'map') ? (
               <button className="link" onClick={() => void reset('map')} disabled={busy}>
@@ -603,6 +659,18 @@ export default function MapPage() {
           </button>
         </div>
       </div>
+      {canStyle && mapSource?.brand ? (
+        <BrandMapEditor
+          source={{ ...mapSource, brand: mapSource.brand }}
+          cities={cities}
+          suggested={suggestedCity}
+          disabled={busy}
+          onChange={(next) => {
+            setMapSource(next);
+            touchField('map');
+          }}
+        />
+      ) : null}
       {notice ? <p className="notice">{notice}</p> : null}
       {errors.length > 0 ? (
         <ul className="errors">
