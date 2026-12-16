@@ -1,7 +1,8 @@
 'use client';
 // Fotoboek opslaan en ophalen (tabellen photobooks en photobook_settings,
 // bucket photobooks).
-import { isAdminLanguage, t } from './i18n';
+import { bookLanguage, type BookLanguage } from './book-languages';
+import { t } from './i18n';
 import { parseGames, parseItems, parseLinks, type BookItem, type BookLinks, type Photobook, type PhotobookSettings } from './photobook';
 import { loadAsJpeg } from './photobook-pdf';
 import { supabase } from './supabase';
@@ -14,7 +15,7 @@ type Row = Omit<Photobook, 'items' | 'language'> & { items: unknown; language: s
 const fromRow = (row: Row): Photobook => ({
   ...row,
   items: parseItems(row.items),
-  language: isAdminLanguage(row.language) ? row.language : 'nl',
+  language: bookLanguage(row.language),
 });
 
 export async function loadPhotobook(sessionId: string): Promise<Photobook | null> {
@@ -121,9 +122,69 @@ export async function signPdf(path: string): Promise<string | null> {
   return data?.signedUrl ?? null;
 }
 
-/** Link voor de klant: de fotoboekpagina van de beheerapp, met wachtwoord. */
-export function shareLink(token: string): string {
-  return `${window.location.origin}/fotoboek/${token}`;
+/** Link voor de klant: de fotoboekpagina van de beheerapp (met wachtwoord), in de taal van het boek. */
+export function shareLink(token: string, lang?: BookLanguage): string {
+  return `${window.location.origin}/fotoboek/${token}${lang ? `?taal=${lang}` : ''}`;
+}
+
+// -----------------------------------------------------------------------------
+// Fotoboek per team (losse boekingen)
+// -----------------------------------------------------------------------------
+
+/** Het fotoboek van één team: link, wachtwoord en taal; de foto's kiest de database zelf. */
+export interface TeamBook {
+  team_id: string;
+  name: string;
+  rank: number;
+  language: BookLanguage;
+  share_token: string;
+  share_password: string;
+  shared: boolean;
+  shared_until: string | null;
+  /** Aantal foto's van het team (zonder video's). */
+  photos: number;
+  /** Telefoonnummer van het aanmelden, om de link via WhatsApp te sturen. */
+  phone: string | null;
+}
+
+/** Fotoboek per team: de keuze van de hunt zelf (null = de instelling van de organisatie) en wat er geldt. */
+export async function loadPerTeam(sessionId: string): Promise<{ own: boolean | null; effective: boolean }> {
+  const db = supabase();
+  const [{ data: row, error }, { data: effective, error: e2 }] = await Promise.all([
+    db.from('sessions').select('photobook_per_team').eq('id', sessionId).maybeSingle(),
+    db.rpc('session_photobook_per_team', { p_session: sessionId }),
+  ]);
+  if (error || e2) throw new Error((error ?? e2)!.message);
+  return { own: (row as { photobook_per_team: boolean | null } | null)?.photobook_per_team ?? null, effective: !!effective };
+}
+
+export async function setPerTeam(sessionId: string, value: boolean | null): Promise<boolean> {
+  const { data, error } = await supabase().rpc('set_photobook_per_team', { p_session: sessionId, p_value: value });
+  if (error) throw new Error(error.message);
+  return !!data;
+}
+
+/** De fotoboeken van alle gestarte teams; ontbrekende maakt de database meteen aan. */
+export async function loadTeamBooks(sessionId: string): Promise<TeamBook[]> {
+  const { data, error } = await supabase().rpc('team_photobooks', { p_session: sessionId });
+  if (error) throw new Error(error.message);
+  return ((data as TeamBook[] | null) ?? []).map((b) => ({ ...b, language: bookLanguage(b.language, 'en') }));
+}
+
+export async function shareTeamBook(teamId: string, shared: boolean): Promise<string | null> {
+  const { data, error } = await supabase().rpc('share_team_photobook', { p_team: teamId, p_shared: shared });
+  if (error) throw new Error(error.message);
+  return (data as string | null) ?? null;
+}
+
+export async function rotateTeamBook(teamId: string): Promise<void> {
+  const { error } = await supabase().rpc('rotate_team_photobook', { p_team: teamId });
+  if (error) throw new Error(error.message);
+}
+
+export async function setTeamBookLanguage(teamId: string, language: BookLanguage): Promise<void> {
+  const { error } = await supabase().rpc('set_team_photobook_language', { p_team: teamId, p_language: language });
+  if (error) throw new Error(error.message);
 }
 
 // -----------------------------------------------------------------------------

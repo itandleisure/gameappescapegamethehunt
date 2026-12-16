@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { GameEvent, GamePackage, GpsFix, NewsAuto, Text } from '@hunt/engine';
-import type { Backend, ChatMessage, LoadedGame, NewsSignal, PendingPhoto, SessionInfo, TeamRecord, TeamSignals, TeamSummary } from './types.js';
+import type { Backend, ChatMessage, LoadedGame, NewsSignal, PendingPhoto, SessionInfo, TeamRecord, TeamPhotobookLink, TeamSignals, TeamSummary } from './types.js';
 
 /** Fout met een tekstsleutel uit i18n, zodat het scherm een nette melding toont. */
 /** Extensie in de bucket photos: jpg voor foto's, mp4 of mov voor video's (zie isVideoPath in de engine). */
@@ -240,6 +240,14 @@ export class SupabaseBackend implements Backend {
   async finishTeam(teamId: string, score: number, ending: string, endedAt: number) {
     const { error } = await this.client.rpc('team_finish', { p_team: teamId, p_score: Math.round(score), p_ending: ending, p_ended_at: endedAt });
     if (error) throw translate(error, 'errorNetwork');
+  }
+
+  async teamPhotobook(teamId: string): Promise<TeamPhotobookLink | null> {
+    const { data, error } = await this.client.rpc('my_team_photobook', { p_team: teamId });
+    if (error) throw translate(error, 'errorNetwork');
+    const raw = data as { token?: unknown; password?: unknown; language?: unknown } | null;
+    if (!raw || typeof raw.token !== 'string' || typeof raw.password !== 'string') return null;
+    return { token: raw.token, password: raw.password, language: typeof raw.language === 'string' ? raw.language : '' };
   }
 
   async teamSummary(teamId: string): Promise<TeamSummary> {

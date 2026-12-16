@@ -153,6 +153,7 @@ export const mt: Messages = {
   endCaught: "maqbuda {n}×",
   endShare: "Aqsam mat-tim",
   endShareText: "{team} lagħab {game}: {km} km f'{time}, {points} punti!",
+  endPhotobook: "Araw il-ktieb tar-ritratti tagħkom",
   badge_escaped: "Ħarbu",
   badge_neverCaught: "Qatt maqbuda",
   badge_firstOut: "L-ewwel barra",

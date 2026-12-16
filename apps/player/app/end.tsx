@@ -2,9 +2,11 @@ import { boundaryPath, DEFAULT_BOUNDARY_COLOR, DEFAULT_MEETING_RADIUS, outsideSh
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Redirect } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ADMIN_URL } from '../src/config';
 import { distanceText, MeetingArrival, metersTo } from '../src/core/meeting';
+import type { TeamPhotobookLink } from '../src/core/types';
 import { mapStyleChoice } from '../src/core/view';
 import { onFix, startTracking, stopTracking } from '../src/services/location';
 import { removePlayAreas } from '../src/services/map-download';
@@ -35,6 +37,7 @@ export default function EndScreen() {
   const [position, setPosition] = useState<{ lat: number; lng: number; accuracy: number } | null>(null);
   const [gpsFailing, setGpsFailing] = useState(false);
   const arrival = useRef<MeetingArrival | null>(null);
+  const [photobook, setPhotobook] = useState<TeamPhotobookLink | null>(null);
   const meetingRadius = meeting?.radius ?? DEFAULT_MEETING_RADIUS;
   const maxAccuracy = snapshot?.game.gps.maxAccuracy ?? 30;
 
@@ -85,6 +88,18 @@ export default function EndScreen() {
     return () => clearInterval(timer);
   }, [ended !== undefined, controller]);
 
+  // Bij losse boekingen heeft elk team een eigen fotoboek: de link staat hier.
+  useEffect(() => {
+    if (!ended || !controller) return;
+    let stop = false;
+    void controller.teamPhotobook().then((link) => {
+      if (!stop) setPhotobook(link);
+    });
+    return () => {
+      stop = true;
+    };
+  }, [ended !== undefined, controller]);
+
   const distance = meeting && position ? metersTo(position, meeting) : null;
 
   if (!controller || !snapshot || !state) return <Redirect href="/" />;
@@ -103,6 +118,16 @@ export default function EndScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.kicker}>{t('gameOver')}</Text>
         {stats ? <EndCard stats={stats} game={game} teamName={snapshot.team.name} lang={lang} t={t} /> : null}
+        {photobook ? (
+          <Button
+            label={`📸 ${t('endPhotobook')}`}
+            onPress={() =>
+              void Linking.openURL(
+                `${ADMIN_URL}/fotoboek/${photobook.token}?taal=${encodeURIComponent(photobook.language || lang)}#${photobook.password}`,
+              )
+            }
+          />
+        ) : null}
         <Title>{tr(ending?.title)}</Title>
         <Body>{tr(ending?.body)}</Body>
 

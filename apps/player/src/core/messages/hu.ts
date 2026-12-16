@@ -153,6 +153,7 @@ export const hu: Messages = {
   endCaught: "{n}× elkapva",
   endShare: "Megosztás a csapattal",
   endShareText: "{team} játszotta: {game} – {km} km, {time}, {points} pont!",
+  endPhotobook: "Nézzétek meg a fotókönyveteket",
   badge_escaped: "Megszöktek",
   badge_neverCaught: "Soha el nem kapva",
   badge_firstOut: "Elsőként kint",

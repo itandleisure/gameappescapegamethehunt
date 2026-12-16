@@ -153,6 +153,7 @@ export const ro: Messages = {
   endCaught: "prinși de {n}×",
   endShare: "Trimite echipei",
   endShareText: "{team} a jucat {game}: {km} km în {time}, {points} puncte!",
+  endPhotobook: "Vedeți albumul vostru foto",
   badge_escaped: "Evadați",
   badge_neverCaught: "Niciodată prinși",
   badge_firstOut: "Primii afară",

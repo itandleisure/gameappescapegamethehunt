@@ -324,6 +324,11 @@ a.button.secondary { background: transparent; color: var(--text); border-color: 
 .book-table { border: none; border-radius: 0; }
 .book-table th { border-bottom: 1.5px solid var(--navy); color: #6b7280; font: 700 11px ui-monospace, Menlo, monospace; }
 .book-table th:not(:first-child), .book-table td:not(:first-child) { text-align: right; }
+.book-table tr.own td { background: #f2f3f5; font-weight: 700; }
+.book-table.ranking th:nth-child(2), .book-table.ranking td:nth-child(2) { text-align: left; }
+.book-place { font-size: 28px; font-weight: 700; margin: 8px 0 0; }
+.book-partner-logo { display: inline-block; background: var(--navy); padding: 16px; border-radius: 4px; margin: 12px 0 4px; }
+.book-partner-logo img { display: block; max-width: 220px; max-height: 100px; }
 .book-table tr.total td { font-weight: 700; border-top: 1.5px solid var(--navy); }
 .book-video { display: block; margin-top: 20px; padding: 16px 20px; background: #f2f3f5; border-radius: 4px; text-decoration: none; }
 .book-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }

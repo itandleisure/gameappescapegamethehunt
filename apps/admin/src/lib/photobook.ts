@@ -1,7 +1,8 @@
 // Fotoboek voor de klant: welke foto's erin staan, in welke volgorde, hoe ze
 // over de pagina's van de PDF worden verdeeld en de cijfers van de hunt.
 // Zonder browser of database, zodat het met gewone tests te controleren is.
-import { tKey, translate, isAdminLanguage, LOCALES, type AdminLanguage } from './i18n';
+import { BOOK_LOCALES, bookLanguage, bookTranslate, type BookLanguage } from './book-languages';
+import { tKey } from './i18n';
 import type { BookTexts } from './org-settings';
 import type { PhotoRow } from './results';
 import { isVideoPath } from '@hunt/engine';
@@ -35,7 +36,7 @@ export interface Photobook {
   items: BookItem[];
   /** Pagina "Jullie Hunt in cijfers" in het fotoboek. */
   show_ranking: boolean;
-  language: AdminLanguage;
+  language: BookLanguage;
   pdf_path: string | null;
   pdf_made_at: string | null;
   share_token: string;
@@ -186,6 +187,22 @@ export const BOOK_TEXT = {
   notFound: tKey('Dit fotoboek is niet (meer) gedeeld. Vraag de organisatie om een nieuwe link.'),
   expired: tKey('Dit fotoboek is niet meer beschikbaar. Vraag de organisatie om het opnieuw te delen.'),
   availableUntil: tKey('Te bekijken en te downloaden tot {date}.'),
+  pdfMaking: tKey('Fotoboek maken… {n} van {total}'),
+  // Fotoboek per team (losse boekingen): de eigen plek in de eindstand.
+  teamPlace: tKey('Plaats {place} van {teams}'),
+  teamKm: tKey('gelopen door jullie team'),
+  kcalPP: tKey('kcal per persoon'),
+  ranking: tKey('Eindstand'),
+  rank: tKey('Plaats'),
+  points: tKey('Punten'),
+  // Slotpagina van een partner die het spel organiseert.
+  organisedBy: tKey('Georganiseerd door'),
+  partnerTitle: tKey('Nog meer beleven?'),
+  partnerText: tKey('Bekijk onze andere activiteiten en plan meteen jullie volgende uitje.'),
+  partnerLink: tKey('Bekijk alle activiteiten'),
+  // Bestandsnamen: "fotoboek-<titel>.pdf" en "fotos-<titel>.zip".
+  fileBook: tKey('fotoboek'),
+  filePhotos: tKey('fotos'),
 };
 
 export type BookTextKey = keyof typeof BOOK_TEXT;
@@ -208,6 +225,9 @@ export const EDITABLE_BOOK_TEXTS = [
   'thanksText',
   'moreGames',
   'moreGamesText',
+  'partnerTitle',
+  'partnerText',
+  'partnerLink',
 ] as const satisfies readonly BookTextKey[];
 
 /** Naam, groep en eigen teksten van de organisatie, voor het fotoboek. */
@@ -231,15 +251,15 @@ export function withBrand(text: string, brand: BookBrand = DEFAULT_BRAND): strin
 
 /** Standaardtekst in de taal, met de namen van de organisatie (zonder eigen tekst). */
 export function defaultBookText(lang: string, key: BookTextKey, brand: BookBrand = DEFAULT_BRAND): string {
-  return withBrand(translate(isAdminLanguage(lang) ? lang : 'nl', BOOK_TEXT[key]), brand);
+  return withBrand(bookTranslate(lang, BOOK_TEXT[key]), brand);
 }
 
 /** Tekst in de taal van het fotoboek: de eigen tekst van de organisatie, anders de standaardtekst. */
 export function bookText(lang: string, key: BookTextKey, vars?: Record<string, string | number>, brand: BookBrand = DEFAULT_BRAND): string {
-  const l = isAdminLanguage(lang) ? lang : 'nl';
+  const l = bookLanguage(lang);
   const own = brand.texts?.[l]?.[key];
   if (own) return own.replace(/\{(\w+)\}/g, (m, name: string) => (vars && name in vars ? String(vars[name]) : m));
-  return withBrand(translate(l, BOOK_TEXT[key], vars), brand);
+  return withBrand(bookTranslate(l, BOOK_TEXT[key], vars), brand);
 }
 
 /** Onderschrift van een spelfoto: teamnaam, en bij een opdracht ook de titel. */
@@ -429,9 +449,51 @@ export function huntStats(teams: readonly { name: string; distanceM: number | nu
   };
 }
 
+/** Een team in de eindstand, zoals de klantpagina hem krijgt; `own` is het team van dit fotoboek. */
+export interface RankRow {
+  rank: number;
+  name: string;
+  score: number;
+  distance_m: number | null;
+  own?: boolean;
+}
+
+/** Cijfers voor het fotoboek van één team: de eigen plek, de eigen cijfers en de eindstand (alleen namen). */
+export interface TeamBookStats {
+  place: number;
+  teams: number;
+  own: TeamStat;
+  rows: { rank: number; name: string; score: number; km: number; own: boolean }[];
+}
+
+export function teamBookStats(rows: readonly RankRow[]): TeamBookStats | null {
+  const own = rows.find((r) => r.own);
+  if (!own) return null;
+  const km = (own.distance_m ?? 0) / 1000;
+  return {
+    place: own.rank,
+    teams: rows.length,
+    own: { name: own.name, km, stepsPP: Math.round(km * STEPS_PER_KM), kcalPP: Math.round(km * KCAL_PER_KM), co2Kg: km * CO2_KG_PER_CAR_KM },
+    rows: [...rows]
+      .sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name))
+      .map((r) => ({ rank: r.rank, name: r.name, score: r.score, km: (r.distance_m ?? 0) / 1000, own: !!r.own })),
+  };
+}
+
+/**
+ * Slotpagina van een partner die het spel organiseert: het fotoboek blijft in
+ * de stijl van Escape Game The Hunt, op de laatste pagina staan naam, logo en
+ * een link naar de activiteiten van de partner.
+ */
+export interface BookClosing {
+  name: string;
+  url: string;
+  logoUrl?: string | null;
+}
+
 /** Getal in de taal van het fotoboek: 3941 → "3.941", 2.94 → "2,9". */
 export function formatNumber(lang: string, value: number, decimals = 0): string {
-  const locale = LOCALES[isAdminLanguage(lang) ? lang : 'nl'];
+  const locale = BOOK_LOCALES[bookLanguage(lang)];
   return value.toLocaleString(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 }
 
@@ -565,16 +627,18 @@ function slug(text: string, max = 60): string {
     .slice(0, max);
 }
 
-/** Bestandsnaam voor de PDF, bijvoorbeeld "fotoboek-bedrijfsuitje-acme.pdf". */
-export function pdfFileName(title: string): string {
+/** Bestandsnaam voor de PDF in de taal van het boek, bijvoorbeeld "fotoboek-bedrijfsuitje-acme.pdf". */
+export function pdfFileName(title: string, lang = 'nl'): string {
   const s = slug(title);
-  return `fotoboek${s ? `-${s}` : ''}.pdf`;
+  const name = slug(bookTranslate(lang, BOOK_TEXT.fileBook)) || 'photobook';
+  return `${name}${s ? `-${s}` : ''}.pdf`;
 }
 
-/** Bestandsnaam voor de zip met alle foto's. */
-export function zipFileName(title: string): string {
+/** Bestandsnaam voor de zip met alle foto's, in de taal van het boek. */
+export function zipFileName(title: string, lang = 'nl'): string {
   const s = slug(title);
-  return `fotos${s ? `-${s}` : ''}.zip`;
+  const name = slug(bookTranslate(lang, BOOK_TEXT.filePhotos)) || 'photos';
+  return `${name}${s ? `-${s}` : ''}.zip`;
 }
 
 /** Namen van de foto's in de zip, op volgorde en uniek: "01-vossen.jpg". */
@@ -595,9 +659,9 @@ export function mailBody(
   until: string | null,
   brand: BookBrand = DEFAULT_BRAND,
 ): { subject: string; body: string } {
-  const l = isAdminLanguage(lang) ? lang : 'nl';
-  const tr = (nl: string, vars?: Record<string, string>) => withBrand(translate(l, nl, vars), brand);
-  const date = until ? new Intl.DateTimeFormat(LOCALES[l], { dateStyle: 'long' }).format(new Date(until)) : '';
+  const l = bookLanguage(lang);
+  const tr = (nl: string, vars?: Record<string, string>) => withBrand(bookTranslate(l, nl, vars), brand);
+  const date = until ? new Intl.DateTimeFormat(BOOK_LOCALES[l], { dateStyle: 'long' }).format(new Date(until)) : '';
   return {
     subject: tr(MAIL.subject, { title }),
     body: [
@@ -618,3 +682,15 @@ const MAIL = {
   until: tKey("Het fotoboek en de foto's zijn te bekijken en te downloaden tot {date}."),
   bye: tKey('Met vriendelijke groet,'),
 };
+
+/**
+ * WhatsApp-link met een klaargezet bericht. Alleen met een internationaal
+ * nummer (+ of 00) gaat hij direct naar het team; anders kies je zelf het
+ * gesprek in WhatsApp.
+ */
+export function whatsappLink(phone: string | null, text: string): string {
+  const p = (phone ?? '').trim();
+  const digits = p.replace(/[^\d]/g, '');
+  const international = p.startsWith('+') ? digits : p.startsWith('00') ? digits.slice(2) : '';
+  return `https://wa.me/${international}?text=${encodeURIComponent(text)}`;
+}

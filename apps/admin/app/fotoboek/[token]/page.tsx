@@ -1,7 +1,7 @@
 'use client';
 import { useParams } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
-import { LOCALES, isAdminLanguage, type AdminLanguage } from '@/lib/i18n';
+import { BOOK_LOCALES, bookLanguage, isBookLanguage, pickBookLanguage, type BookLanguage } from '@/lib/book-languages';
 import { useLanguage, useLanguageReady } from '@/lib/language';
 import { buildPhotoZip, saveBlob } from '@/lib/photo-zip';
 import {
@@ -14,14 +14,21 @@ import {
   href,
   huntStats,
   parseGames,
+  pdfFileName,
+  teamBookStats,
   zipFileName,
   type BookBrand,
+  type BookClosing,
+  type BookItem,
   type BookLinks,
   type BookTextKey,
+  type RankRow,
 } from '@/lib/photobook';
 import { supabase } from '@/lib/supabase';
 
 interface SharedBook {
+  /** 'group': het fotoboek van de hele groep; 'team': dat van één team (losse boekingen). */
+  mode?: 'group' | 'team';
   title: string;
   city: string;
   intro: string;
@@ -29,9 +36,13 @@ interface SharedBook {
   session: string;
   starts_at: string | null;
   timezone: string;
-  items: { source: string; path: string; caption: string; large?: boolean; url: string }[];
-  teams: { rank: number; name: string; score: number; duration_seconds: number | null; distance_m: number }[];
+  items: (BookItem & { url: string })[];
+  teams: (RankRow & { duration_seconds: number | null; distance_m: number })[];
   cover_url: string | null;
+  /** Vaste foto's voor de review- en vacaturepagina van de PDF. */
+  extra_urls?: string[];
+  /** Slotpagina van de partner die het spel organiseert. */
+  closing?: { url: string } | null;
   links: BookLinks;
   games: unknown;
   pdf_url: string | null;
@@ -49,6 +60,9 @@ const STORE = 'hunt-fotoboek-wachtwoord';
 export default function SharedPhotobookPage() {
   const { token } = useParams<{ token: string }>();
   const { lang: adminLang } = useLanguage();
+  // Vóór het openen: de taal uit de link (?taal=fr), anders die van de browser.
+  const [askLang, setAskLang] = useState<BookLanguage>(adminLang);
+  const [making, setMaking] = useState<string | null>(null);
   const [password, setPassword] = useState('');
   const [book, setBook] = useState<SharedBook | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
@@ -78,13 +92,24 @@ export default function SharedPhotobookPage() {
     }
   };
 
-  // Na verversen hoeft het wachtwoord niet opnieuw.
+  useEffect(() => {
+    const fromLink = new URLSearchParams(window.location.search).get('taal');
+    setAskLang(isBookLanguage(fromLink) ? fromLink : (pickBookLanguage(navigator.languages ?? [navigator.language]) ?? adminLang));
+  }, [adminLang]);
+
+  // Na verversen hoeft het wachtwoord niet opnieuw. Een link uit de app heeft
+  // het wachtwoord achter de # (dat gaat nooit naar de server).
   useEffect(() => {
     let pw: string | null = null;
     try {
       pw = sessionStorage.getItem(`${STORE}-${token}`);
     } catch {
       /* geen opslag */
+    }
+    const fromHash = decodeURIComponent(window.location.hash.replace(/^#/, '')).trim();
+    if (/^[A-Za-z0-9]{4}-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}$/.test(fromHash)) {
+      pw = fromHash;
+      history.replaceState(null, '', window.location.pathname + window.location.search);
     }
     if (pw) {
       setPassword(pw);
@@ -93,21 +118,28 @@ export default function SharedPhotobookPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
-  useEffect(() => {
-    if (book) document.title = `${book.title} – ${book.company?.name || DEFAULT_BRAND.name}`;
-  }, [book]);
-
-  const lang: AdminLanguage = book && isAdminLanguage(book.language) ? book.language : adminLang;
+  const lang: BookLanguage = book ? bookLanguage(book.language) : askLang;
   useLanguageReady(lang);
+  // Met een slotpagina van de partner blijft het fotoboek op naam van The Hunt;
+  // naam en logo van de partner staan dan op de slotpagina.
+  const partner = !!book?.closing?.url;
   const brand: BookBrand = {
-    name: book?.company?.name || DEFAULT_BRAND.name,
-    group: book?.company?.group || DEFAULT_BRAND.group,
+    name: (!partner && book?.company?.name) || DEFAULT_BRAND.name,
+    group: (!partner && book?.company?.group) || DEFAULT_BRAND.group,
     texts: book?.texts ?? undefined,
   };
-  const logo = book?.company?.logo_url || '/logo-full-light.png';
+  const closing: BookClosing | null =
+    partner && book?.closing ? { name: book.company?.name || '', url: book.closing.url, logoUrl: book.company?.logo_url ?? null } : null;
+  const logo = (!partner && book?.company?.logo_url) || '/logo-full-light.png';
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    if (book) document.title = `${book.title} – ${brand.name}`;
+  }, [book, lang, brand.name]);
+
   const T = (key: BookTextKey, vars?: Record<string, string | number>) => bookText(lang, key, vars, brand);
   const date = (iso: string, timeZone?: string) =>
-    new Intl.DateTimeFormat(LOCALES[lang], { dateStyle: 'long', ...(timeZone ? { timeZone } : {}) }).format(new Date(iso));
+    new Intl.DateTimeFormat(BOOK_LOCALES[lang], { dateStyle: 'long', ...(timeZone ? { timeZone } : {}) }).format(new Date(iso));
 
   if (!book) {
     const submit = (e: FormEvent) => {
@@ -148,7 +180,8 @@ export default function SharedPhotobookPage() {
     );
   }
 
-  const stats = book.teams.length ? huntStats(book.teams.map((x) => ({ name: x.name, distanceM: x.distance_m }))) : null;
+  const team = book.mode === 'team' ? teamBookStats(book.teams) : null;
+  const stats = !team && book.teams.length ? huntStats(book.teams.map((x) => ({ name: x.name, distanceM: x.distance_m }))) : null;
   const num = (v: number, d = 0) => formatNumber(lang, v, d);
   const cover = book.cover_url ?? book.items[0]?.url ?? null;
   const { google_review, website_review, vacancy, video, website, email, phone } = book.links;
@@ -163,8 +196,36 @@ export default function SharedPhotobookPage() {
   const zip = () => {
     setZipping(T('zipping', { n: 0, total: book.items.length }));
     void buildPhotoZip(book.items, (n, total) => setZipping(T('zipping', { n, total })))
-      .then((blob) => saveBlob(blob, zipFileName(book.title)))
+      .then((blob) => saveBlob(blob, zipFileName(book.title, lang)))
       .finally(() => setZipping(null));
+  };
+
+  // Zonder vooraf gemaakte PDF (zoals bij een fotoboek per team) maakt deze pagina hem zelf.
+  const makePdf = () => {
+    setMaking(T('pdfMaking', { n: 0, total: book.items.length }));
+    void import('@/lib/photobook-pdf')
+      .then(({ buildPhotobookPdf }) =>
+        buildPhotobookPdf({
+          title: book.title,
+          city: book.city,
+          intro: book.intro,
+          language: lang,
+          items: book.items,
+          coverUrl: book.cover_url,
+          extraUrls: book.extra_urls ?? [],
+          stats,
+          team,
+          closing,
+          links: book.links,
+          brand,
+          logoUrl: partner ? null : (book.company?.logo_url ?? null),
+          games: games.map((g) => ({ ...g, imageUrl: g.image_path ? (imageUrls.get(g.image_path) ?? null) : null })),
+          onProgress: (n, total) => setMaking(T('pdfMaking', { n, total })),
+        }),
+      )
+      .then((bytes) => saveBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), pdfFileName(book.title, lang)))
+      .catch(() => undefined)
+      .finally(() => setMaking(null));
   };
 
   return (
@@ -196,7 +257,11 @@ export default function SharedPhotobookPage() {
               <a className="book-btn orange" href={book.pdf_url} target="_blank" rel="noreferrer">
                 {T('download')}
               </a>
-            ) : null}
+            ) : (
+              <button className="book-btn orange" onClick={makePdf} disabled={!!making || book.items.length === 0}>
+                {making ?? T('download')}
+              </button>
+            )}
             <button className="book-btn outline" onClick={zip} disabled={!!zipping || book.items.length === 0}>
               {zipping ?? T('downloadZip')}
             </button>
@@ -204,6 +269,62 @@ export default function SharedPhotobookPage() {
           {book.shared_until ? <p className="muted-light small">{T('availableUntil', { date: date(book.shared_until) })}</p> : null}
         </div>
       </section>
+
+      {team ? (
+        <section className="book-section">
+          <span className="book-label">{T('missionDone')}</span>
+          <h2>{T('statsTitle')}</h2>
+          <p className="muted">{T('statsIntro')}</p>
+          <p className="book-place accent">{T('teamPlace', { place: team.place, teams: team.teams })}</p>
+          <div className="book-cards">
+            <div>
+              <strong>{num(team.own.km, 1)} km</strong>
+              <span>{T('teamKm')}</span>
+            </div>
+            <div>
+              <strong>{num(team.own.stepsPP)}</strong>
+              <span>{T('stepsPP')}</span>
+            </div>
+            <div>
+              <strong>{num(team.own.kcalPP)}</strong>
+              <span>{T('kcalPP')}</span>
+            </div>
+            <div className="dark">
+              <strong>{num(team.own.co2Kg, 1)} kg</strong>
+              <span>{T('co2Saved')}</span>
+            </div>
+          </div>
+          <h3>{T('ranking')}</h3>
+          <div className="table-wrap">
+            <table className="book-table ranking">
+              <thead>
+                <tr>
+                  <th>{T('rank')}</th>
+                  <th>{T('team')}</th>
+                  <th>{T('points')}</th>
+                  <th>{T('km')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {team.rows.map((x) => (
+                  <tr key={`${x.rank}-${x.name}`} className={x.own ? 'own' : undefined}>
+                    <td>{x.rank}</td>
+                    <td>{x.name}</td>
+                    <td>{num(x.score)}</td>
+                    <td>{num(x.km, 1)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="muted small">{T('footnote')}</p>
+          {video ? (
+            <a className="book-video" href={href('url', video)} target="_blank" rel="noreferrer">
+              <strong>{T('videoTitle')}</strong> <span className="muted">{T('videoText')}</span> <span className="accent">{T('videoLink')} →</span>
+            </a>
+          ) : null}
+        </section>
+      ) : null}
 
       {stats ? (
         <section className="book-section">
@@ -349,6 +470,26 @@ export default function SharedPhotobookPage() {
           </>
         ) : null}
       </section>
+
+      {closing ? (
+        <section className="book-section book-partner">
+          <span className="book-label">{T('organisedBy')}</span>
+          {closing.logoUrl ? (
+            <div className="book-partner-logo">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={closing.logoUrl} alt={closing.name} />
+            </div>
+          ) : null}
+          <h2>{closing.name}</h2>
+          <h3 className="accent">{T('partnerTitle')}</h3>
+          <p className="muted">{T('partnerText')}</p>
+          <div className="book-actions">
+            <a className="book-btn orange" href={href('url', closing.url)} target="_blank" rel="noreferrer">
+              {T('partnerLink')} →
+            </a>
+          </div>
+        </section>
+      ) : null}
 
       <footer className="book-footer">
         <span className="book-label">{footerText(book.city, brand.name)}</span>

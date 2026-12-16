@@ -115,6 +115,13 @@ export interface TeamSummary extends HuntRecords {
  * Alles wat de app van de server nodig heeft. De echte versie praat met
  * Supabase (`supabase-backend.ts`); de tests gebruiken een nep-server.
  */
+/** Het fotoboek van een team: de pagina /fotoboek/<token> van de beheeromgeving, met wachtwoord. */
+export interface TeamPhotobookLink {
+  token: string;
+  password: string;
+  language: string;
+}
+
 export interface Backend {
   /** Zorgt voor een (anonieme) login op dit toestel. */
   ensureSignedIn(): Promise<void>;
@@ -143,6 +150,11 @@ export interface Backend {
   finishTeam?(teamId: string, score: number, ending: string, endedAt: number): Promise<void>;
   /** Voor het eindscherm: afstand, eindstand en wie de eerste of de meeste was. Optioneel. */
   teamSummary?(teamId: string): Promise<TeamSummary>;
+  /**
+   * Bij een hunt met een fotoboek per team (losse boekingen): link-code en
+   * wachtwoord van het fotoboek van dit team, of null. Optioneel.
+   */
+  teamPhotobook?(teamId: string): Promise<TeamPhotobookLink | null>;
   /** Uploadt een foto en registreert hem; geeft het opslagpad terug. */
   uploadPhoto(teamId: string, photo: PendingPhoto): Promise<string>;
   /** Servertijd in ms. */

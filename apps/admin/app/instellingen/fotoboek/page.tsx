@@ -2,7 +2,8 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/lib/auth';
-import { ADMIN_LANGUAGES, ADMIN_LANGUAGE_NAMES, isAdminLanguage, tKey, type AdminLanguage } from '@/lib/i18n';
+import { BOOK_LANGUAGES, BOOK_LANGUAGE_NAMES, isBookLanguage, type BookLanguage } from '@/lib/book-languages';
+import { tKey } from '@/lib/i18n';
 import { useLanguage, useLanguageReady } from '@/lib/language';
 import { bookBrand, LIMITS, parseSettings, type OrgSettings } from '@/lib/org-settings';
 import { loadOrgSettings, saveOrgSettings } from '@/lib/org-settings-store';
@@ -38,6 +39,9 @@ const TEXT_LABELS: Record<(typeof EDITABLE_BOOK_TEXTS)[number], string> = {
   thanksText: tKey('Laatste pagina: tekst'),
   moreGames: tKey('Andere spellen: titel'),
   moreGamesText: tKey('Andere spellen: tekst'),
+  partnerTitle: tKey('Slotpagina partner: titel'),
+  partnerText: tKey('Slotpagina partner: tekst'),
+  partnerLink: tKey('Slotpagina partner: knop'),
 };
 const LONG_TEXTS: readonly BookTextKey[] = ['statsIntro', 'reviewText', 'vacancyText', 'thanksText', 'moreGamesText'];
 
@@ -56,7 +60,7 @@ export default function PhotobookSettingsPage() {
   const [settings, setSettings] = useState<PhotobookSettings | null>(null);
   const [general, setGeneral] = useState<OrgSettings | null>(null);
   const [generalDirty, setGeneralDirty] = useState(false);
-  const [textLang, setTextLang] = useState<AdminLanguage>('nl');
+  const [textLang, setTextLang] = useState<BookLanguage>('nl');
   useLanguageReady(textLang); // voor de standaardteksten als voorbeeld
   const [urls, setUrls] = useState<Map<string, string>>(new Map());
   const [dirty, setDirty] = useState(false);
@@ -319,16 +323,48 @@ export default function PhotobookSettingsPage() {
         ))}
       </div>
 
+      <h2>{t('Slotpagina voor partners')}</h2>
+      <div className="card">
+        <label className="check" style={{ marginTop: 0 }}>
+          <input
+            type="checkbox"
+            checked={general.photobook.closing.enabled}
+            disabled={!canEdit}
+            onChange={(e) => changeGeneral({ closing: { ...general.photobook.closing, enabled: e.target.checked } })}
+          />
+          {t('Eigen slotpagina met ons logo en een link naar onze activiteiten')}
+        </label>
+        <p className="help">
+          {t(
+            'Voor partners die het spel organiseren: het fotoboek blijft in de stijl van Escape Game The Hunt, en op de laatste pagina komen jullie naam, logo en een knop naar jullie activiteiten. Naam en logo staan bij',
+          )}{' '}
+          <Link href="/instellingen/bedrijf">{t('Bedrijf en logo')}</Link>.
+        </p>
+        {general.photobook.closing.enabled ? (
+          <>
+            <label htmlFor="pb-closing-url">{t('Link naar jullie activiteiten')}</label>
+            <input
+              id="pb-closing-url"
+              value={general.photobook.closing.url}
+              placeholder="https://www.voorbeeld.nl/activiteiten"
+              disabled={!canEdit}
+              onChange={(e) => changeGeneral({ closing: { ...general.photobook.closing, url: e.target.value } })}
+            />
+            <p className="help">{t('Titel, tekst en knop van de slotpagina pas je per taal aan bij Teksten in het fotoboek.')}</p>
+          </>
+        ) : null}
+      </div>
+
       <h2>{t('Teksten in het fotoboek')}</h2>
       <p className="muted small">
         {t('Laat een veld leeg voor de standaardtekst (die staat er lichtgrijs in). Eigen teksten gelden per taal van het fotoboek.')}
       </p>
       <div className="card">
         <label htmlFor="pb-text-lang">{t('Taal')}</label>
-        <select id="pb-text-lang" value={textLang} onChange={(e) => isAdminLanguage(e.target.value) && setTextLang(e.target.value)}>
-          {ADMIN_LANGUAGES.map((l) => (
+        <select id="pb-text-lang" value={textLang} onChange={(e) => isBookLanguage(e.target.value) && setTextLang(e.target.value)}>
+          {BOOK_LANGUAGES.map((l) => (
             <option key={l} value={l}>
-              {ADMIN_LANGUAGE_NAMES[l]}
+              {BOOK_LANGUAGE_NAMES[l]}
               {general.photobook.texts[l] && Object.keys(general.photobook.texts[l]!).length ? ' ✎' : ''}
             </option>
           ))}
@@ -382,6 +418,20 @@ export default function PhotobookSettingsPage() {
             <p className="help">{t("Hebben de spelers minder foto's, dan vullen de vaste foto's het fotoboek aan bij een nieuw fotoboek.")}</p>
           </div>
         </div>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={general.photobook.per_team}
+            disabled={!canEdit}
+            onChange={(e) => changeGeneral({ per_team: e.target.checked })}
+          />
+          {t('Standaard een fotoboek per team (losse boekingen)')}
+        </label>
+        <p className="help">
+          {t(
+            "Elk team krijgt dan een eigen fotoboek met alleen de eigen foto's, in de eigen taal. Per hunt kun je dit nog aan- of uitzetten bij het fotoboek van de hunt.",
+          )}
+        </p>
       </div>
 
       {canEdit ? (
