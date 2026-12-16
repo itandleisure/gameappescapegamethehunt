@@ -1500,4 +1500,13 @@ export const de: Record<string, string> = {
   "Notitie bij deze versie": "Notiz zu dieser Version",
   "Notitie aanpassen": "Notiz bearbeiten",
   "Notitie toevoegen": "Notiz hinzufügen",
+  "Nog geen wijzigingen bijgehouden.": "Noch keine Änderungen erfasst.",
+  "Wie heeft wat aangepast": "Wer hat was geändert",
+  "automatische flitsen aangepast": "automatische Meldungen geändert",
+  "eigen snelknoppen aangepast": "eigene Schnelltasten geändert",
+  "eigen snelknoppen aangezet": "eigene Schnelltasten eingeschaltet",
+  "eigen snelknoppen uitgezet": "eigene Schnelltasten ausgeschaltet",
+  "onbekend": "unbekannt",
+  "snelknoppen aangepast": "Schnelltasten geändert",
+  "snelknoppen terug naar de startset": "Schnelltasten zurück zum Startset",
 };
