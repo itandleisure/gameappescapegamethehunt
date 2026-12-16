@@ -162,6 +162,22 @@ describe('spelleider: puzzels per team', () => {
     expect(ranked[0]!.id).toBe('a');
   });
 
+  it('telt ook antwoorden na het einde volgens de server (klok vooruit in een testsessie)', () => {
+    const a = new Script();
+    a.reach(0.5, 'start', P.start).ok(0.7, 'start');
+    INTRO.forEach((id, i) => a.ok(1 + i * 0.5, id));
+    a.text(8, 'puzzel-tangram', 'Vluchtroute');
+    a.text(15, 'puzzel-morse', 'EXTRACTIE');
+    const T = new Date(T0).toISOString();
+    // De server legde het einde vast op minuut 10, de telefoon liep voor.
+    const ended: LeaderTeam = { ...started('a', T), ended_at: new Date(min(10)).toISOString(), outcome: 'ontsnapt' };
+    const progress = puzzleProgress(
+      { session: { id: 's', name: 's', timezone: 'UTC', status: 'live', team_chat: true }, game, teams: [ended], events: rows('a', a.events), positions: [], leaders: [] },
+      min(12),
+    );
+    expect([...progress.solved.get('a')!].sort()).toEqual(['puzzel-morse', 'puzzel-tangram']);
+  });
+
   it('zonder spel geen puzzels', () => {
     const progress = puzzleProgress(
       { session: { id: 's', name: 's', timezone: 'UTC', status: 'live', team_chat: true }, game: null, teams: [], positions: [], leaders: [] },

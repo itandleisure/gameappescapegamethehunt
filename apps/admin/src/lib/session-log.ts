@@ -3,7 +3,7 @@
 // foto's, chatberichten en spelleiders. Regels en punten worden opnieuw
 // uitgerekend met de spelregel-engine uit dezelfde gebeurtenissen als de app,
 // dus het logboek klopt altijd met wat het team in de app zag.
-import { checkAnswer, computeState, isVideoPath, t, type GameEvent, type GamePackage, type Lang } from '@hunt/engine';
+import { checkAnswer, computeState, isVideoPath, replayUntil, t, type GameEvent, type GamePackage, type Lang } from '@hunt/engine';
 import { currentLanguage, t as tr } from './i18n';
 import { describeAnswer, fromEventRow, type EventRow, type PhotoRow, type TeamRow } from './results';
 import { deviceSummary, kindLabel, type AppLogRow } from './app-logs';
@@ -101,7 +101,7 @@ export function buildSessionLog({ game, teams, events, photos = [], chat = [], l
     push({ id: `${team.id}:start`, at: startedAt, teamId: team.id, category: 'spel', text: tr('Gestart') });
 
     const endedAt = ms(team.ended_at);
-    const state = computeState(game, { track: team.track, startedAt, briefingRead: Boolean(team.ready_at) }, evs, endedAt ?? now);
+    const state = computeState(game, { track: team.track, startedAt, briefingRead: Boolean(team.ready_at) }, evs, replayUntil(endedAt, now, evs));
     const rejected = new Map(state.rejected.map((r) => [r.event, r.reason]));
     const lang = teamLang(team);
 

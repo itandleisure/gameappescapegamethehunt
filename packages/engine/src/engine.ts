@@ -40,6 +40,22 @@ export function computeState(
   return new Run(game, team).replay(events, now);
 }
 
+/**
+ * Tot welk moment de toestand van een team uitgerekend moet worden, buiten
+ * de app van het team (beheer, spelleider). Normaal het einde van het team,
+ * of nu als het nog speelt. Maar de gebeurtenissen dragen de speltijd van de
+ * telefoon, en die kan voorlopen op de server: in een testsessie met de klok
+ * vooruitgezet, of door een kleine afwijking. De server zet het einde nooit
+ * later dan zijn eigen tijd; zonder deze correctie vallen de laatste
+ * antwoorden (en het extractiepunt) dan weg. Dus nooit vóór de laatste
+ * gebeurtenis.
+ */
+export function replayUntil(endedAt: number | null, now: number, events: readonly { at: number }[]): number {
+  let until = endedAt ?? now;
+  for (const e of events) if (e.at > until) until = e.at;
+  return until;
+}
+
 /** Zoekt de locatie van een opdracht voor een bepaalde track. */
 export function locationFor(task: Task, track: number): TaskLocation | undefined {
   return task.trackLocations?.[track] ?? task.location;
