@@ -1,4 +1,4 @@
--- Tests voor nieuwsflitsen per variant (migratie 20261216220000).
+-- Tests voor nieuwsflitsen per variant (migratie 20261216230000).
 \set ON_ERROR_STOP on
 begin;
 
