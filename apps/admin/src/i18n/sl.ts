@@ -1480,4 +1480,9 @@ export const sl: Record<string, string> = {
   "{n} regels spelverloop": "pravila poteka igre: {n}",
   "{n} tabbladen": "zavihki: {n}",
   "{n} tickets": "vstopnice: {n}",
+  "Overgezet naar {version}": "Preneseno v {version}",
+  "Wat is er veranderd? (optioneel)": "Kaj se je spremenilo? (neobvezno)",
+  "Notitie bij deze versie": "Opomba k tej različici",
+  "Notitie aanpassen": "Uredi opombo",
+  "Notitie toevoegen": "Dodaj opombo",
 };

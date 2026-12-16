@@ -1480,4 +1480,9 @@ export const el: Record<string, string> = {
   "{n} regels spelverloop": "{n} κανόνες ροής παιχνιδιού",
   "{n} tabbladen": "{n} καρτέλες",
   "{n} tickets": "{n} εισιτήρια",
+  "Overgezet naar {version}": "Μεταφέρθηκε στην {version}",
+  "Wat is er veranderd? (optioneel)": "Τι άλλαξε; (προαιρετικό)",
+  "Notitie bij deze versie": "Σημείωση για αυτή την έκδοση",
+  "Notitie aanpassen": "Επεξεργασία σημείωσης",
+  "Notitie toevoegen": "Προσθήκη σημείωσης",
 };

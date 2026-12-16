@@ -1480,4 +1480,9 @@ export const lv: Record<string, string> = {
   "{n} regels spelverloop": "spēles gaitas noteikumi: {n}",
   "{n} tabbladen": "cilnes: {n}",
   "{n} tickets": "biļetes: {n}",
+  "Overgezet naar {version}": "Pārvietots uz {version}",
+  "Wat is er veranderd? (optioneel)": "Kas mainījās? (neobligāti)",
+  "Notitie bij deze versie": "Piezīme par šo versiju",
+  "Notitie aanpassen": "Rediģēt piezīmi",
+  "Notitie toevoegen": "Pievienot piezīmi",
 };

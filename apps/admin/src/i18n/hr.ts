@@ -1480,4 +1480,9 @@ export const hr: Record<string, string> = {
   "{n} regels spelverloop": "pravila tijeka igre: {n}",
   "{n} tabbladen": "kartice: {n}",
   "{n} tickets": "ulaznice: {n}",
+  "Overgezet naar {version}": "Prebačeno na {version}",
+  "Wat is er veranderd? (optioneel)": "Što se promijenilo? (neobavezno)",
+  "Notitie bij deze versie": "Bilješka uz ovu verziju",
+  "Notitie aanpassen": "Uredi bilješku",
+  "Notitie toevoegen": "Dodaj bilješku",
 };

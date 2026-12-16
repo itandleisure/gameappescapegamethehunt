@@ -1480,4 +1480,9 @@ export const mt: Record<string, string> = {
   "{n} regels spelverloop": "{n} regoli tal-iżvolġiment tal-logħba",
   "{n} tabbladen": "{n} tabs",
   "{n} tickets": "{n} biljetti",
+  "Overgezet naar {version}": "Ittrasferit għal {version}",
+  "Wat is er veranderd? (optioneel)": "X'inbidel? (mhux obbligatorju)",
+  "Notitie bij deze versie": "Nota għal din il-verżjoni",
+  "Notitie aanpassen": "Editja n-nota",
+  "Notitie toevoegen": "Żid nota",
 };

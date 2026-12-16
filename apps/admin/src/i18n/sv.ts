@@ -1480,4 +1480,9 @@ export const sv: Record<string, string> = {
   "{n} regels spelverloop": "{n} regler för spelförlopp",
   "{n} tabbladen": "{n} flikar",
   "{n} tickets": "{n} biljetter",
+  "Overgezet naar {version}": "Flyttad till {version}",
+  "Wat is er veranderd? (optioneel)": "Vad har ändrats? (valfritt)",
+  "Notitie bij deze versie": "Anteckning för den här versionen",
+  "Notitie aanpassen": "Redigera anteckning",
+  "Notitie toevoegen": "Lägg till anteckning",
 };

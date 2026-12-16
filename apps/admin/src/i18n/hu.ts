@@ -1480,4 +1480,9 @@ export const hu: Record<string, string> = {
   "{n} regels spelverloop": "{n} játékmenet-szabály",
   "{n} tabbladen": "{n} fül",
   "{n} tickets": "{n} jegy",
+  "Overgezet naar {version}": "Áthelyezve ide: {version}",
+  "Wat is er veranderd? (optioneel)": "Mi változott? (nem kötelező)",
+  "Notitie bij deze versie": "Megjegyzés ehhez a verzióhoz",
+  "Notitie aanpassen": "Megjegyzés szerkesztése",
+  "Notitie toevoegen": "Megjegyzés hozzáadása",
 };

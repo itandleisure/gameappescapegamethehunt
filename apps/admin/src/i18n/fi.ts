@@ -1480,4 +1480,9 @@ export const fi: Record<string, string> = {
   "{n} regels spelverloop": "{n} pelin kulun sääntöä",
   "{n} tabbladen": "{n} välilehteä",
   "{n} tickets": "{n} lippua",
+  "Overgezet naar {version}": "Siirretty versioon {version}",
+  "Wat is er veranderd? (optioneel)": "Mikä muuttui? (valinnainen)",
+  "Notitie bij deze versie": "Huomautus tähän versioon",
+  "Notitie aanpassen": "Muokkaa huomautusta",
+  "Notitie toevoegen": "Lisää huomautus",
 };

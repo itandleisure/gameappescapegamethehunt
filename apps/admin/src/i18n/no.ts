@@ -1480,4 +1480,9 @@ export const no: Record<string, string> = {
   "{n} regels spelverloop": "{n} regler for spillforløp",
   "{n} tabbladen": "{n} faner",
   "{n} tickets": "{n} billetter",
+  "Overgezet naar {version}": "Flyttet til {version}",
+  "Wat is er veranderd? (optioneel)": "Hva er endret? (valgfritt)",
+  "Notitie bij deze versie": "Notat til denne versjonen",
+  "Notitie aanpassen": "Rediger notat",
+  "Notitie toevoegen": "Legg til notat",
 };

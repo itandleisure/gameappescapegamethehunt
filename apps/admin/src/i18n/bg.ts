@@ -1480,4 +1480,9 @@ export const bg: Record<string, string> = {
   "{n} regels spelverloop": "{n} правила за хода на играта",
   "{n} tabbladen": "{n} раздела",
   "{n} tickets": "{n} билета",
+  "Overgezet naar {version}": "Преместено към {version}",
+  "Wat is er veranderd? (optioneel)": "Какво е променено? (по избор)",
+  "Notitie bij deze versie": "Бележка към тази версия",
+  "Notitie aanpassen": "Редактирай бележката",
+  "Notitie toevoegen": "Добави бележка",
 };

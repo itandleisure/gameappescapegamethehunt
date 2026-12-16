@@ -1480,4 +1480,9 @@ export const et: Record<string, string> = {
   "{n} regels spelverloop": "mängu käigu reeglid: {n}",
   "{n} tabbladen": "vahekaardid: {n}",
   "{n} tickets": "piletid: {n}",
+  "Overgezet naar {version}": "Üle viidud: {version}",
+  "Wat is er veranderd? (optioneel)": "Mis muutus? (valikuline)",
+  "Notitie bij deze versie": "Märkus selle versiooni kohta",
+  "Notitie aanpassen": "Muuda märkust",
+  "Notitie toevoegen": "Lisa märkus",
 };

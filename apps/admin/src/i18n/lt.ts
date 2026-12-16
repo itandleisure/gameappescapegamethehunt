@@ -1480,4 +1480,9 @@ export const lt: Record<string, string> = {
   "{n} regels spelverloop": "žaidimo eigos taisyklės: {n}",
   "{n} tabbladen": "skirtukai: {n}",
   "{n} tickets": "bilietai: {n}",
+  "Overgezet naar {version}": "Perkelta į {version}",
+  "Wat is er veranderd? (optioneel)": "Kas pasikeitė? (neprivaloma)",
+  "Notitie bij deze versie": "Pastaba apie šią versiją",
+  "Notitie aanpassen": "Redaguoti pastabą",
+  "Notitie toevoegen": "Pridėti pastabą",
 };

@@ -1480,4 +1480,9 @@ export const ro: Record<string, string> = {
   "{n} regels spelverloop": "reguli de desfășurare a jocului: {n}",
   "{n} tabbladen": "file: {n}",
   "{n} tickets": "bilete: {n}",
+  "Overgezet naar {version}": "Mutat în {version}",
+  "Wat is er veranderd? (optioneel)": "Ce s-a schimbat? (opțional)",
+  "Notitie bij deze versie": "Notă pentru această versiune",
+  "Notitie aanpassen": "Editează nota",
+  "Notitie toevoegen": "Adaugă o notă",
 };

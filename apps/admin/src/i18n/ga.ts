@@ -1480,4 +1480,9 @@ export const ga: Record<string, string> = {
   "{n} regels spelverloop": "{n} riail do shreabhadh an chluiche",
   "{n} tabbladen": "{n} cluaisín",
   "{n} tickets": "{n} ticéad",
+  "Overgezet naar {version}": "Aistrithe go {version}",
+  "Wat is er veranderd? (optioneel)": "Cad a d'athraigh? (roghnach)",
+  "Notitie bij deze versie": "Nóta don leagan seo",
+  "Notitie aanpassen": "Cuir an nóta in eagar",
+  "Notitie toevoegen": "Cuir nóta leis",
 };
