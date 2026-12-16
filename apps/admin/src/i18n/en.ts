@@ -1501,4 +1501,13 @@ export const en: Record<string, string> = {
   "Notitie aanpassen": "Edit note",
   "Notitie toevoegen": "Add note",
   "Alle landen toevoegen": "Add all countries",
+  "Nog geen wijzigingen bijgehouden.": "No changes recorded yet.",
+  "Wie heeft wat aangepast": "Who changed what",
+  "automatische flitsen aangepast": "automatic flashes changed",
+  "eigen snelknoppen aangepast": "own quick buttons changed",
+  "eigen snelknoppen aangezet": "own quick buttons turned on",
+  "eigen snelknoppen uitgezet": "own quick buttons turned off",
+  "onbekend": "unknown",
+  "snelknoppen aangepast": "quick buttons changed",
+  "snelknoppen terug naar de startset": "quick buttons back to the starter set",
 };

@@ -1501,4 +1501,13 @@ export const es: Record<string, string> = {
   "Notitie aanpassen": "Editar nota",
   "Notitie toevoegen": "Añadir nota",
   "Alle landen toevoegen": "Añadir todos los países",
+  "Nog geen wijzigingen bijgehouden.": "Aún no hay cambios registrados.",
+  "Wie heeft wat aangepast": "Quién cambió qué",
+  "automatische flitsen aangepast": "noticias automáticas cambiadas",
+  "eigen snelknoppen aangepast": "botones rápidos propios cambiados",
+  "eigen snelknoppen aangezet": "botones rápidos propios activados",
+  "eigen snelknoppen uitgezet": "botones rápidos propios desactivados",
+  "onbekend": "desconocido",
+  "snelknoppen aangepast": "botones rápidos cambiados",
+  "snelknoppen terug naar de startset": "botones rápidos de vuelta al conjunto inicial",
 };

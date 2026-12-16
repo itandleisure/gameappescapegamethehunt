@@ -12,6 +12,7 @@ import { useLanguage } from '@/lib/language';
 import { loadOrgSettings } from '@/lib/org-settings-store';
 import { supabase } from '@/lib/supabase';
 import { effectiveNewsPresets, ownNewsPresets, withNewsPresets, type NewsSource } from '@/lib/variant-news';
+import { NewsChanges } from '@/settings/NewsChanges';
 import { NewsPresetsEditor } from '@/settings/NewsPresetsEditor';
 
 /**
@@ -159,6 +160,7 @@ export default function GameNewsPage() {
           )}
           {error ? <p className="error">{error}</p> : null}
           {notice ? <p className="muted">{notice}</p> : null}
+          {org ? <NewsChanges orgId={org.id} gameId={id} reload={chain} /> : null}
         </>
       )}
     </>
