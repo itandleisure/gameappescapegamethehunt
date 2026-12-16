@@ -145,13 +145,26 @@ export default function WebshopSettingsPage() {
         {games.length === 0 ? (
           <p className="muted small">{t('Nog geen spellen.')}</p>
         ) : (
-          <ul className="teamlist">
-            {games.map((g) => (
-              <li key={g.public_id}>
-                <code>{g.public_id}</code> <span className="muted">{displayName(g)}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="table-wrap">
+            <table className="gameids">
+              <thead>
+                <tr>
+                  <th>{t('Spel')}</th>
+                  <th>{t('Game-ID')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {games.map((g) => (
+                  <tr key={g.public_id}>
+                    <td>{displayName(g)}</td>
+                    <td>
+                      <code>{g.public_id}</code>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </>
