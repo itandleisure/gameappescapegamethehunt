@@ -111,7 +111,7 @@ export default function GamesPage() {
             <thead>
               <tr>
                 <th>{t('Spel')}</th>
-                <th>{t('Soort')}</th>
+                <th>{t('Templateversie')}</th>
                 <th>{t('Talen')}</th>
                 <th>{t('Gepubliceerd')}</th>
                 <th></th>
@@ -132,9 +132,8 @@ export default function GamesPage() {
                       <div className="muted">{g.slug}</div>
                     </td>
                     <td>
-                      {t(LAYER_LABEL[g.layer])}
                       {g.layer === 'city' ? (
-                        <div className="muted">
+                        <div>
                           {(() => {
                             const base = games.find((b) => b.id === g.parent_id);
                             const name = base ? gameTitle(base) : '';
@@ -149,6 +148,7 @@ export default function GamesPage() {
                       ) : null}
                       {g.layer === 'client' ? (
                         <div className="muted">
+                          {t(LAYER_LABEL[g.layer])}{' · '}
                           {(() => {
                             const parent = games.find((c) => c.id === g.parent_id);
                             return parent ? t('volgt {city}', { city: gameTitle(parent) }) : null;
