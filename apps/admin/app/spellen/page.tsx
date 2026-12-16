@@ -113,7 +113,7 @@ export default function GamesPage() {
                 <th>{t('Spel')}</th>
                 <th>{t('Templateversie')}</th>
                 <th>{t('Talen')}</th>
-                <th>{t('Gepubliceerd')}</th>
+                <th>{t('Laatste aanpassing')}</th>
                 <th></th>
               </tr>
             </thead>
