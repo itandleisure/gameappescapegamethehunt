@@ -580,6 +580,7 @@ export const de: Record<string, string> = {
   "nog {n} punten te doen": "noch {n} Punkte zu tun",
   "Proefronde lopen en de stad publiceren": "Proberunde laufen und die Stadt veröffentlichen",
   "Templateversie": "Vorlagenversion",
+  "Laatste aanpassing": "Letzte Änderung",
   "Template versie {n} gemaakt. Steden blijven op hun huidige versie tot je ze zelf overzet.": "Vorlage Version {n} erstellt. Städte bleiben auf ihrer aktuellen Version, bis du sie selbst umstellst.",
   "Templateversies": "Vorlagenversionen",
   "Een template is een vaste versie van dit basisspel. Nieuwe steden rol je uit vanaf een template. Wat je hieronder in de opdrachten aanpast, komt pas in een template als je een nieuwe template maakt.": "Eine Vorlage ist eine feste Version dieses Basisspiels. Neue Städte rollst du von einer Vorlage aus. Was du unten in den Aufgaben änderst, kommt erst in eine Vorlage, wenn du eine neue Vorlage erstellst.",

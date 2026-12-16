@@ -580,6 +580,7 @@ export const en: Record<string, string> = {
   "nog {n} punten te doen": "{n} items still to do",
   "Proefronde lopen en de stad publiceren": "Do a test run and publish the city",
   "Templateversie": "Template version",
+  "Laatste aanpassing": "Last change",
   "Template versie {n} gemaakt. Steden blijven op hun huidige versie tot je ze zelf overzet.": "Template version {n} created. Cities stay on their current version until you move them yourself.",
   "Templateversies": "Template versions",
   "Een template is een vaste versie van dit basisspel. Nieuwe steden rol je uit vanaf een template. Wat je hieronder in de opdrachten aanpast, komt pas in een template als je een nieuwe template maakt.": "A template is a fixed version of this base game. You roll out new cities from a template. What you change in the tasks below only reaches a template when you create a new template.",

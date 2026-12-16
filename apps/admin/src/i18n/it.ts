@@ -580,6 +580,7 @@ export const it: Record<string, string> = {
   "nog {n} punten te doen": "ancora {n} punti da fare",
   "Proefronde lopen en de stad publiceren": "Fare un giro di prova e pubblicare la città",
   "Templateversie": "Versione del modello",
+  "Laatste aanpassing": "Ultima modifica",
   "Template versie {n} gemaakt. Steden blijven op hun huidige versie tot je ze zelf overzet.": "Modello versione {n} creato. Le città restano sulla versione attuale finché non le sposti tu.",
   "Templateversies": "Versioni del modello",
   "Een template is een vaste versie van dit basisspel. Nieuwe steden rol je uit vanaf een template. Wat je hieronder in de opdrachten aanpast, komt pas in een template als je een nieuwe template maakt.": "Un modello è una versione fissa di questo gioco base. Le nuove città si lanciano da un modello. Ciò che cambi sotto nelle prove entra in un modello solo quando ne crei uno nuovo.",
