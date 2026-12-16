@@ -9,12 +9,12 @@
 import type { GamePackage } from "@hunt/engine";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { GameNav } from "@/editor/GameNav";
 import { TemplateDiff } from "@/editor/TemplateDiff";
 import { displayName } from "@/lib/game-name";
 import type { LayerRows } from "@/lib/game-model";
-import { draftPackage, loadChain } from "@/lib/game-store";
+import { draftPackage, loadChain, setGameVersionNote } from "@/lib/game-store";
 import { useLanguage } from "@/lib/language";
 import { supabase } from "@/lib/supabase";
 import { changeCounts, packageChanges } from "@/lib/version-diff";
@@ -25,6 +25,8 @@ interface VersionRow {
   version: number;
   published_at: string;
   published_by: string | null;
+  /** Wat het team bij het publiceren opschreef; null als er niets is ingevuld. */
+  note: string | null;
   package: GamePackage;
 }
 
@@ -38,6 +40,9 @@ export default function VersiesPage() {
   const [draft, setDraft] = useState<TemplateChanges | null | "error">(null);
   const [errors, setErrors] = useState<string[]>([]);
   const [open, setOpen] = useState<Set<number>>(new Set());
+  /** Notitie die nu wordt aangepast: versie-id en tekst. */
+  const [editing, setEditing] = useState<{ id: string; text: string } | null>(null);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     const db = supabase();
@@ -47,7 +52,7 @@ export default function VersiesPage() {
           loadChain(db, id),
           db
             .from("game_versions")
-            .select("id, version, published_at, published_by, package")
+            .select("id, version, published_at, published_by, note, package")
             .eq("game_id", id)
             .order("version", { ascending: false }),
           db.from("games").select("org_id").eq("id", id).maybeSingle(),
@@ -118,6 +123,23 @@ export default function VersiesPage() {
       return next;
     });
 
+  const saveNote = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!editing) return;
+    setSaving(true);
+    setErrors([]);
+    try {
+      await setGameVersionNote(supabase(), editing.id, editing.text);
+      const text = editing.text.trim() || null;
+      setVersions((list) => list && list.map((v) => (v.id === editing.id ? { ...v, note: text } : v)));
+      setEditing(null);
+    } catch (err) {
+      setErrors([err instanceof Error ? err.message : String(err)]);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   /** "3 opdrachten · 1 tabblad" */
   const summary = (c: TemplateChanges): string => {
     if (!hasChanges(c)) return t("geen wijzigingen");
@@ -149,6 +171,14 @@ export default function VersiesPage() {
       <p className="muted">
         {t("Elke keer dat je op Publiceren klikt, ontstaat een nieuwe versie. Hier zie je per versie wat er veranderd is ten opzichte van de versie ervoor.")}
       </p>
+
+      {errors.length > 0 ? (
+        <ul className="errors">
+          {errors.map((e, i) => (
+            <li key={i}>{e}</li>
+          ))}
+        </ul>
+      ) : null}
 
       {versions.length === 0 ? (
         <p>{t("Nog niet gepubliceerd.")}</p>
@@ -195,6 +225,34 @@ export default function VersiesPage() {
                   </span>
                   <div className="small">{diff ? summary(diff) : t("eerste versie")}</div>
                 </button>
+                {editing?.id === v.id ? (
+                  <form onSubmit={(e) => void saveNote(e)} style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
+                    <input
+                      type="text"
+                      value={editing.text}
+                      maxLength={2000}
+                      autoFocus
+                      disabled={saving}
+                      onChange={(e) => setEditing({ id: v.id, text: e.target.value })}
+                      placeholder={t("Wat is er veranderd? (optioneel)")}
+                      aria-label={t("Notitie bij deze versie")}
+                      style={{ flex: "1 1 260px" }}
+                    />
+                    <button type="submit" disabled={saving}>
+                      {saving ? t("Bezig…") : t("Opslaan")}
+                    </button>
+                    <button type="button" className="link" disabled={saving} onClick={() => setEditing(null)}>
+                      {t("Annuleren")}
+                    </button>
+                  </form>
+                ) : (
+                  <p style={{ margin: "6px 0 0" }}>
+                    {v.note ? <><em>“{v.note}”</em>{" "}</> : null}
+                    <button type="button" className="link small" onClick={() => setEditing({ id: v.id, text: v.note ?? "" })}>
+                      {v.note ? t("Notitie aanpassen") : t("Notitie toevoegen")}
+                    </button>
+                  </p>
+                )}
                 {isOpen ? (
                   <div style={{ marginTop: 10 }}>
                     {diff ? (

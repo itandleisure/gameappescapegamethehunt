@@ -134,7 +134,7 @@ export function TemplateVersions({ baseId, versions, cities, working: workingRow
   const moveCities = (v: BaseVersion) => {
     const ids = [...moving];
     void run(async () => {
-      const results = await setCitiesBaseVersion(supabase(), ids, v.version, republish, republish && updateLive);
+      const results = await setCitiesBaseVersion(supabase(), ids, v.version, republish, republish && updateLive, t('Overgezet naar {version}', { version: versionLabel(v) }));
       setMoving(new Set());
       setUpdateLive(false);
       const failed = results.filter((r) => r.error);
