@@ -552,12 +552,12 @@ export default function GamePage() {
         }
         after={
           isBase ? null : versions[0] ? (
-            <span className="muted">
+            <Link href={`/spellen/${id}/versies`} className="muted" title={t("Bekijk per versie wat er veranderd is")}>
               {t("Laatste versie: v{n} van {date}", {
                 n: versions[0].version,
                 date: new Date(versions[0].published_at).toLocaleString(locale),
               })}
-            </span>
+            </Link>
           ) : (
             <span className="muted">{t('Nog niet gepubliceerd.')}</span>
           )

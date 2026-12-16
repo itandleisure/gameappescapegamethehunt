@@ -263,6 +263,17 @@ export async function orgGameSettings(db: SupabaseClient, gameId: string): Promi
   }
 }
 
+/**
+ * Het spel zoals het nu gepubliceerd zou worden, zonder de foto's die pas bij
+ * het publiceren gemaakt worden (kaartje van het speelveld, illustraties). Om
+ * te tonen wat er sinds de laatste publicatie is veranderd.
+ */
+export async function draftPackage(db: SupabaseClient, gameId: string): Promise<GamePackage> {
+  const chain = await loadChain(db, gameId);
+  const composed = applyGameSettings(composeChain(chain), await orgGameSettings(db, gameId));
+  return withChosenPuzzles(db, chain, composed);
+}
+
 /** Publiceert het spel; geeft het id en nummer van de nieuwe versie. */
 export async function publishVersion(db: SupabaseClient, gameId: string): Promise<{ id: string; version: number }> {
   const chain = await loadChain(db, gameId);
