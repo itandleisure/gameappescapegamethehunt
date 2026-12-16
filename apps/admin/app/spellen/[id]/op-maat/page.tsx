@@ -216,6 +216,9 @@ export default function CustomVariantPage() {
             <Link href={`/spellen/${created.id}`} className={created.version !== null ? 'button secondary' : 'button'}>
               {t('Naar het spel')}
             </Link>
+            <Link href={`/spellen/${created.id}/nieuwsflitsen`} className="button secondary">
+              {t('Eigen nieuwsflitsen')}
+            </Link>
           </div>
         </div>
       </>
