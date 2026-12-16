@@ -1,6 +1,6 @@
 'use client';
 import { gameLanguageShort } from '@/lib/game-languages';
-import { trackColor, type AnswerSpec, type GamePackage, type LatLng, type PlayBoundary, type TaskLocation } from '@hunt/engine';
+import { trackColor, type AnswerSpec, type PlaygroundCodes, type GamePackage, type LatLng, type PlayBoundary, type TaskLocation } from '@hunt/engine';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -58,6 +58,8 @@ export default function SetupPage() {
     'lokaal-2': { body: '', options: ['', '', ''], correct: 0 },
   });
   const [hint, setHint] = useState('');
+  /** De GPS-code per tabblad met codevakjes, zoals deze stad hem invult. */
+  const [codes, setCodes] = useState<PlaygroundCodes>({});
   const [morseOwn, setMorseOwn] = useState(false);
   const [morseHints, setMorseHints] = useState<string[]>([]);
   const [chosen, setChosen] = useState<PuzzleChoice>({});
@@ -99,6 +101,12 @@ export default function SetupPage() {
       const hintBody = inLang(g.tasks.find((tk) => tk.id === EXTRACTION_HINT_TASK)?.body, lang);
       // "[Hint naar het extractiepunt in deze stad]" uit het template is een invulaanwijzing.
       setHint(hintBody.startsWith('[') ? '' : hintBody);
+      const storedCodes = (self.overrides.find((o) => o.task_id === null && o.field === 'playgroundCodes')?.value ?? {}) as PlaygroundCodes;
+      setCodes(
+        Object.fromEntries(
+          g.playgrounds.filter((p) => p.code).map((p) => [p.id, p.code!.boxes.map((_, i) => storedCodes[p.id]?.[i] ?? '')]),
+        ),
+      );
       const morse = g.tasks.find((tk) => tk.id === MORSE_TASK);
       setMorseHints((morse?.hints ?? []).map((h) => inLang(h.text, lang)));
       setMorseOwn(self.translations.some((r) => r.entity === 'task' && r.entity_id === MORSE_TASK && r.field.startsWith('hint.')));
@@ -139,6 +147,8 @@ export default function SetupPage() {
   }
 
   const base = chain[0]!;
+  /** Het basisspel zonder stad, voor de voorbeeldcode in de vakjes. */
+  const baseGame = composeChain([base]);
   const self = chain[chain.length - 1]!;
   const lang = self.game.default_language;
   const todo = todoState(self.game.settings) ?? {};
@@ -264,6 +274,14 @@ export default function SetupPage() {
       if (!hint.trim()) throw new Error(t('Schrijf de hint naar het extractiepunt.'));
       if (!may(EXTRACTION_HINT_TASK, 'body')) throw new Error(t('Het template laat een stad deze hint niet aanpassen.'));
       await setTaskText(EXTRACTION_HINT_TASK, 'body', hint);
+    });
+
+  const saveCodes = () =>
+    saveStep(async () => {
+      const clean = Object.fromEntries(Object.entries(codes).map(([k, v]) => [k, v.map((x) => x.trim())]));
+      if (Object.values(clean).some((v) => v.some((x) => !x))) throw new Error(t('Vul alle vakjes van de GPS-code in.'));
+      must(await db.from('overrides').delete().eq('game_id', id).is('task_id', null).eq('field', 'playgroundCodes'));
+      must(await db.from('overrides').insert({ game_id: id, task_id: null, field: 'playgroundCodes', value: clean }));
     });
 
   const saveMorse = () =>
@@ -450,6 +468,40 @@ export default function SetupPage() {
         </>
       ) : (
         <p className="muted">{t('Dit spel heeft geen opdracht met een hint naar het extractiepunt. Je kunt deze stap overslaan.')}</p>
+      );
+      break;
+    }
+    case 'gpscode': {
+      const withCode = baseGame.playgrounds.filter((p) => p.code);
+      const allowed = base.overridable.some((o) => o.task_id === null && o.field === 'playgroundCodes' && o.layers.includes('city'));
+      save = withCode.length && allowed ? saveCodes : null;
+      body = !withCode.length ? (
+        <p className="muted">{t('Dit spel heeft geen codevakjes voor het extractiepunt. Je kunt deze stap overslaan.')}</p>
+      ) : !allowed ? (
+        <p className="muted">{t('De GPS-code in de vakjes kun je pas per stad invullen als het basisspel is opgeslagen met codevakjes en deze stad die versie gebruikt.')}</p>
+      ) : (
+        <>
+          <p>{t('Vul de GPS-code van het extractiepunt in deze stad in, één stukje per vakje. Teams zien een vakje zodra ze de bijbehorende puzzel hebben opgelost.')}</p>
+          {withCode.map((p) => (
+            <div key={p.id}>
+              {withCode.length > 1 ? <h3>{tx(p.name) || p.id}</h3> : null}
+              <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(p.code!.boxes.length, 3)}, minmax(0, 140px))`, gap: 8 }}>
+                {p.code!.boxes.map((box, i) => (
+                  <div key={i}>
+                    <label htmlFor={`${p.id}-code-${i}`}>{t('Vakje {n}', { n: i + 1 })}</label>
+                    <input
+                      id={`${p.id}-code-${i}`}
+                      value={codes[p.id]?.[i] ?? ''}
+                      placeholder={box.value}
+                      onChange={(e) => setCodes({ ...codes, [p.id]: (codes[p.id] ?? []).map((x, j) => (j === i ? e.target.value : x)) })}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+          <p className="muted small">{t('Het grijze voorbeeld in een vakje is de code uit het template.')}</p>
+        </>
       );
       break;
     }
