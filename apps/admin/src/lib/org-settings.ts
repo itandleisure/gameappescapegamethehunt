@@ -19,8 +19,8 @@ import {
   type Text,
 } from '@hunt/engine';
 import { GAME_LANGUAGES } from './game-languages';
-import { ADMIN_LANGUAGES, type AdminLanguage } from './i18n';
-import { EDITABLE_BOOK_TEXTS, type BookBrand, type BookLinks, type BookTextKey } from './photobook';
+import { BOOK_LANGUAGES, type BookLanguage } from './book-languages';
+import { DEFAULT_BRAND, EDITABLE_BOOK_TEXTS, type BookBrand, type BookClosing, type BookLinks, type BookTextKey } from './photobook';
 
 export interface CompanySettings {
   /** Naam van het spel/merk, zoals op het fotoboek: "Escape Game The Hunt". */
@@ -64,7 +64,13 @@ export interface CountrySettings {
   timezone: string;
 }
 
-export type BookTexts = Partial<Record<AdminLanguage, Partial<Record<BookTextKey, string>>>>;
+export type BookTexts = Partial<Record<BookLanguage, Partial<Record<BookTextKey, string>>>>;
+
+/** Slotpagina van een partner (zie BookClosing): aan of uit, en de link naar de eigen activiteiten. */
+export interface ClosingSettings {
+  enabled: boolean;
+  url: string;
+}
 
 export interface PhotobookExtraSettings {
   /** Hoe lang de klant het fotoboek kan bekijken na het delen. */
@@ -73,6 +79,12 @@ export interface PhotobookExtraSettings {
   min_photos: number;
   /** Eigen teksten per taal; leeg = de standaardtekst. */
   texts: BookTexts;
+  /**
+   * Standaard voor hunts die zelf niets kiezen: een fotoboek per team (losse
+   * boekingen, zoals gezinnen via TripAdvisor) in plaats van één voor de groep.
+   */
+  per_team: boolean;
+  closing: ClosingSettings;
 }
 
 export interface NewsSettings {
@@ -117,7 +129,7 @@ export const DEFAULT_SETTINGS: OrgSettings = {
     outside_opacity: DEFAULT_OUTSIDE_OPACITY,
   },
   countries: [{ country: 'NL', language: 'nl', timezone: 'Europe/Amsterdam' }],
-  photobook: { share_days: 28, min_photos: 8, texts: {} },
+  photobook: { share_days: 28, min_photos: 8, texts: {}, per_team: false, closing: { enabled: false, url: '' } },
   news: { presets: null, auto: DEFAULT_NEWS_AUTO },
 };
 
@@ -303,7 +315,7 @@ export function parseSettings(value: unknown): OrgSettings {
 
   const texts: BookTexts = {};
   const rawTexts = obj(pb.texts);
-  for (const lang of ADMIN_LANGUAGES) {
+  for (const lang of BOOK_LANGUAGES) {
     const per = obj(rawTexts[lang]);
     const out: Partial<Record<BookTextKey, string>> = {};
     for (const key of EDITABLE_BOOK_TEXTS) {
@@ -342,6 +354,8 @@ export function parseSettings(value: unknown): OrgSettings {
       share_days: num(pb.share_days, d.photobook.share_days, LIMITS.share_days),
       min_photos: num(pb.min_photos, d.photobook.min_photos, LIMITS.min_photos),
       texts,
+      per_team: bool(pb.per_team, d.photobook.per_team),
+      closing: { enabled: bool(obj(pb.closing).enabled, false), url: str(obj(pb.closing).url, '') },
     },
     news: parseNews(root.news),
   };
@@ -383,9 +397,21 @@ export function applyGameSettings(pkg: GamePackage, games: GameSettings): GamePa
 // Fotoboek
 // -----------------------------------------------------------------------------
 
-/** Naam, groep en eigen teksten voor het fotoboek. */
+/**
+ * Naam, groep en eigen teksten voor het fotoboek. Met een slotpagina van de
+ * partner blijft het fotoboek op naam van Escape Game The Hunt; de naam van de
+ * partner staat dan op de slotpagina.
+ */
 export function bookBrand(settings: OrgSettings): BookBrand {
+  if (settings.photobook.closing.enabled) return { ...DEFAULT_BRAND, texts: settings.photobook.texts };
   return { name: settings.company.name, group: settings.company.group, texts: settings.photobook.texts };
+}
+
+/** De slotpagina van de partner, als die aan staat (met een link). */
+export function bookClosing(settings: OrgSettings, logoUrl: string | null = null): BookClosing | null {
+  const { enabled, url } = settings.photobook.closing;
+  if (!enabled || !url.trim()) return null;
+  return { name: settings.company.name, url: url.trim(), logoUrl };
 }
 
 /** De links van het fotoboek met de contactgegevens van het bedrijf erbij (die gaan voor). */

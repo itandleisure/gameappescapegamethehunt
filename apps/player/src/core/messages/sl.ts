@@ -153,6 +153,7 @@ export const sl: Messages = {
   endCaught: "ujeti {n}×",
   endShare: "Deli z ekipo",
   endShareText: "{team} je igral {game}: {km} km v {time}, {points} točk!",
+  endPhotobook: "Oglejte si svojo fotoknjigo",
   badge_escaped: "Pobegnili",
   badge_neverCaught: "Nikoli ujeti",
   badge_firstOut: "Prvi zunaj",

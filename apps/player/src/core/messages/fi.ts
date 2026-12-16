@@ -153,6 +153,7 @@ export const fi: Messages = {
   endCaught: "kiinni {n}×",
   endShare: "Jaa joukkueelle",
   endShareText: "{team} pelasi {game}: {km} km ajassa {time}, {points} pistettä!",
+  endPhotobook: "Katso valokuvakirjanne",
   badge_escaped: "Paenneet",
   badge_neverCaught: "Ei koskaan kiinni",
   badge_firstOut: "Ensimmäisinä ulos",

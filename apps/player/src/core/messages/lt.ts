@@ -153,6 +153,7 @@ export const lt: Messages = {
   endCaught: "pagauti {n}×",
   endShare: "Pasidalinti su komanda",
   endShareText: "{team} žaidė {game}: {km} km per {time}, {points} taškai!",
+  endPhotobook: "Peržiūrėkite savo fotoknygą",
   badge_escaped: "Pabėgo",
   badge_neverCaught: "Niekada nepagauti",
   badge_firstOut: "Pirmieji lauke",

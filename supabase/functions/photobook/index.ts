@@ -2,7 +2,8 @@
 //
 //   POST /functions/v1/photobook   { "token": "…", "password": "XXXX-XXXX-XXXX" } → JSON
 //
-// Voor de fotoboekpagina die de klant krijgt. Geeft titel, stad, tekst, de
+// Voor de fotoboekpagina die de klant krijgt: het fotoboek van de groep, of
+// (bij losse boekingen) dat van één team. Geeft titel, stad, tekst, de
 // cijfers per team en de gekozen foto's in volgorde, met tijdelijke links
 // (1 dag) naar de foto's, de omslagfoto, de foto's van de andere spellen en
 // de PDF, en het logo van de organisatie. Werkt alleen als "delen met
@@ -41,6 +42,9 @@ interface Book {
   cover_url?: string | null;
   pdf_path: string | null;
   pdf_url?: string | null;
+  /** Vaste foto's voor de pagina's met de review en de vacature (voor de PDF die de klantpagina zelf maakt). */
+  extra_paths?: string[];
+  extra_urls?: string[];
   company?: { logo_path?: string | null; logo_url?: string | null } | null;
 }
 
@@ -81,6 +85,7 @@ Deno.serve(async (req) => {
     ...(book.cover_path ? [book.cover_path] : []),
     ...(book.games ?? []).flatMap((g) => (g.image_path ? [g.image_path] : [])),
     ...(book.pdf_path ? [book.pdf_path] : []),
+    ...(book.extra_paths ?? []),
     ...(book.company?.logo_path ? [book.company.logo_path] : []),
   ]);
   for (const item of book.items) item.url = (item.source === 'game' ? game : files).get(item.path);
@@ -88,6 +93,7 @@ Deno.serve(async (req) => {
   book.cover_url = book.cover_path ? (files.get(book.cover_path) ?? null) : null;
   for (const g of book.games ?? []) g.image_url = g.image_path ? (files.get(g.image_path) ?? null) : null;
   book.pdf_url = book.pdf_path ? (files.get(book.pdf_path) ?? null) : null;
+  book.extra_urls = (book.extra_paths ?? []).flatMap((p) => (files.has(p) ? [files.get(p)!] : []));
   if (book.company) book.company.logo_url = book.company.logo_path ? (files.get(book.company.logo_path) ?? null) : null;
 
   return Response.json(book, { headers: { ...CORS, 'cache-control': 'no-store' } });

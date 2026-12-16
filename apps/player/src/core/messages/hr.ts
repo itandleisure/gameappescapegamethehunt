@@ -153,6 +153,7 @@ export const hr: Messages = {
   endCaught: "uhvaćeni {n}×",
   endShare: "Podijeli s ekipom",
   endShareText: "{team} je igrao {game}: {km} km za {time}, {points} bodova!",
+  endPhotobook: "Pogledajte svoju fotoknjigu",
   badge_escaped: "Pobjegli",
   badge_neverCaught: "Nikad uhvaćeni",
   badge_firstOut: "Prvi vani",

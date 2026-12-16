@@ -19,6 +19,7 @@ const KINDS: Partial<Record<keyof Backend, string>> = {
   reportNews: 'nieuws_melden_mislukt',
   finishTeam: 'einde_melden_mislukt',
   teamSummary: 'eindstand_ophalen_mislukt',
+  teamPhotobook: 'fotoboek_ophalen_mislukt',
 };
 
 /** Fouten die bij de speler horen (verkeerde code, naam bezet): geen storing, wel handig om te zien. */
