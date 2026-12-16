@@ -6,6 +6,7 @@ import {
   briefingTasks,
   computeState,
   puzzleTasks,
+  replayUntil,
   t,
   type AnswerSpec,
   type AnswerValue,
@@ -243,7 +244,7 @@ export function buildResults(
       };
     }
     const evs = (byTeam.get(team.id) ?? []).sort((a, b) => a.at - b.at);
-    const until = endedAt ?? now;
+    const until = replayUntil(endedAt, now, evs);
     const state = computeState(game, { track: team.track, startedAt, briefingRead: Boolean(team.ready_at) }, evs, until);
     const end = state.ended?.at ?? endedAt ?? now;
 

@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { computeState, DEFAULT_NEWS_PRESETS, puzzleTasks, t, type GamePackage, type NewsPreset, type Text } from '@hunt/engine';
+import { computeState, DEFAULT_NEWS_PRESETS, puzzleTasks, replayUntil, t, type GamePackage, type NewsPreset, type Text } from '@hunt/engine';
 import { fromEventRow, type EventRow } from './supabase-backend.js';
 
 /**
@@ -230,7 +230,7 @@ export function puzzleProgress(data: LeaderData, now: number): PuzzleProgress {
       continue;
     }
     const events = (byTeam.get(team.id) ?? []).map(fromEventRow).sort((a, b) => a.at - b.at);
-    const until = team.ended_at ? Date.parse(team.ended_at) : now;
+    const until = replayUntil(team.ended_at ? Date.parse(team.ended_at) : null, now, events);
     try {
       const state = computeState(game, { track: team.track, startedAt, briefingRead: Boolean(team.ready_at) }, events, until);
       solved.set(team.id, new Set(puzzles.filter((p) => state.tasks[p.id]?.correct === true).map((p) => p.id)));
