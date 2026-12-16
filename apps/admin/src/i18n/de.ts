@@ -1500,4 +1500,5 @@ export const de: Record<string, string> = {
   "Notitie bij deze versie": "Notiz zu dieser Version",
   "Notitie aanpassen": "Notiz bearbeiten",
   "Notitie toevoegen": "Notiz hinzufügen",
+  "Alle landen toevoegen": "Alle Länder hinzufügen",
 };

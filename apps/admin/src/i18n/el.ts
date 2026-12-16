@@ -1485,4 +1485,5 @@ export const el: Record<string, string> = {
   "Notitie bij deze versie": "Σημείωση για αυτή την έκδοση",
   "Notitie aanpassen": "Επεξεργασία σημείωσης",
   "Notitie toevoegen": "Προσθήκη σημείωσης",
+  "Alle landen toevoegen": "Προσθήκη όλων των χωρών",
 };

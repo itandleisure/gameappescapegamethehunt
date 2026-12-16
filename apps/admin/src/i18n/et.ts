@@ -1485,4 +1485,5 @@ export const et: Record<string, string> = {
   "Notitie bij deze versie": "Märkus selle versiooni kohta",
   "Notitie aanpassen": "Muuda märkust",
   "Notitie toevoegen": "Lisa märkus",
+  "Alle landen toevoegen": "Lisa kõik riigid",
 };

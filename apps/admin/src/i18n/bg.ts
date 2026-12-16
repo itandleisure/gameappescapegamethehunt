@@ -1485,4 +1485,5 @@ export const bg: Record<string, string> = {
   "Notitie bij deze versie": "Бележка към тази версия",
   "Notitie aanpassen": "Редактирай бележката",
   "Notitie toevoegen": "Добави бележка",
+  "Alle landen toevoegen": "Добави всички държави",
 };

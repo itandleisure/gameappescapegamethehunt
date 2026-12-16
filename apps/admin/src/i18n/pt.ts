@@ -1500,4 +1500,5 @@ export const pt: Record<string, string> = {
   "Notitie bij deze versie": "Nota desta versão",
   "Notitie aanpassen": "Editar nota",
   "Notitie toevoegen": "Adicionar nota",
+  "Alle landen toevoegen": "Adicionar todos os países",
 };

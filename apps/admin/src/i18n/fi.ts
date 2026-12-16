@@ -1485,4 +1485,5 @@ export const fi: Record<string, string> = {
   "Notitie bij deze versie": "Huomautus tähän versioon",
   "Notitie aanpassen": "Muokkaa huomautusta",
   "Notitie toevoegen": "Lisää huomautus",
+  "Alle landen toevoegen": "Lisää kaikki maat",
 };

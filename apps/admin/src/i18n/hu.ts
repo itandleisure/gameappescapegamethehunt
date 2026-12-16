@@ -1485,4 +1485,5 @@ export const hu: Record<string, string> = {
   "Notitie bij deze versie": "Megjegyzés ehhez a verzióhoz",
   "Notitie aanpassen": "Megjegyzés szerkesztése",
   "Notitie toevoegen": "Megjegyzés hozzáadása",
+  "Alle landen toevoegen": "Összes ország hozzáadása",
 };

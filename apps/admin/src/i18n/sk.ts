@@ -1485,4 +1485,5 @@ export const sk: Record<string, string> = {
   "Notitie bij deze versie": "Poznámka k tejto verzii",
   "Notitie aanpassen": "Upraviť poznámku",
   "Notitie toevoegen": "Pridať poznámku",
+  "Alle landen toevoegen": "Pridať všetky krajiny",
 };

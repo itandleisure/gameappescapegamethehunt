@@ -1485,4 +1485,5 @@ export const lt: Record<string, string> = {
   "Notitie bij deze versie": "Pastaba apie šią versiją",
   "Notitie aanpassen": "Redaguoti pastabą",
   "Notitie toevoegen": "Pridėti pastabą",
+  "Alle landen toevoegen": "Pridėti visas šalis",
 };

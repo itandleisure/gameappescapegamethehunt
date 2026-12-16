@@ -1485,4 +1485,5 @@ export const mt: Record<string, string> = {
   "Notitie bij deze versie": "Nota għal din il-verżjoni",
   "Notitie aanpassen": "Editja n-nota",
   "Notitie toevoegen": "Żid nota",
+  "Alle landen toevoegen": "Żid il-pajjiżi kollha",
 };

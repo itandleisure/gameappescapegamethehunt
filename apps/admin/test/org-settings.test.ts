@@ -1,7 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { ADMIN_LANGUAGES, loadLanguage } from '../src/lib/i18n.js';
 import type { GamePackage } from '@hunt/engine';
-import { applyGameSettings, countrySettings, DEFAULT_SETTINGS, parseSettings, withContact } from '../src/lib/org-settings.js';
+import { applyGameSettings, COUNTRY_DEFAULTS, countrySettings, DEFAULT_SETTINGS, parseSettings, withAllCountries, withContact } from '../src/lib/org-settings.js';
+import { EUROPE } from '../src/lib/city-rollout.js';
 import { bookText, defaultItems, footerText, mailBody } from '../src/lib/photobook.js';
 
 // woordenboeken worden pas geladen als ze nodig zijn; hier alvast allemaal
@@ -56,6 +57,15 @@ describe('algemene instellingen', () => {
     const s = parseSettings({ countries: [{ country: 'ES', language: 'en', timezone: 'Atlantic/Canary' }] });
     expect(countrySettings(s, 'ES')).toEqual({ country: 'ES', language: 'en', timezone: 'Atlantic/Canary' });
     expect(countrySettings(s, 'DE').language).toBe('de');
+  });
+
+  it('zet met één klik alle landen in de lijst en laat de eigen keuzes staan', () => {
+    expect(Object.keys(COUNTRY_DEFAULTS).sort()).toEqual([...EUROPE].sort());
+    const own = [{ country: 'BE', language: 'fr', timezone: 'Europe/Brussels' }];
+    const all = withAllCountries(own, ['DE', 'BE', 'ZZ', 'AT']);
+    expect(all).toEqual([own[0], { country: 'DE', language: 'de', timezone: 'Europe/Berlin' }, { country: 'AT', language: 'de', timezone: 'Europe/Vienna' }]);
+    expect(withAllCountries([])).toHaveLength(EUROPE.length);
+    expect(parseSettings({ countries: withAllCountries([]) }).countries).toHaveLength(EUROPE.length);
   });
 
   it('zet GPS altijd en de rest alleen als het spel niets kiest', () => {

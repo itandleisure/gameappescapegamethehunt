@@ -1485,4 +1485,5 @@ export const sv: Record<string, string> = {
   "Notitie bij deze versie": "Anteckning för den här versionen",
   "Notitie aanpassen": "Redigera anteckning",
   "Notitie toevoegen": "Lägg till anteckning",
+  "Alle landen toevoegen": "Lägg till alla länder",
 };

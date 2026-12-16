@@ -1485,4 +1485,5 @@ export const lv: Record<string, string> = {
   "Notitie bij deze versie": "Piezīme par šo versiju",
   "Notitie aanpassen": "Rediģēt piezīmi",
   "Notitie toevoegen": "Pievienot piezīmi",
+  "Alle landen toevoegen": "Pievienot visas valstis",
 };

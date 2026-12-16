@@ -1485,4 +1485,5 @@ export const ga: Record<string, string> = {
   "Notitie bij deze versie": "Nóta don leagan seo",
   "Notitie aanpassen": "Cuir an nóta in eagar",
   "Notitie toevoegen": "Cuir nóta leis",
+  "Alle landen toevoegen": "Cuir na tíortha go léir leis",
 };
