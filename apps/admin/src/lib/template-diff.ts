@@ -47,7 +47,7 @@ export function fieldName(field: string): ChangeDetail {
   return { text: FIELD_NAMES[field] ?? field };
 }
 
-type Texts = Map<string, Map<string, string>>; // veld -> taal -> tekst
+export type Texts = Map<string, Map<string, string>>; // veld -> taal -> tekst
 
 function textsOf(rows: LayerRows, entity: TranslationRow['entity'], id: string): Texts {
   const out: Texts = new Map();
@@ -63,7 +63,7 @@ function textsOf(rows: LayerRows, entity: TranslationRow['entity'], id: string):
  * Tekstwijzigingen van één onderdeel. Wijzigingen in de brontaal staan per
  * veld; vertalingen worden samengevat per taal ("FR: 3 teksten aangepast").
  */
-function textDetails(before: Texts, after: Texts, source: string): ChangeDetail[] {
+export function textDetails(before: Texts, after: Texts, source: string): ChangeDetail[] {
   const out: ChangeDetail[] = [];
   const fields = [...new Set([...before.keys(), ...after.keys()])].sort();
   const perLang = new Map<string, { added: number; changed: number; removed: number }>();
@@ -199,6 +199,8 @@ export interface TemplateChanges {
   settingsChanged: boolean;
   /** De woordenlijst voor de vertaler. */
   glossaryChanged: boolean;
+  /** Losse wijzigingen aan het spel als geheel (alleen bij gepubliceerde versies, zie version-diff.ts). */
+  general?: ChangeDetail[];
   changes: Change[];
 }
 
@@ -230,5 +232,5 @@ export function templateChanges(before: LayerRows, after: LayerRows): TemplateCh
 
 /** Is er iets veranderd? */
 export function hasChanges(c: TemplateChanges): boolean {
-  return c.languagesAdded.length + c.languagesRemoved.length + c.changes.length > 0 || c.settingsChanged || c.glossaryChanged;
+  return c.languagesAdded.length + c.languagesRemoved.length + c.changes.length + (c.general?.length ?? 0) > 0 || c.settingsChanged || c.glossaryChanged;
 }
