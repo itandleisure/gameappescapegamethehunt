@@ -15,6 +15,9 @@ export const FINISH_TASKS = ['extractie-finish', 'extractie-a'] as const;
 /** De twee lokale vragen (stadsvragen) van The Hunt. */
 export const LOCAL_QUESTIONS = ['lokaal-1', 'lokaal-2'] as const;
 
+/** De hint naar het extractiepunt; elke stad schrijft een eigen tekst. */
+export const EXTRACTION_HINT_TASK = 'extractie-hint';
+
 /** De morsecodepuzzel; een stad mag de hints aanpassen. */
 export const MORSE_TASK = 'puzzel-morse';
 

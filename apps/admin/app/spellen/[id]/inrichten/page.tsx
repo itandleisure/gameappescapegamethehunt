@@ -6,7 +6,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { rectAround } from '@/lib/boundary';
 import { CITY_TODOS, todoState, type TodoKey } from '@/lib/city-rollout';
-import { FINISH_TASKS, LOCAL_QUESTIONS, MORSE_TASK, finishPoint, gatherAt, iconPins, pinKey, startPoint } from '@/lib/city-setup';
+import { EXTRACTION_HINT_TASK, FINISH_TASKS, LOCAL_QUESTIONS, MORSE_TASK, finishPoint, gatherAt, iconPins, pinKey, startPoint } from '@/lib/city-setup';
 import { PUZZLE_COLUMNS, puzzleChoice, puzzleSlots, type PuzzleChoice, type PuzzleRow } from '@/lib/puzzles';
 import type { LayerRows } from '@/lib/game-model';
 import { displayName } from '@/lib/game-name';
@@ -57,6 +57,7 @@ export default function SetupPage() {
     'lokaal-1': { body: '', options: ['', '', ''], correct: 0 },
     'lokaal-2': { body: '', options: ['', '', ''], correct: 0 },
   });
+  const [hint, setHint] = useState('');
   const [morseOwn, setMorseOwn] = useState(false);
   const [morseHints, setMorseHints] = useState<string[]>([]);
   const [chosen, setChosen] = useState<PuzzleChoice>({});
@@ -95,6 +96,9 @@ export default function SetupPage() {
         };
       }
       setQuestions(q);
+      const hintBody = inLang(g.tasks.find((tk) => tk.id === EXTRACTION_HINT_TASK)?.body, lang);
+      // "[Hint naar het extractiepunt in deze stad]" uit het template is een invulaanwijzing.
+      setHint(hintBody.startsWith('[') ? '' : hintBody);
       const morse = g.tasks.find((tk) => tk.id === MORSE_TASK);
       setMorseHints((morse?.hints ?? []).map((h) => inLang(h.text, lang)));
       setMorseOwn(self.translations.some((r) => r.entity === 'task' && r.entity_id === MORSE_TASK && r.field.startsWith('hint.')));
@@ -253,6 +257,13 @@ export default function SetupPage() {
         must(await db.from('overrides').delete().eq('game_id', id).eq('task_id', taskId).eq('field', 'answer'));
         must(await db.from('overrides').insert({ game_id: id, task_id: taskId, field: 'answer', value: answer }));
       }
+    });
+
+  const saveHint = () =>
+    saveStep(async () => {
+      if (!hint.trim()) throw new Error(t('Schrijf de hint naar het extractiepunt.'));
+      if (!may(EXTRACTION_HINT_TASK, 'body')) throw new Error(t('Het template laat een stad deze hint niet aanpassen.'));
+      await setTaskText(EXTRACTION_HINT_TASK, 'body', hint);
     });
 
   const saveMorse = () =>
@@ -419,6 +430,26 @@ export default function SetupPage() {
             <Link href={`/spellen/${id}/opdracht/${key}`}>{t('opdrachteditor')}</Link>.
           </p>
         </>
+      );
+      break;
+    }
+    case 'hint': {
+      const hasHint = game.tasks.some((tk) => tk.id === EXTRACTION_HINT_TASK);
+      save = hasHint ? saveHint : null;
+      body = hasHint ? (
+        <>
+          <p className="muted">
+            {t('Teams zien deze hint onder de codevakjes van het extractiepunt. Beschrijf waar in deze stad het juiste extractiepunt ligt, zonder het meteen weg te geven.')}
+          </p>
+          <label htmlFor="hint">{t('Hint')} ({gameLanguageShort(lang)})</label>
+          <textarea id="hint" rows={5} value={hint} onChange={(e) => setHint(e.target.value)} placeholder={t('Bijvoorbeeld: zoek het standbeeld met de hond aan de voet van de toren.')} />
+          <p className="muted small">
+            {t('Een foto bij de hint of vertalingen voeg je toe in de')}{' '}
+            <Link href={`/spellen/${id}/opdracht/${EXTRACTION_HINT_TASK}`}>{t('opdrachteditor')}</Link>.
+          </p>
+        </>
+      ) : (
+        <p className="muted">{t('Dit spel heeft geen opdracht met een hint naar het extractiepunt. Je kunt deze stap overslaan.')}</p>
       );
       break;
     }
