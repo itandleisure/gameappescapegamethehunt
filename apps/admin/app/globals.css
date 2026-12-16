@@ -423,6 +423,8 @@ a.button.secondary { background: transparent; color: var(--text); border-color: 
 /* Ranglijst: puzzelvakjes en de teller "gepakt" */
 .puzzles { display: inline-flex; gap: 3px; white-space: nowrap; }
 .puzzle { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 4px; font-size: 11px; border: 1px solid var(--line); color: var(--muted, #6b7280); }
+.briefing { display: inline-block; margin: 2px 0; padding: 1px 6px; border-radius: 4px; font-size: 11px; line-height: 16px; white-space: nowrap; border: 1px solid var(--line); color: var(--muted); }
+.briefing.done { background: var(--ok); border-color: var(--ok); color: #fff; font-weight: 600; }
 .puzzle.done { background: var(--ok); border-color: var(--ok); color: #fff; font-weight: 700; }
 .counter { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .counter button.small { padding: 0 8px; min-width: 26px; line-height: 22px; }

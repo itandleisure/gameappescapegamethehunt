@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { computeState, DEFAULT_NEWS_PRESETS, puzzleTasks, replayUntil, t, type GamePackage, type NewsPreset, type Text } from '@hunt/engine';
+import { briefingTasks, computeState, DEFAULT_NEWS_PRESETS, puzzleTasks, replayUntil, t, type GamePackage, type NewsPreset, type Text } from '@hunt/engine';
 import { fromEventRow, type EventRow } from './supabase-backend.js';
 
 /**
@@ -200,6 +200,8 @@ export interface PuzzleProgress {
   solved: Map<string, Set<string>>;
   /** Per team de punten tot nu toe, zoals de app van het team ze toont. */
   scores: Map<string, number>;
+  /** Per team hoeveel schermen van de speluitleg gelezen zijn, net als in het beheer. */
+  briefing: Map<string, { read: number; total: number }>;
 }
 
 /**
@@ -210,7 +212,9 @@ export interface PuzzleProgress {
  */
 export function puzzleProgress(data: LeaderData, now: number): PuzzleProgress {
   const game = data.game;
-  if (!game) return { puzzles: [], solved: new Map(), scores: new Map() };
+  if (!game) return { puzzles: [], solved: new Map(), scores: new Map(), briefing: new Map() };
+  const briefingIds = briefingTasks(game);
+  const briefing = new Map<string, { read: number; total: number }>();
   const puzzles = puzzleTasks(game).map((task) => ({
     id: task.id,
     title: t(task.title, game.defaultLanguage) || task.id,
@@ -225,6 +229,8 @@ export function puzzleProgress(data: LeaderData, now: number): PuzzleProgress {
   }
   for (const team of data.teams) {
     const startedAt = team.started_at ? Date.parse(team.started_at) : null;
+    // Voor de start (of bij een centrale start) telt "klaar voor de start" als alles gelezen.
+    briefing.set(team.id, { read: team.ready_at ? briefingIds.length : 0, total: briefingIds.length });
     if (startedAt === null) {
       solved.set(team.id, new Set());
       continue;
@@ -235,11 +241,13 @@ export function puzzleProgress(data: LeaderData, now: number): PuzzleProgress {
       const state = computeState(game, { track: team.track, startedAt, briefingRead: Boolean(team.ready_at) }, events, until);
       solved.set(team.id, new Set(puzzles.filter((p) => state.tasks[p.id]?.correct === true).map((p) => p.id)));
       scores.set(team.id, state.score);
+      const read = briefingIds.filter((id) => state.tasks[id]?.status === 'done').length;
+      briefing.set(team.id, { read: Math.max(read, team.ready_at ? briefingIds.length : 0), total: briefingIds.length });
     } catch {
       solved.set(team.id, new Set());
     }
   }
-  return { puzzles, solved, scores };
+  return { puzzles, solved, scores, briefing };
 }
 
 /**

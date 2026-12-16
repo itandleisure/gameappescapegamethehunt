@@ -3,7 +3,7 @@ import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
 import { useT } from '@/lib/language';
 
-export type GameNavItem = 'overzicht' | 'kaart' | 'nieuw' | 'tabbladen' | 'regels' | 'nieuwsflitsen';
+export type GameNavItem = 'overzicht' | 'kaart' | 'nieuw' | 'tabbladen' | 'regels' | 'nieuwsflitsen' | 'versies';
 
 const plain: CSSProperties = {
   background: 'transparent',
@@ -49,6 +49,8 @@ export function GameNav({
     { key: 'tabbladen', href: `/spellen/${id}/tabbladen`, label: t('Tabbladen'), show: isBase && !legacy },
     { key: 'regels', href: `/spellen/${id}/regels`, label: t('Spelverloop'), show: isBase && !legacy },
     { key: 'nieuwsflitsen', href: `/spellen/${id}/nieuwsflitsen`, label: t('Nieuwsflitsen'), show: !isBase },
+    // Gepubliceerde versies en wat er per versie veranderd is (een template legt zijn versies elders vast).
+    { key: 'versies', href: `/spellen/${id}/versies`, label: t('Versies'), show: !isBase },
   ];
   return (
     <nav className="actions" aria-label={t('Spel')}>
