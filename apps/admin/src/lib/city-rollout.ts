@@ -184,9 +184,16 @@ export const setupHref = (gameId: string, key: TodoKey) =>
 /** De lijst zoals die bij een stad in settings.todo staat (true = klaar). */
 export type TodoState = Partial<Record<TodoKey, boolean>>;
 
+/**
+ * De lijst van een stad. Een stap die er nog niet in staat, is later aan het
+ * stappenplan toegevoegd (zoals de hint naar het extractiepunt): die telt bij
+ * een bestaande stad als klaar. Een nieuwe stad krijgt alle stappen open mee.
+ */
 export function todoState(settings: Record<string, unknown> | null | undefined): TodoState | null {
   const value = settings?.todo;
-  return value && typeof value === 'object' ? (value as TodoState) : null;
+  if (!value || typeof value !== 'object') return null;
+  const stored = value as TodoState;
+  return Object.fromEntries(CITY_TODOS.map((td) => [td.key, stored[td.key] ?? true])) as TodoState;
 }
 
 /** Hoeveel punten nog open staan, of null als de stad geen lijst heeft (bijvoorbeeld een oude stad). */

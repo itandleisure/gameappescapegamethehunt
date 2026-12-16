@@ -3,6 +3,7 @@ import { theHuntBase } from '../../../packages/engine/test/fixtures/the-hunt.js'
 import cities from '../src/lib/europe-cities.json';
 import {
   CITY_TODOS,
+  todoState,
   EUROPE,
   centredLocations,
   centredMeetingPoint,
@@ -79,5 +80,9 @@ describe('nieuwe stad uitrollen', () => {
     expect(openTodos({ todo })).toBe(CITY_TODOS.length);
     expect(openTodos({ todo: { ...todo, speelveld: true } })).toBe(CITY_TODOS.length - 1);
     expect(setupHref('g1', 'start')).toBe('/spellen/g1/inrichten?stap=3');
+    // Een bestaande stad zonder de later toegevoegde hintstap: die staat niet open.
+    const { hint: _hint, ...old } = todo;
+    expect(openTodos({ todo: old })).toBe(CITY_TODOS.length - 1);
+    expect(todoState({ todo: old })?.hint).toBe(true);
   });
 });
