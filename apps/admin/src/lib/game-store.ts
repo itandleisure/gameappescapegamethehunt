@@ -211,6 +211,8 @@ export async function setCitiesBaseVersion(
   version: number,
   republish: boolean,
   updateLive = false,
+  /** Notitie bij de nieuwe versies, zoals "Overgezet naar Template v3". */
+  note?: string,
 ): Promise<{ id: string; error: string | null; updated?: number }[]> {
   const results: { id: string; error: string | null; updated?: number }[] = [];
   // Na elkaar: publiceren stelt het hele spel samen en is niet licht.
@@ -219,11 +221,11 @@ export async function setCitiesBaseVersion(
       await setCityBaseVersion(db, id, version);
       let updated = 0;
       if (republish) {
-        updated += (await publishLive(db, id, updateLive)).updated;
+        updated += (await publishLive(db, id, updateLive, note)).updated;
         const clients = check<{ id: string }[]>(
           (await db.from('games').select('id').eq('parent_id', id).eq('layer', 'client')) as never,
         );
-        for (const c of clients) updated += (await publishLive(db, c.id, updateLive)).updated;
+        for (const c of clients) updated += (await publishLive(db, c.id, updateLive, note)).updated;
       }
       results.push({ id, error: null, updated });
     } catch (err) {
@@ -263,8 +265,22 @@ export async function orgGameSettings(db: SupabaseClient, gameId: string): Promi
   }
 }
 
-/** Publiceert het spel; geeft het id en nummer van de nieuwe versie. */
-export async function publishVersion(db: SupabaseClient, gameId: string): Promise<{ id: string; version: number }> {
+/**
+ * Het spel zoals het nu gepubliceerd zou worden, zonder de foto's die pas bij
+ * het publiceren gemaakt worden (kaartje van het speelveld, illustraties). Om
+ * te tonen wat er sinds de laatste publicatie is veranderd.
+ */
+export async function draftPackage(db: SupabaseClient, gameId: string): Promise<GamePackage> {
+  const chain = await loadChain(db, gameId);
+  const composed = applyGameSettings(composeChain(chain), await orgGameSettings(db, gameId));
+  return withChosenPuzzles(db, chain, composed);
+}
+
+/**
+ * Publiceert het spel; geeft het id en nummer van de nieuwe versie. `note`:
+ * korte uitleg van wat er veranderd is, te zien op de pagina Versies.
+ */
+export async function publishVersion(db: SupabaseClient, gameId: string, note?: string): Promise<{ id: string; version: number }> {
   const chain = await loadChain(db, gameId);
   const composed = applyGameSettings(composeChain(chain), await orgGameSettings(db, gameId));
   const pkg = await withIllustrations(
@@ -272,7 +288,10 @@ export async function publishVersion(db: SupabaseClient, gameId: string): Promis
     gameId,
     await withPlayfieldImage(db, gameId, await withChosenPuzzles(db, chain, composed), loadMaplibre),
   );
-  const row = check<{ id: string; version: number }>(await db.rpc('publish_game_version', { p_game: gameId, p_package: pkg }));
+  const text = note?.trim();
+  const row = check<{ id: string; version: number }>(
+    await db.rpc('publish_game_version', { p_game: gameId, p_package: pkg, ...(text ? { p_note: text } : {}) }),
+  );
   return { id: row.id, version: row.version };
 }
 
@@ -308,8 +327,9 @@ export async function publishLive(
   db: SupabaseClient,
   gameId: string,
   updateLive: boolean,
+  note?: string,
 ): Promise<{ version: number; updated: number }> {
-  const v = await publishVersion(db, gameId);
+  const v = await publishVersion(db, gameId, note);
   return { version: v.version, updated: updateLive ? await updateLiveSessions(db, v.id) : 0 };
 }
 
@@ -612,4 +632,10 @@ export async function createCustomVariant(db: SupabaseClient, orgId: string, inp
     await db.from('games').delete().eq('id', id);
     throw err;
   }
+}
+
+/** Past de notitie bij een gepubliceerde versie aan (leeg = geen notitie). */
+export async function setGameVersionNote(db: SupabaseClient, versionId: string, note: string): Promise<void> {
+  const text = note.trim();
+  check(await db.from('game_versions').update({ note: text || null }).eq('id', versionId).select('id').single());
 }

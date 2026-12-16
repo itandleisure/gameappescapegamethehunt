@@ -158,6 +158,12 @@ describe('spelleider: puzzels per team', () => {
     const b2 = progress.scores.get('b')!;
     expect(a2).toBeGreaterThan(b2);
     expect(progress.scores.has('c')).toBe(false);
+    // Speluitleg: a en b hebben alle uitlegschermen gelezen, c is nog niet begonnen.
+    const ba = progress.briefing.get('a')!;
+    expect(ba.total).toBeGreaterThan(0);
+    expect(ba.read).toBe(ba.total);
+    expect(progress.briefing.get('b')!.read).toBe(ba.total);
+    expect(progress.briefing.get('c')).toEqual({ read: 0, total: ba.total });
     const ranked = standings([started('b', T), started('c', null), started('a', T)], progress.scores);
     expect(ranked[0]!.id).toBe('a');
   });

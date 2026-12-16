@@ -30,7 +30,7 @@ function BriefingProgress({ team }: { team: TeamResult }) {
   if (total === 0) return null;
   const done = read >= total;
   return (
-    <span className={done ? 'badge open' : 'badge'} title={t('Gelezen schermen van de speluitleg')}>
+    <span className={done ? 'briefing done' : 'briefing'} title={t('Gelezen schermen van de speluitleg')}>
       {done ? t('Uitleg gelezen ✓') : t('Uitleg {n}/{m}', { n: read, m: total })}
     </span>
   );
@@ -160,7 +160,10 @@ export function Standings({
                 <tr className="clickable" onClick={() => setOpen(open === tm.id ? null : tm.id)}>
                   <td className="rank">{tm.rank}</td>
                   <td className="team">
-                    <span className="dot" style={{ background: colors.get(tm.id) }} /> <strong>{tm.name}</strong> <BriefingProgress team={tm} />
+                    <span className="dot" style={{ background: colors.get(tm.id) }} /> <strong>{tm.name}</strong>
+                    <div>
+                      <BriefingProgress team={tm} />
+                    </div>
                     <div className="muted small">
                       {phone(tm.id) ? (
                         <a href={`tel:${phone(tm.id)}`} onClick={(e) => e.stopPropagation()}>

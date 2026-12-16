@@ -42,6 +42,11 @@ export function TemplateDiff({ changes, empty }: { changes: TemplateChanges; emp
         <p style={{ marginTop: 0 }}>{t('Instellingen van het spel aangepast (reeksen, eindes, speelveld of kaart).')}</p>
       ) : null}
       {changes.glossaryChanged ? <p style={{ marginTop: 0 }}>{t('Woordenlijst voor de vertaler aangepast.')}</p> : null}
+      {changes.general?.length ? (
+        <p style={{ marginTop: 0 }}>
+          <strong>{t('Spel algemeen')}:</strong> {changes.general.map(detail).join(' · ')}
+        </p>
+      ) : null}
       {AREAS.map(({ area, label }) => {
         const list = changes.changes.filter((c) => c.area === area);
         if (!list.length) return null;

@@ -103,6 +103,8 @@ export default function GamePage() {
   /** Open tickets die bij publiceren live bijgewerkt kunnen worden. */
   const [live, setLive] = useState<LiveSessions | null>(null);
   const [updateLive, setUpdateLive] = useState(false);
+  /** Notitie bij de volgende publicatie: wat is er veranderd? */
+  const [publishNote, setPublishNote] = useState("");
 
   const load = useCallback(async () => {
     const db = supabase();
@@ -170,13 +172,14 @@ export default function GamePage() {
     setErrors([]);
     setNotice(null);
     try {
-      const { version, updated } = await publishLive(supabase(), id, updateLive && (live?.sessions ?? 0) > 0);
+      const { version, updated } = await publishLive(supabase(), id, updateLive && (live?.sessions ?? 0) > 0, publishNote);
       setNotice(
         updated > 0
           ? t("Gepubliceerd als versie {n}. {count} lopende tickets zijn bijgewerkt: de spelers krijgen binnen een halve minuut de melding “Spel bijgewerkt” en spelen verder met hun voortgang.", { n: version, count: updated })
           : t("Gepubliceerd als versie {n}. Nieuwe tickets kunnen deze versie kiezen.", { n: version }),
       );
       setUpdateLive(false);
+      setPublishNote("");
       await load();
     } catch (err) {
       setErrors(
@@ -532,6 +535,19 @@ export default function GamePage() {
         before={
           isBase ? null : (
             <>
+              <input
+                type="text"
+                value={publishNote}
+                maxLength={2000}
+                disabled={busy}
+                onChange={(e) => setPublishNote(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !busy) void doPublish();
+                }}
+                placeholder={t("Wat is er veranderd? (optioneel)")}
+                aria-label={t("Notitie bij deze versie")}
+                style={{ minWidth: 240, flex: "1 1 240px", maxWidth: 420 }}
+              />
               <button onClick={() => void doPublish()} disabled={busy}>
                 {busy ? t("Bezig…") : t("Publiceren")}
               </button>
@@ -552,12 +568,12 @@ export default function GamePage() {
         }
         after={
           isBase ? null : versions[0] ? (
-            <span className="muted">
+            <Link href={`/spellen/${id}/versies`} className="muted" title={t("Bekijk per versie wat er veranderd is")}>
               {t("Laatste versie: v{n} van {date}", {
                 n: versions[0].version,
                 date: new Date(versions[0].published_at).toLocaleString(locale),
               })}
-            </span>
+            </Link>
           ) : (
             <span className="muted">{t('Nog niet gepubliceerd.')}</span>
           )
