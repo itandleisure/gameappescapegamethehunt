@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ADMIN_LANGUAGES, ADMIN_LANGUAGE_NAMES, isAdminLanguage, type AdminLanguage } from '@/lib/i18n';
-import { useLanguage } from '@/lib/language';
+import { useLanguage, useLanguageReady } from '@/lib/language';
 import { buildPhotoZip, saveBlob } from '@/lib/photo-zip';
 import {
   defaultItems,
@@ -66,6 +66,8 @@ export function PhotobookEditor({ data, view }: { data: SessionLive; view: Sessi
   const [notice, setNotice] = useState<string | null>(null);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [dragging, setDragging] = useState<number | null>(null);
+  // woordenboek van de fotoboektaal, voor de mailtekst
+  useLanguageReady(draft && isAdminLanguage(draft.language) ? draft.language : 'nl');
 
   const teamName = useCallback((id: string) => data.teams.find((x) => x.id === id)?.name ?? t('Onbekend team'), [data.teams, t]);
   const caption = useCallback(

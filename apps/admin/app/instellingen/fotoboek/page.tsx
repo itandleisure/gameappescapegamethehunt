@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/lib/auth';
 import { ADMIN_LANGUAGES, ADMIN_LANGUAGE_NAMES, isAdminLanguage, tKey, type AdminLanguage } from '@/lib/i18n';
-import { useLanguage } from '@/lib/language';
+import { useLanguage, useLanguageReady } from '@/lib/language';
 import { bookBrand, LIMITS, parseSettings, type OrgSettings } from '@/lib/org-settings';
 import { loadOrgSettings, saveOrgSettings } from '@/lib/org-settings-store';
 import {
@@ -57,6 +57,7 @@ export default function PhotobookSettingsPage() {
   const [general, setGeneral] = useState<OrgSettings | null>(null);
   const [generalDirty, setGeneralDirty] = useState(false);
   const [textLang, setTextLang] = useState<AdminLanguage>('nl');
+  useLanguageReady(textLang); // voor de standaardteksten als voorbeeld
   const [urls, setUrls] = useState<Map<string, string>>(new Map());
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
