@@ -2,6 +2,7 @@
 import { DEFAULT_NEWS_PRESETS, type NewsAuto, type NewsPreset } from '@hunt/engine';
 import { useLanguage } from '@/lib/language';
 import type { OrgSettings } from '@/lib/org-settings';
+import { NewsChanges } from '@/settings/NewsChanges';
 import { NewsPresetsEditor } from '@/settings/NewsPresetsEditor';
 import { SaveBar } from '@/settings/SaveBar';
 import { SettingsNav } from '@/settings/SettingsNav';
@@ -72,6 +73,8 @@ export default function NewsSettingsPage() {
       </p>
 
       <SaveBar {...form} onSave={() => void form.save()} />
+
+      <NewsChanges orgId={org.id} reload={form.notice} />
     </>
   );
 }
