@@ -162,7 +162,7 @@ export function centredMeetingPoint(version: LayerRows, center: LatLng): Overrid
 // ---------------------------------------------------------------------------
 
 /** De stappen van het stappenplan "Stad inrichten", in volgorde. */
-export type TodoKey = 'speelveld' | 'finish' | 'start' | 'iconen' | 'vraag1' | 'vraag2' | 'morse' | 'puzzels' | 'test';
+export type TodoKey = 'speelveld' | 'finish' | 'start' | 'iconen' | 'vraag1' | 'vraag2' | 'hint' | 'morse' | 'puzzels' | 'test';
 
 export const CITY_TODOS: { key: TodoKey; label: string }[] = [
   { key: 'speelveld', label: tKey('Teken het speelveld') },
@@ -171,6 +171,7 @@ export const CITY_TODOS: { key: TodoKey; label: string }[] = [
   { key: 'iconen', label: tKey('Sleep de iconen in het speelveld') },
   { key: 'vraag1', label: tKey('Vul lokale vraag 1 in') },
   { key: 'vraag2', label: tKey('Vul lokale vraag 2 in') },
+  { key: 'hint', label: tKey('Schrijf de hint naar het extractiepunt') },
   { key: 'morse', label: tKey('Kies de morsecode') },
   { key: 'puzzels', label: tKey('Kies de puzzels') },
   { key: 'test', label: tKey('Proefronde lopen en de stad publiceren') },
