@@ -282,6 +282,24 @@ function LeaderMap({
   );
 }
 
+/** Hoe ver het team is met de speluitleg: groen blokje als alles gelezen is, anders bijvoorbeeld "Uitleg 5/12". */
+function BriefingChip({
+  progress,
+  t,
+}: {
+  progress: { read: number; total: number } | undefined;
+  t: (key: LeaderKey, vars?: Record<string, string | number>) => string;
+}) {
+  if (!progress || progress.total === 0) return null;
+  const done = progress.read >= progress.total;
+  const label = done ? `${t('leaderBriefingRead')} ✓` : t('leaderBriefing', { n: progress.read, m: progress.total });
+  return (
+    <View style={[styles.briefing, done && styles.briefingDone]} accessible accessibilityLabel={`${t('leaderBriefingLabel')}: ${progress.read}/${progress.total}`}>
+      <Text style={[styles.briefingText, done && styles.briefingTextDone]}>{label}</Text>
+    </View>
+  );
+}
+
 /** Vakje per puzzel met het nummer van die puzzel, groen als hij is opgelost, met daaronder welke dat zijn. */
 function PuzzleChecks({
   puzzles,
@@ -425,6 +443,7 @@ function LeaderTeams({
                 <Text style={styles.muted} numberOfLines={1}>
                   {t('leaderPoints', { n: progress.scores.get(tm.id) ?? tm.score })} · {status} · {ago(p?.recorded_at ?? null, now) ?? t('leaderNoLocation')}
                 </Text>
+                <BriefingChip progress={progress.briefing.get(tm.id)} t={t} />
               </View>
             </View>
             <PuzzleChecks puzzles={progress.puzzles} solved={progress.solved.get(tm.id)} t={t} />
@@ -824,6 +843,18 @@ const styles = StyleSheet.create({
   caughtButton: { backgroundColor: colors.danger, borderRadius: radius.md, paddingVertical: space.md, alignItems: 'center' },
   caughtButtonText: { color: '#ffffff', fontSize: 18, fontWeight: '800' },
   caughtOption: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  briefing: {
+    alignSelf: 'flex-start',
+    marginTop: space.xs,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  briefingDone: { backgroundColor: colors.success, borderColor: colors.success },
+  briefingText: { color: colors.textMuted, fontSize: 12, fontWeight: '600' },
+  briefingTextDone: { color: '#ffffff', fontWeight: '700' },
   puzzleWrap: { gap: space.xs },
   puzzles: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.xs },
   puzzle: {
