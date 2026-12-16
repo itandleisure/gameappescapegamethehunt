@@ -594,7 +594,13 @@ export async function createCustomVariant(db: SupabaseClient, orgId: string, inp
   );
   try {
     const name = Object.fromEntries(city.languages.map((l) => [l, input.name]));
-    check(await db.from('games').update({ settings: { name, group: input.group } }).eq('id', id));
+    // Beginnen met een kopie: de eigen snelknoppen (nieuwsflitsen) gaan mee.
+    const news = input.copyFrom
+      ? check<{ settings: Record<string, unknown> | null }>(
+          (await db.from('games').select('settings').eq('id', input.copyFrom).single()) as never,
+        ).settings?.news
+      : undefined;
+    check(await db.from('games').update({ settings: { name, group: input.group, ...(news ? { news } : {}) } }).eq('id', id));
     for (const c of input.rows.clear) {
       if (c.field === 'answer') {
         check(await db.from('overrides').delete().eq('game_id', id).eq('task_id', c.taskId).eq('field', 'answer'));
