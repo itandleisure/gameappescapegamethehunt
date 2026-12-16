@@ -10,6 +10,7 @@
 // Wordt in de browser gemaakt met pdf-lib.
 import type { PDFDocument, PDFFont, PDFImage, PDFPage, RGB } from 'pdf-lib';
 import qrcode from 'qrcode-generator';
+import { isAdminLanguage, loadLanguage } from './i18n';
 import {
   bookText,
   DEFAULT_GAMES_URL,
@@ -134,6 +135,7 @@ async function embedLogo(doc: PDFDocument, url: string | null | undefined): Prom
 }
 
 export async function buildPhotobookPdf(input: PdfInput): Promise<Uint8Array> {
+  if (isAdminLanguage(input.language)) await loadLanguage(input.language);
   const { PDFDocument, PDFString, rgb } = await import('pdf-lib');
   const fontkit = (await import('@pdf-lib/fontkit')).default;
   const hex = (h: string) => rgb(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255);

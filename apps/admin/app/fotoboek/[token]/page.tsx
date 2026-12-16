@@ -2,7 +2,7 @@
 import { useParams } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { LOCALES, isAdminLanguage, type AdminLanguage } from '@/lib/i18n';
-import { useLanguage } from '@/lib/language';
+import { useLanguage, useLanguageReady } from '@/lib/language';
 import { buildPhotoZip, saveBlob } from '@/lib/photo-zip';
 import {
   bookText,
@@ -98,6 +98,7 @@ export default function SharedPhotobookPage() {
   }, [book]);
 
   const lang: AdminLanguage = book && isAdminLanguage(book.language) ? book.language : adminLang;
+  useLanguageReady(lang);
   const brand: BookBrand = {
     name: book?.company?.name || DEFAULT_BRAND.name,
     group: book?.company?.group || DEFAULT_BRAND.group,

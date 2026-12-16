@@ -1,7 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { ADMIN_LANGUAGES, loadLanguage } from '../src/lib/i18n.js';
 import type { GamePackage } from '@hunt/engine';
 import { applyGameSettings, countrySettings, DEFAULT_SETTINGS, parseSettings, withContact } from '../src/lib/org-settings.js';
 import { bookText, defaultItems, footerText, mailBody } from '../src/lib/photobook.js';
+
+// woordenboeken worden pas geladen als ze nodig zijn; hier alvast allemaal
+beforeAll(() => Promise.all(ADMIN_LANGUAGES.map(loadLanguage)));
 
 describe('nieuwsflitsen', () => {
   it('zonder eigen knoppen de startset uit de app (null), automatische flitsen standaard aan', () => {
@@ -37,7 +41,7 @@ describe('algemene instellingen', () => {
       tickets: { timezone: 'Mars/Base', track_count: 500, team_chat: true },
       games: { max_accuracy: '25', boundary_color: 'rood', map_style: 'nacht' },
       countries: [{ country: 'es', language: 'xx' }, { country: 'ES' }, { country: 'ZZ' }],
-      photobook: { share_days: 0, texts: { nl: { thanks: ' Dank! ', password: 'x' }, fr: { thanks: 'Merci' } } },
+      photobook: { share_days: 0, texts: { nl: { thanks: ' Dank! ', password: 'x' }, ja: { thanks: 'Arigato' } } },
     });
     expect(s.tickets).toEqual({ timezone: 'Europe/Amsterdam', track_count: 50, team_chat: true, test_mode: false });
     expect(s.games.max_accuracy).toBe(25);

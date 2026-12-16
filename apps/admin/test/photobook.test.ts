@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { ADMIN_LANGUAGES, loadLanguage } from '../src/lib/i18n.js';
 import {
   bookText,
   defaultItems,
@@ -40,6 +41,9 @@ const photos = [
   photo('4', 'wolven', '_teamfoto', '12:58'),
   photo('5', 'vossen', 'brug', '13:10'),
 ];
+
+// woordenboeken worden pas geladen als ze nodig zijn; hier alvast allemaal
+beforeAll(() => Promise.all(ADMIN_LANGUAGES.map(loadLanguage)));
 
 describe('fotoboek', () => {
   it('zet eerst de teamfoto\'s in volgorde van de ranglijst, dan de opdrachtfoto\'s en de vaste foto\'s', () => {
