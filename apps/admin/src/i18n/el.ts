@@ -1485,6 +1485,7 @@ export const el: Record<string, string> = {
   "Notitie bij deze versie": "Σημείωση για αυτή την έκδοση",
   "Notitie aanpassen": "Επεξεργασία σημείωσης",
   "Notitie toevoegen": "Προσθήκη σημείωσης",
+  "Alle landen toevoegen": "Προσθήκη όλων των χωρών",
   "Slotpagina partner: titel": "Τελική σελίδα συνεργάτη: τίτλος",
   "Slotpagina partner: tekst": "Τελική σελίδα συνεργάτη: κείμενο",
   "Slotpagina partner: knop": "Τελική σελίδα συνεργάτη: κουμπί",

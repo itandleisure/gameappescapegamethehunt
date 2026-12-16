@@ -1485,6 +1485,7 @@ export const mt: Record<string, string> = {
   "Notitie bij deze versie": "Nota għal din il-verżjoni",
   "Notitie aanpassen": "Editja n-nota",
   "Notitie toevoegen": "Żid nota",
+  "Alle landen toevoegen": "Żid il-pajjiżi kollha",
   "Slotpagina partner: titel": "Paġna tal-għeluq tal-imsieħeb: titlu",
   "Slotpagina partner: tekst": "Paġna tal-għeluq tal-imsieħeb: test",
   "Slotpagina partner: knop": "Paġna tal-għeluq tal-imsieħeb: buttuna",

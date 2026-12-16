@@ -1533,6 +1533,7 @@ export const it: Record<string, string> = {
   "Notitie bij deze versie": "Nota per questa versione",
   "Notitie aanpassen": "Modifica nota",
   "Notitie toevoegen": "Aggiungi nota",
+  "Alle landen toevoegen": "Aggiungi tutti i paesi",
   "Nog geen wijzigingen bijgehouden.": "Nessuna modifica ancora registrata.",
   "Wie heeft wat aangepast": "Chi ha modificato cosa",
   "automatische flitsen aangepast": "notizie automatiche modificate",

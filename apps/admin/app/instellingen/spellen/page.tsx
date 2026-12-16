@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { countryOptions } from '@/lib/city-rollout';
 import { GAME_LANGUAGES, languageName } from '@/lib/game-languages';
 import { useLanguage } from '@/lib/language';
-import { COUNTRY_DEFAULTS, LIMITS, type CountrySettings, type GameSettings } from '@/lib/org-settings';
+import { COUNTRY_DEFAULTS, LIMITS, withAllCountries, type CountrySettings, type GameSettings } from '@/lib/org-settings';
 import { timezoneOptions } from '@/lib/sessions';
 import { SaveBar } from '@/settings/SaveBar';
 import { SettingsNav } from '@/settings/SettingsNav';
@@ -170,6 +170,15 @@ export default function GameSettingsPage() {
                 }}
               >
                 {t('Toevoegen')}
+              </button>
+            </div>
+            <div>
+              <button
+                className="secondary"
+                disabled={countries.every((c) => used.has(c.code))}
+                onClick={() => change((s) => ({ ...s, countries: withAllCountries(s.countries, countries.map((c) => c.code)) }))}
+              >
+                {t('Alle landen toevoegen')}
               </button>
             </div>
           </div>

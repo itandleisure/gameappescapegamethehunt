@@ -1485,6 +1485,7 @@ export const ga: Record<string, string> = {
   "Notitie bij deze versie": "Nóta don leagan seo",
   "Notitie aanpassen": "Cuir an nóta in eagar",
   "Notitie toevoegen": "Cuir nóta leis",
+  "Alle landen toevoegen": "Cuir na tíortha go léir leis",
   "Slotpagina partner: titel": "Leathanach deiridh an chomhpháirtí: teideal",
   "Slotpagina partner: tekst": "Leathanach deiridh an chomhpháirtí: téacs",
   "Slotpagina partner: knop": "Leathanach deiridh an chomhpháirtí: cnaipe",

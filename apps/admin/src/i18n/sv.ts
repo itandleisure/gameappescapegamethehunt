@@ -1485,6 +1485,7 @@ export const sv: Record<string, string> = {
   "Notitie bij deze versie": "Anteckning för den här versionen",
   "Notitie aanpassen": "Redigera anteckning",
   "Notitie toevoegen": "Lägg till anteckning",
+  "Alle landen toevoegen": "Lägg till alla länder",
   "Slotpagina partner: titel": "Slutsida för partner: rubrik",
   "Slotpagina partner: tekst": "Slutsida för partner: text",
   "Slotpagina partner: knop": "Slutsida för partner: knapp",

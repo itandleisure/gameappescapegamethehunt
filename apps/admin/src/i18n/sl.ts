@@ -1485,6 +1485,7 @@ export const sl: Record<string, string> = {
   "Notitie bij deze versie": "Opomba k tej različici",
   "Notitie aanpassen": "Uredi opombo",
   "Notitie toevoegen": "Dodaj opombo",
+  "Alle landen toevoegen": "Dodaj vse države",
   "Slotpagina partner: titel": "Zaključna stran partnerja: naslov",
   "Slotpagina partner: tekst": "Zaključna stran partnerja: besedilo",
   "Slotpagina partner: knop": "Zaključna stran partnerja: gumb",

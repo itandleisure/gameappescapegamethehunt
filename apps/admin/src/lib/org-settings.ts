@@ -193,6 +193,21 @@ export const COUNTRY_DEFAULTS: Record<string, { language: string; timezone: stri
   XK: { language: 'en', timezone: 'Europe/Belgrade' },
 };
 
+/**
+ * Zet alle landen in de lijst: de landen die er al staan houden hun eigen taal
+ * en tijdzone, de rest komt erachter met het voorstel, in de volgorde van `order`.
+ */
+export function withAllCountries(countries: CountrySettings[], order: readonly string[] = Object.keys(COUNTRY_DEFAULTS)): CountrySettings[] {
+  const used = new Set(countries.map((c) => c.country));
+  const extra = order.flatMap((code): CountrySettings[] => {
+    const d = COUNTRY_DEFAULTS[code];
+    if (!d || used.has(code)) return [];
+    used.add(code);
+    return [{ country: code, ...d }];
+  });
+  return [...countries, ...extra];
+}
+
 /** Taal en tijdzone voor een land: uit de lijst van de organisatie, anders het voorstel. */
 export function countrySettings(settings: OrgSettings, country: string): CountrySettings {
   const own = settings.countries.find((c) => c.country === country);

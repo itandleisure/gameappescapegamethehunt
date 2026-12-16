@@ -1485,6 +1485,7 @@ export const hr: Record<string, string> = {
   "Notitie bij deze versie": "Bilješka uz ovu verziju",
   "Notitie aanpassen": "Uredi bilješku",
   "Notitie toevoegen": "Dodaj bilješku",
+  "Alle landen toevoegen": "Dodaj sve zemlje",
   "Slotpagina partner: titel": "Završna stranica partnera: naslov",
   "Slotpagina partner: tekst": "Završna stranica partnera: tekst",
   "Slotpagina partner: knop": "Završna stranica partnera: gumb",

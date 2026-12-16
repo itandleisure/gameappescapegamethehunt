@@ -1485,6 +1485,7 @@ export const cs: Record<string, string> = {
   "Notitie bij deze versie": "Poznámka k této verzi",
   "Notitie aanpassen": "Upravit poznámku",
   "Notitie toevoegen": "Přidat poznámku",
+  "Alle landen toevoegen": "Přidat všechny země",
   "Slotpagina partner: titel": "Závěrečná stránka partnera: nadpis",
   "Slotpagina partner: tekst": "Závěrečná stránka partnera: text",
   "Slotpagina partner: knop": "Závěrečná stránka partnera: tlačítko",

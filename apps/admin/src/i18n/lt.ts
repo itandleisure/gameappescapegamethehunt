@@ -1485,6 +1485,7 @@ export const lt: Record<string, string> = {
   "Notitie bij deze versie": "Pastaba apie šią versiją",
   "Notitie aanpassen": "Redaguoti pastabą",
   "Notitie toevoegen": "Pridėti pastabą",
+  "Alle landen toevoegen": "Pridėti visas šalis",
   "Slotpagina partner: titel": "Partnerio baigiamasis puslapis: pavadinimas",
   "Slotpagina partner: tekst": "Partnerio baigiamasis puslapis: tekstas",
   "Slotpagina partner: knop": "Partnerio baigiamasis puslapis: mygtukas",

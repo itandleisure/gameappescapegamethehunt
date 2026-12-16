@@ -1485,6 +1485,7 @@ export const ro: Record<string, string> = {
   "Notitie bij deze versie": "Notă pentru această versiune",
   "Notitie aanpassen": "Editează nota",
   "Notitie toevoegen": "Adaugă o notă",
+  "Alle landen toevoegen": "Adaugă toate țările",
   "Slotpagina partner: titel": "Pagina finală a partenerului: titlu",
   "Slotpagina partner: tekst": "Pagina finală a partenerului: text",
   "Slotpagina partner: knop": "Pagina finală a partenerului: buton",

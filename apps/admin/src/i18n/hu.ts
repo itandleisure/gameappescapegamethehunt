@@ -1485,6 +1485,7 @@ export const hu: Record<string, string> = {
   "Notitie bij deze versie": "Megjegyzés ehhez a verzióhoz",
   "Notitie aanpassen": "Megjegyzés szerkesztése",
   "Notitie toevoegen": "Megjegyzés hozzáadása",
+  "Alle landen toevoegen": "Összes ország hozzáadása",
   "Slotpagina partner: titel": "Partner záróoldala: cím",
   "Slotpagina partner: tekst": "Partner záróoldala: szöveg",
   "Slotpagina partner: knop": "Partner záróoldala: gomb",

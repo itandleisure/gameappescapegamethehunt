@@ -1485,6 +1485,7 @@ export const pl: Record<string, string> = {
   "Notitie bij deze versie": "Notatka do tej wersji",
   "Notitie aanpassen": "Edytuj notatkę",
   "Notitie toevoegen": "Dodaj notatkę",
+  "Alle landen toevoegen": "Dodaj wszystkie kraje",
   "Slotpagina partner: titel": "Strona końcowa partnera: tytuł",
   "Slotpagina partner: tekst": "Strona końcowa partnera: tekst",
   "Slotpagina partner: knop": "Strona końcowa partnera: przycisk",

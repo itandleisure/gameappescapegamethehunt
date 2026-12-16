@@ -1485,6 +1485,7 @@ export const lv: Record<string, string> = {
   "Notitie bij deze versie": "Piezīme par šo versiju",
   "Notitie aanpassen": "Rediģēt piezīmi",
   "Notitie toevoegen": "Pievienot piezīmi",
+  "Alle landen toevoegen": "Pievienot visas valstis",
   "Slotpagina partner: titel": "Partnera noslēguma lapa: virsraksts",
   "Slotpagina partner: tekst": "Partnera noslēguma lapa: teksts",
   "Slotpagina partner: knop": "Partnera noslēguma lapa: poga",

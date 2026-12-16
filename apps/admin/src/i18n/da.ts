@@ -1485,6 +1485,7 @@ export const da: Record<string, string> = {
   "Notitie bij deze versie": "Note til denne version",
   "Notitie aanpassen": "Rediger note",
   "Notitie toevoegen": "Tilføj note",
+  "Alle landen toevoegen": "Tilføj alle lande",
   "Slotpagina partner: titel": "Slutside for partner: titel",
   "Slotpagina partner: tekst": "Slutside for partner: tekst",
   "Slotpagina partner: knop": "Slutside for partner: knap",
