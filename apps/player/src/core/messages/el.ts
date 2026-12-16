@@ -153,6 +153,7 @@ export const el: Messages = {
   endCaught: "πιάστηκαν {n}×",
   endShare: "Κοινοποίηση στην ομάδα",
   endShareText: "Η ομάδα {team} έπαιξε {game}: {km} χλμ. σε {time}, {points} πόντοι!",
+  endPhotobook: "Δείτε το φωτοβιβλίο σας",
   badge_escaped: "Διέφυγαν",
   badge_neverCaught: "Δεν πιάστηκαν ποτέ",
   badge_firstOut: "Πρώτοι έξω",

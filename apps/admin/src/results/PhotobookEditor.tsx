@@ -1,7 +1,8 @@
 'use client';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ADMIN_LANGUAGES, ADMIN_LANGUAGE_NAMES, isAdminLanguage, type AdminLanguage } from '@/lib/i18n';
+import { t as textIn, type Lang } from '@hunt/engine';
+import { BOOK_LANGUAGES, BOOK_LANGUAGE_NAMES, commonLanguage, isBookLanguage, type BookLanguage } from '@/lib/book-languages';
 import { useLanguage } from '@/lib/language';
 import { buildPhotoZip, saveBlob } from '@/lib/photo-zip';
 import {
@@ -23,16 +24,18 @@ import {
   type PhotobookSettings,
 } from '@/lib/photobook';
 import { buildPhotobookPdf } from '@/lib/photobook-pdf';
-import { bookBrand, DEFAULT_SETTINGS, withContact, type OrgSettings } from '@/lib/org-settings';
+import { bookBrand, bookClosing, DEFAULT_SETTINGS, withContact, type OrgSettings } from '@/lib/org-settings';
 import { loadOrgSettings, signedLogo } from '@/lib/org-settings-store';
 import {
   deleteFile,
   listOwnPhotos,
+  loadPerTeam,
   loadPhotobook,
   loadSettings,
   rotateToken,
   savePhotobook,
   sessionOrg,
+  setPerTeam,
   setShared,
   shareLink,
   signItems,
@@ -42,7 +45,7 @@ import {
 } from '@/lib/photobook-store';
 import type { SessionResultsView } from '@/lib/results';
 import type { SessionLive } from '@/lib/session-live';
-import { tx } from '@/lib/text';
+import { TeamPhotobooks } from './TeamPhotobooks';
 
 type Draft = Pick<Photobook, 'title' | 'city' | 'intro' | 'items' | 'show_ranking' | 'language'>;
 
@@ -66,12 +69,18 @@ export function PhotobookEditor({ data, view }: { data: SessionLive; view: Sessi
   const [notice, setNotice] = useState<string | null>(null);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [dragging, setDragging] = useState<number | null>(null);
+  const [perTeam, setPerTeamState] = useState<{ own: boolean | null; effective: boolean } | null>(null);
 
   const teamName = useCallback((id: string) => data.teams.find((x) => x.id === id)?.name ?? t('Onbekend team'), [data.teams, t]);
-  const caption = useCallback(
-    (p: { team_id: string; task_key: string }) =>
-      gameCaption(p, teamName(p.team_id), p.task_key === TEAM_PHOTO_KEY ? '' : tx(data.game.tasks.find((x) => x.id === p.task_key)?.title)),
-    [data.game.tasks, teamName],
+  // Onderschrift in de taal van het fotoboek: teamnaam en de titel van de opdracht.
+  const captionIn = useCallback(
+    (p: { team_id: string; task_key: string }, language: BookLanguage) =>
+      gameCaption(
+        p,
+        teamName(p.team_id),
+        p.task_key === TEAM_PHOTO_KEY ? '' : textIn(data.game.tasks.find((x) => x.id === p.task_key)?.title, language as Lang, data.game.defaultLanguage),
+      ),
+    [data.game.tasks, data.game.defaultLanguage, teamName],
   );
 
   // Laden: bestaand fotoboek, of een eerste opzet met alle spelfoto's en de vaste foto's.
@@ -80,25 +89,29 @@ export function PhotobookEditor({ data, view }: { data: SessionLive; view: Sessi
     void (async () => {
       try {
         const org = await sessionOrg(session.id);
-        const [book, own, set, gen] = await Promise.all([
+        const [book, own, set, gen, mode] = await Promise.all([
           loadPhotobook(session.id),
           listOwnPhotos(session.id).catch(() => []),
           org ? loadSettings(org).catch(() => null) : Promise.resolve(null),
           org ? loadOrgSettings(org).catch(() => DEFAULT_SETTINGS) : Promise.resolve(DEFAULT_SETTINGS),
+          loadPerTeam(session.id).catch(() => ({ own: null, effective: false })),
         ]);
         if (stop) return;
+        setPerTeamState(mode);
         setSaved(book);
         setOwnFiles(own);
         setSettings(set);
         setGeneral(gen);
+        // Nieuw fotoboek: in de taal die de meeste teams in de app kozen.
+        const language = commonLanguage(data.teams.map((x) => x.language), lang);
         setDraft(
           book ?? {
             title: session.name,
             city: '',
             intro: '',
-            items: defaultItems(data.photos, view.teams.map((x) => x.id), caption, set?.stock_paths ?? [], gen.photobook.min_photos),
+            items: defaultItems(data.photos, view.teams.map((x) => x.id), (p) => captionIn(p, language), set?.stock_paths ?? [], gen.photobook.min_photos),
             show_ranking: true,
-            language: lang,
+            language,
           },
         );
         setDirty(!book);
@@ -146,6 +159,7 @@ export function PhotobookEditor({ data, view }: { data: SessionLive; view: Sessi
 
   if (error && !draft) return <p className="error">{error}</p>;
   if (!draft) return <p className="muted">{t('Laden…')}</p>;
+  const caption = (p: { team_id: string; task_key: string }) => captionIn(p, draft.language);
 
   const change = (patch: Partial<Draft>) => {
     setDraft((d) => (d ? { ...d, ...patch } : d));
@@ -155,6 +169,24 @@ export function PhotobookEditor({ data, view }: { data: SessionLive; view: Sessi
   const setItems = (next: BookItem[]) => change({ items: next });
   const updateItem = (index: number, patch: Partial<BookItem>) =>
     setItems(items.map((it, i) => (i === index ? { ...it, ...patch } : it)));
+
+  // Andere taal: de onderschriften die nog automatisch zijn, gaan mee naar de nieuwe taal.
+  const changeLanguage = (language: BookLanguage) => {
+    const photos = new Map(data.photos.map((p) => [p.path, p]));
+    change({
+      language,
+      items: items.map((it) => {
+        const p = it.source === 'game' ? photos.get(it.path) : undefined;
+        return p && it.caption === captionIn(p, draft.language) ? { ...it, caption: captionIn(p, language) } : it;
+      }),
+    });
+  };
+
+  const changePerTeam = (value: boolean | null) =>
+    void run(t('Opslaan…'), async () => {
+      const effective = await setPerTeam(session.id, value);
+      setPerTeamState({ own: value, effective });
+    });
 
   const run = async (label: string, work: () => Promise<void>) => {
     setBusy(label);
@@ -210,14 +242,17 @@ export function PhotobookEditor({ data, view }: { data: SessionLive; view: Sessi
         stats: draft.show_ranking ? huntStats(view.teams) : null,
         links: withContact(settings?.links ?? {}, general.company),
         brand: bookBrand(general),
-        logoUrl: await signedLogo(general.company.logo_path),
+        // Met een slotpagina van de partner: logo van The Hunt voorop, dat van de partner achterin.
+        ...(closing
+          ? { logoUrl: null, closing: { ...closing, logoUrl: await signedLogo(general.company.logo_path) } }
+          : { logoUrl: await signedLogo(general.company.logo_path) }),
         games: games.map((g) => ({ ...g, imageUrl: g.image_path ? (signed.get(g.image_path) ?? null) : null })),
         onProgress: (done, total) => setBusy(t('Foto {n} van {total} verwerken…', { n: done, total })),
       });
       setBusy(t('PDF opslaan…'));
       const path = await uploadPdf(session.id, bytes);
       await save({ pdf_path: path, pdf_made_at: new Date().toISOString() });
-      saveBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), pdfFileName(draft.title || session.name));
+      saveBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), pdfFileName(draft.title || session.name, draft.language));
       setNotice(t('De PDF is gemaakt en gedownload.'));
     });
 
@@ -228,7 +263,7 @@ export function PhotobookEditor({ data, view }: { data: SessionLive; view: Sessi
         items.flatMap((i) => (signed.has(i.path) ? [{ ...i, url: signed.get(i.path)! }] : [])),
         (done, total) => setBusy(t('Foto {n} van {total} verwerken…', { n: done, total })),
       );
-      saveBlob(blob, zipFileName(draft.title || session.name));
+      saveBlob(blob, zipFileName(draft.title || session.name, draft.language));
     });
 
   const share = (on: boolean) =>
@@ -240,7 +275,8 @@ export function PhotobookEditor({ data, view }: { data: SessionLive; view: Sessi
     });
 
   const pages = paginate(items).length;
-  const link = saved ? shareLink(saved.share_token) : '';
+  const closing = bookClosing(general);
+  const link = saved ? shareLink(saved.share_token, draft.language) : '';
   const fmtDate = (iso: string) => new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(new Date(iso));
   const expired = !!saved?.shared_until && Date.parse(saved.shared_until) < Date.now();
   const mail = saved
@@ -264,12 +300,69 @@ export function PhotobookEditor({ data, view }: { data: SessionLive; view: Sessi
       <span className="badge pb-own">{t('Vaste foto')}</span>
     ) : null;
 
+  const intro = (
+    <p className="muted">
+      {t("Maak na afloop een fotoboek voor de klant: kies de foto's uit het spel, voeg jullie eigen foto's toe, zet ze in de goede volgorde en maak er een PDF van.")}{' '}
+      <Link href="/instellingen/fotoboek">{t('Vaste foto\'s en links van elk fotoboek')}</Link>
+    </p>
+  );
+  const modeCard = (
+    <div className="card">
+      <label className="check" style={{ marginTop: 0 }}>
+        <input type="checkbox" checked={!!perTeam?.effective} disabled={!!busy || !perTeam} onChange={(e) => changePerTeam(e.target.checked)} />
+        {t('Fotoboek per team (losse boekingen)')}
+      </label>
+      <p className="help">
+        {t("Elk team krijgt een eigen fotoboek: alleen de eigen foto's, de eigen plek in de eindstand en in de taal die het team in de app koos. Handig als losse gezinnen of groepjes samen in één hunt spelen, bijvoorbeeld via TripAdvisor of GetYourGuide.")}{' '}
+        {perTeam?.own === null || perTeam?.own === undefined ? (
+          t('Nu volgt deze hunt de instelling bij Instellingen › Fotoboek.')
+        ) : (
+          <button className="link" disabled={!!busy} onClick={() => changePerTeam(null)}>
+            {t('Terug naar de instelling bij Instellingen › Fotoboek')}
+          </button>
+        )}
+      </p>
+    </div>
+  );
+
+  if (perTeam?.effective) {
+    return (
+      <>
+        {intro}
+        {modeCard}
+        <div className="card">
+          <div className="row">
+            <div>
+              <label htmlFor="pb-city">{t('Stad')}</label>
+              <input id="pb-city" value={draft.city} maxLength={80} placeholder="Barcelona" onChange={(e) => change({ city: e.target.value })} />
+            </div>
+          </div>
+          <label htmlFor="pb-intro">{t('Tekst op de voorkant')}</label>
+          <textarea
+            id="pb-intro"
+            rows={2}
+            maxLength={4000}
+            value={draft.intro}
+            placeholder={t('Bijvoorbeeld: Wat een middag! Hier zijn de mooiste momenten van jullie hunt.')}
+            onChange={(e) => change({ intro: e.target.value })}
+          />
+          <p className="help">{t('Stad en tekst gelden voor de fotoboeken van alle teams.')}</p>
+          <div className="actions">
+            <button className="secondary" disabled={!!busy || !dirty} onClick={() => void run(t('Opslaan…'), async () => void (await save()))}>
+              {t('Opslaan')}
+            </button>
+          </div>
+          {error ? <p className="error">{error}</p> : null}
+        </div>
+        <TeamPhotobooks sessionId={session.id} brand={bookBrand(general)} shareDays={general.photobook.share_days} />
+      </>
+    );
+  }
+
   return (
     <>
-      <p className="muted">
-        {t("Maak na afloop een fotoboek voor de klant: kies de foto's uit het spel, voeg jullie eigen foto's toe, zet ze in de goede volgorde en maak er een PDF van.")}{' '}
-        <Link href="/instellingen/fotoboek">{t('Vaste foto\'s en links van elk fotoboek')}</Link>
-      </p>
+      {intro}
+      {modeCard}
 
       <div className="card">
         <div className="row">
@@ -289,14 +382,10 @@ export function PhotobookEditor({ data, view }: { data: SessionLive; view: Sessi
           </div>
           <div>
             <label htmlFor="pb-lang">{t('Taal van het fotoboek')}</label>
-            <select
-              id="pb-lang"
-              value={draft.language}
-              onChange={(e) => isAdminLanguage(e.target.value) && change({ language: e.target.value as AdminLanguage })}
-            >
-              {ADMIN_LANGUAGES.map((l) => (
+            <select id="pb-lang" value={draft.language} onChange={(e) => isBookLanguage(e.target.value) && changeLanguage(e.target.value)}>
+              {BOOK_LANGUAGES.map((l) => (
                 <option key={l} value={l}>
-                  {ADMIN_LANGUAGE_NAMES[l]}
+                  {BOOK_LANGUAGE_NAMES[l]}
                 </option>
               ))}
             </select>

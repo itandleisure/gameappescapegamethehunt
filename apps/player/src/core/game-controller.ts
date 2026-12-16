@@ -22,7 +22,7 @@ import {
 import { ClockSync } from './clock.js';
 import { Retry } from './outbox.js';
 import { currentNews, endStats, fromSignal, mergeNews, type EndStats, type NewsFlash } from './news.js';
-import type { Backend, CaughtSignal, ChatMessage, KeyValueStore, LoadedGame, PendingPhoto, SessionInfo, TeamRecord, TeamSummary } from './types.js';
+import type { Backend, CaughtSignal, ChatMessage, KeyValueStore, LoadedGame, PendingPhoto, SessionInfo, TeamPhotobookLink, TeamRecord, TeamSummary } from './types.js';
 
 export const STORAGE_KEY = 'hunt.game.v1';
 
@@ -776,6 +776,19 @@ export class GameController {
       // Geen bereik: met wat er is.
     }
     return this.data.summary ?? null;
+  }
+
+  /**
+   * Het fotoboek van het team (alleen bij een fotoboek per team), of null:
+   * zonder bereik, bij een groepsfotoboek of als het nog niet klaarstaat.
+   */
+  async teamPhotobook(): Promise<TeamPhotobookLink | null> {
+    if (!this.deps.backend.teamPhotobook) return null;
+    try {
+      return await this.deps.backend.teamPhotobook(this.data.team.id);
+    } catch {
+      return null;
+    }
   }
 
   /** Cijfers en badges voor het eindscherm, of null zolang het spel loopt. */

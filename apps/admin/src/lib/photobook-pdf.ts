@@ -7,6 +7,9 @@
 //   4. review (met QR-code naar Google) en vacature
 //   5. bedankt voor het spelen, met de andere spellen van Badass Games en de
 //      contactgegevens
+//   6. (bij een partner) slotpagina met logo, naam en link van de partner
+// Een fotoboek per team toont op pagina 2 de eigen cijfers, de eigen plek en
+// de eindstand met alleen teamnamen.
 // Wordt in de browser gemaakt met pdf-lib.
 import type { PDFDocument, PDFFont, PDFImage, PDFPage, RGB } from 'pdf-lib';
 import qrcode from 'qrcode-generator';
@@ -23,12 +26,14 @@ import {
   wrapText,
   DEFAULT_BRAND,
   type BookBrand,
+  type BookClosing,
   type BookGame,
   type BookItem,
   type BookLinks,
   type BookTextKey,
   type HuntStats,
   type Rect,
+  type TeamBookStats,
 } from './photobook';
 
 export interface PdfInput {
@@ -44,6 +49,10 @@ export interface PdfInput {
   /** Foto's voor de review- en vacaturepagina (vaste foto's). */
   extraUrls: string[];
   stats: HuntStats | null;
+  /** Fotoboek van één team: eigen cijfers en plek in plaats van de cijfers van alle teams. */
+  team?: TeamBookStats | null;
+  /** Slotpagina van de partner die het spel organiseert. */
+  closing?: BookClosing | null;
   links: BookLinks;
   /** Naam, groep en eigen teksten van de organisatie (Instellingen). */
   brand?: BookBrand;
@@ -114,6 +123,19 @@ async function fontBytes(path: string): Promise<ArrayBuffer> {
   const r = await fetch(path);
   if (!r.ok) throw new Error(`Lettertype ${path} niet gevonden`);
   return r.arrayBuffer();
+}
+
+/** Logo (PNG of JPEG) of null als het niet lukt. */
+async function embedImageUrl(doc: PDFDocument, url: string): Promise<PDFImage | null> {
+  try {
+    const r = await fetch(url);
+    if (!r.ok) return null;
+    const bytes = new Uint8Array(await r.arrayBuffer());
+    const png = bytes[0] === 0x89 && bytes[1] === 0x50;
+    return png ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
+  } catch {
+    return null;
+  }
 }
 
 /** Eigen logo (PNG of JPEG); lukt dat niet, dan het logo van The Hunt. */
@@ -327,10 +349,66 @@ export async function buildPhotobookPdf(input: PdfInput): Promise<Uint8Array> {
 
   // --- 2. Jullie Hunt in cijfers -----------------------------------------------
   const stats = input.stats && input.stats.teams.length ? input.stats : null;
-  if (stats || input.links.video) {
+  const team = input.team ?? null;
+  if (stats || team || input.links.video) {
     const page = newPage();
     let y = heading(page, T('missionDone'), T('statsTitle'));
-    if (stats) {
+    if (team) {
+      y = paragraph(page, T('statsIntro'), M, y - 4, 8, regular, C.muted, W - 2 * M - 60) - 12;
+      // Eigen plek groot, dan vier kaarten met de eigen cijfers.
+      draw(page, T('teamPlace', { place: team.place, teams: team.teams }), M, y - 20, 20, bold, C.orange, { maxWidth: W - 2 * M });
+      y -= 38;
+      const gap = 8;
+      const cw = (W - 2 * M - 3 * gap) / 4;
+      const ch = 62;
+      const cards: [string, string][] = [
+        [`${num(team.own.km, 1)} km`, T('teamKm')],
+        [num(team.own.stepsPP), T('stepsPP')],
+        [num(team.own.kcalPP), T('kcalPP')],
+        [`${num(team.own.co2Kg, 1)} kg`, T('co2Saved')],
+      ];
+      cards.forEach(([value, text], i) => {
+        const x = M + i * (cw + gap);
+        const dark = i === 3;
+        page.drawRectangle({ x, y: y - ch, width: cw, height: ch, color: dark ? C.navy : C.card });
+        draw(page, value, x + 10, y - 24, 15, bold, dark ? C.orange : C.text, { maxWidth: cw - 20 });
+        let ty = y - 38;
+        for (const l of lines(text, regular, 6.5, cw - 20).slice(0, 3)) {
+          draw(page, l, x + 10, ty, 6.5, regular, dark ? C.light : C.muted);
+          ty -= 8.5;
+        }
+      });
+      y -= ch + 26;
+      // Eindstand: alleen namen, punten en kilometers; het eigen team vet.
+      label(page, T('ranking'), M, y);
+      y -= 14;
+      const cols = [
+        { text: T('rank'), x: M, align: 'left' as const },
+        { text: T('team'), x: M + 50, align: 'left' as const },
+        { text: T('points'), x: M + 380, align: 'right' as const },
+        { text: T('km'), x: W - M, align: 'right' as const },
+      ];
+      for (const c of cols) draw(page, c.text.toUpperCase(), c.x, y, 6, mono, C.muted, { align: c.align, spacing: 0.5 });
+      y -= 6;
+      page.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: 0.8, color: C.text });
+      const rowH = 17;
+      const maxRows = Math.max(3, Math.floor((y - (input.links.video ? 300 : 90)) / rowH));
+      const ownIndex = team.rows.findIndex((r) => r.own);
+      let shown = team.rows.slice(0, maxRows);
+      if (ownIndex >= maxRows) shown = [...team.rows.slice(0, maxRows - 1), team.rows[ownIndex]!];
+      for (const r of shown) {
+        y -= rowH;
+        const f = r.own ? bold : regular;
+        if (r.own) page.drawRectangle({ x: M, y, width: W - 2 * M, height: rowH, color: C.card });
+        draw(page, String(r.rank), cols[0]!.x + 4, y + 5, 8, f, C.text);
+        draw(page, r.name, cols[1]!.x, y + 5, 8, f, C.text, { maxWidth: 300 });
+        draw(page, num(r.score), cols[2]!.x, y + 5, 8, f, C.text, { align: 'right' });
+        draw(page, num(r.km, 1), cols[3]!.x, y + 5, 8, f, C.text, { align: 'right' });
+        page.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: 0.4, color: C.line });
+      }
+      y -= 16;
+      paragraph(page, T('footnote'), M, y, 6, regular, C.muted, W - 2 * M);
+    } else if (stats) {
       y = paragraph(page, T('statsIntro'), M, y - 4, 8, regular, C.muted, W - 2 * M - 60) - 12;
       // Vier kaarten.
       const gap = 8;
@@ -562,6 +640,34 @@ export async function buildPhotobookPdf(input: PdfInput): Promise<Uint8Array> {
       link(page, { x: W - M - w, y: cy - 2, w, h: 11 }, url);
       cy -= 12;
     }
+  }
+
+  // --- 6. Slotpagina van de partner -------------------------------------------
+  if (input.closing) {
+    const c = input.closing;
+    const page = newPage();
+    let y = heading(page, T('organisedBy'), null);
+    const partnerLogo = c.logoUrl ? await embedImageUrl(doc, c.logoUrl) : null;
+    if (partnerLogo) {
+      // Het logo is licht (voor een donkere achtergrond): op een donker blok.
+      const maxW = 180;
+      const maxH = 90;
+      const scale = Math.min(maxW / partnerLogo.width, maxH / partnerLogo.height);
+      const lw = partnerLogo.width * scale;
+      const lh = partnerLogo.height * scale;
+      page.drawRectangle({ x: M, y: y - lh - 32, width: lw + 32, height: lh + 32, color: C.navy });
+      page.drawImage(partnerLogo, { x: M + 16, y: y - lh - 16, width: lw, height: lh });
+      y -= lh + 56;
+    }
+    draw(page, c.name, M, y, 24, bold, C.text, { maxWidth: W - 2 * M });
+    y -= 36;
+    draw(page, T('partnerTitle'), M, y, 15, bold, C.orange, { maxWidth: W - 2 * M });
+    y = paragraph(page, T('partnerText'), M, y - 20, 9, regular, C.muted, W - 2 * M - 60) - 14;
+    const url = href('url', c.url);
+    button(page, T('partnerLink'), M, y - 22, url, 'orange');
+    button(page, displayUrl(c.url), M, y - 52, url, 'outline-dark');
+    qr(page, url, W - M - 90, y - 70, 90);
+    link(page, { x: W - M - 90, y: y - 70, w: 90, h: 90 }, url);
   }
 
   return doc.save();

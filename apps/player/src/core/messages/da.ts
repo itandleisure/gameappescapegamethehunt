@@ -153,6 +153,7 @@ export const da: Messages = {
   endCaught: "fanget {n}×",
   endShare: "Del med holdet",
   endShareText: "{team} spillede {game}: {km} km på {time}, {points} point!",
+  endPhotobook: "Se jeres fotobog",
   badge_escaped: "Undsluppet",
   badge_neverCaught: "Aldrig fanget",
   badge_firstOut: "Først ude",

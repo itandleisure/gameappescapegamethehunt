@@ -153,6 +153,7 @@ export const sv: Messages = {
   endCaught: "fångade {n}×",
   endShare: "Dela med laget",
   endShareText: "{team} spelade {game}: {km} km på {time}, {points} poäng!",
+  endPhotobook: "Se er fotobok",
   badge_escaped: "Rymt",
   badge_neverCaught: "Aldrig fångade",
   badge_firstOut: "Först ut",

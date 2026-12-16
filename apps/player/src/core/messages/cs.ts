@@ -153,6 +153,7 @@ export const cs: Messages = {
   endCaught: "chyceni {n}×",
   endShare: "Sdílet s týmem",
   endShareText: "{team} hrál {game}: {km} km za {time}, {points} bodů!",
+  endPhotobook: "Prohlédněte si svou fotoknihu",
   badge_escaped: "Utekli",
   badge_neverCaught: "Nikdy nechyceni",
   badge_firstOut: "První venku",

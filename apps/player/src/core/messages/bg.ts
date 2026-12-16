@@ -153,6 +153,7 @@ export const bg: Messages = {
   endCaught: "хванати {n}×",
   endShare: "Сподели с отбора",
   endShareText: "{team} игра {game}: {km} км за {time}, {points} точки!",
+  endPhotobook: "Вижте вашата фотокнига",
   badge_escaped: "Избягали",
   badge_neverCaught: "Никога хванати",
   badge_firstOut: "Първи навън",

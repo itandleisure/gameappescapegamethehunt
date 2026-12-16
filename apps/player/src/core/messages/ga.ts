@@ -153,6 +153,7 @@ export const ga: Messages = {
   endCaught: "gafa {n}×",
   endShare: "Roinn leis an bhfoireann",
   endShareText: "D'imir {team} {game}: {km} km i {time}, {points} pointe!",
+  endPhotobook: "Féach ar bhur leabhar grianghraf",
   badge_escaped: "D'éalaigh",
   badge_neverCaught: "Gan gabháil riamh",
   badge_firstOut: "An chéad duine amach",

@@ -153,6 +153,7 @@ export const pl: Messages = {
   endCaught: "złapani {n}×",
   endShare: "Udostępnij drużynie",
   endShareText: "{team} zagrała w {game}: {km} km w {time}, {points} pkt!",
+  endPhotobook: "Zobacz waszą fotoksiążkę",
   badge_escaped: "Uciekli",
   badge_neverCaught: "Nigdy nie złapani",
   badge_firstOut: "Pierwsi na zewnątrz",

@@ -153,6 +153,7 @@ export const et: Messages = {
   endCaught: "tabatud {n}×",
   endShare: "Jaga võistkonnaga",
   endShareText: "{team} mängis {game}: {km} km ajaga {time}, {points} punkti!",
+  endPhotobook: "Vaadake oma fotoraamatut",
   badge_escaped: "Põgenenud",
   badge_neverCaught: "Kunagi tabamata",
   badge_firstOut: "Esimesena väljas",

@@ -37,7 +37,7 @@ describe('algemene instellingen', () => {
       tickets: { timezone: 'Mars/Base', track_count: 500, team_chat: true },
       games: { max_accuracy: '25', boundary_color: 'rood', map_style: 'nacht' },
       countries: [{ country: 'es', language: 'xx' }, { country: 'ES' }, { country: 'ZZ' }],
-      photobook: { share_days: 0, texts: { nl: { thanks: ' Dank! ', password: 'x' }, fr: { thanks: 'Merci' } } },
+      photobook: { share_days: 0, texts: { nl: { thanks: ' Dank! ', password: 'x' }, fr: { thanks: 'Merci' }, xx: { thanks: '?' } }, closing: { enabled: 'ja' } },
     });
     expect(s.tickets).toEqual({ timezone: 'Europe/Amsterdam', track_count: 50, team_chat: true, test_mode: false });
     expect(s.games.max_accuracy).toBe(25);
@@ -45,7 +45,10 @@ describe('algemene instellingen', () => {
     expect(s.games.map_style).toBe('nacht');
     expect(s.countries).toEqual([{ country: 'ES', language: 'es', timezone: 'Europe/Madrid' }]);
     expect(s.photobook.share_days).toBe(1);
-    expect(s.photobook.texts).toEqual({ nl: { thanks: 'Dank!' } });
+    // Eigen teksten in elke taal van het fotoboek (ook Frans); onbekende talen en teksten vallen weg.
+    expect(s.photobook.texts).toEqual({ nl: { thanks: 'Dank!' }, fr: { thanks: 'Merci' } });
+    expect(s.photobook.per_team).toBe(false);
+    expect(s.photobook.closing).toEqual({ enabled: false, url: '' });
   });
 
   it('kent per land een taal en tijdzone, ook buiten de eigen lijst', () => {

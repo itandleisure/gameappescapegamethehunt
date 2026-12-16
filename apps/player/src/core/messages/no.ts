@@ -153,6 +153,7 @@ export const no: Messages = {
   endCaught: "tatt {n}×",
   endShare: "Del med laget",
   endShareText: "{team} spilte {game}: {km} km på {time}, {points} poeng!",
+  endPhotobook: "Se fotoboken deres",
   badge_escaped: "Rømt",
   badge_neverCaught: "Aldri tatt",
   badge_firstOut: "Først ute",
