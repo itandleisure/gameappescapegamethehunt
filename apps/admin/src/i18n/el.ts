@@ -1533,4 +1533,13 @@ export const el: Record<string, string> = {
   "{n} foto's": "{n} φωτογραφίες",
   "WhatsApp": "WhatsApp",
   "Niet meer delen": "Διακοπή κοινοποίησης",
+  "snelknoppen aangepast": "τα γρήγορα κουμπιά άλλαξαν",
+  "snelknoppen terug naar de startset": "τα γρήγορα κουμπιά επανήλθαν στο αρχικό σετ",
+  "automatische flitsen aangepast": "τα αυτόματα έκτακτα νέα άλλαξαν",
+  "eigen snelknoppen aangezet": "ενεργοποιήθηκαν δικά του γρήγορα κουμπιά",
+  "eigen snelknoppen aangepast": "άλλαξαν τα δικά του γρήγορα κουμπιά",
+  "eigen snelknoppen uitgezet": "απενεργοποιήθηκαν τα δικά του γρήγορα κουμπιά",
+  "Wie heeft wat aangepast": "Ποιος άλλαξε τι",
+  "Nog geen wijzigingen bijgehouden.": "Δεν έχουν καταγραφεί αλλαγές ακόμα.",
+  "onbekend": "άγνωστος",
 };

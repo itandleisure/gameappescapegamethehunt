@@ -1533,4 +1533,13 @@ export const sk: Record<string, string> = {
   "{n} foto's": "Fotky: {n}",
   "WhatsApp": "WhatsApp",
   "Niet meer delen": "Prestať zdieľať",
+  "snelknoppen aangepast": "rýchle tlačidlá upravené",
+  "snelknoppen terug naar de startset": "rýchle tlačidlá vrátené na štartovaciu sadu",
+  "automatische flitsen aangepast": "automatické správy upravené",
+  "eigen snelknoppen aangezet": "vlastné rýchle tlačidlá zapnuté",
+  "eigen snelknoppen aangepast": "vlastné rýchle tlačidlá upravené",
+  "eigen snelknoppen uitgezet": "vlastné rýchle tlačidlá vypnuté",
+  "Wie heeft wat aangepast": "Kto čo upravil",
+  "Nog geen wijzigingen bijgehouden.": "Zatiaľ nie sú zaznamenané žiadne zmeny.",
+  "onbekend": "neznámy",
 };

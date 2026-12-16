@@ -1533,4 +1533,13 @@ export const fi: Record<string, string> = {
   "{n} foto's": "{n} kuvaa",
   "WhatsApp": "WhatsApp",
   "Niet meer delen": "Lopeta jakaminen",
+  "snelknoppen aangepast": "pikapainikkeita muutettu",
+  "snelknoppen terug naar de startset": "pikapainikkeet palautettu aloitussarjaan",
+  "automatische flitsen aangepast": "automaattisia välähdyksiä muutettu",
+  "eigen snelknoppen aangezet": "omat pikapainikkeet otettu käyttöön",
+  "eigen snelknoppen aangepast": "omia pikapainikkeita muutettu",
+  "eigen snelknoppen uitgezet": "omat pikapainikkeet poistettu käytöstä",
+  "Wie heeft wat aangepast": "Kuka muutti mitä",
+  "Nog geen wijzigingen bijgehouden.": "Muutoksia ei ole vielä kirjattu.",
+  "onbekend": "tuntematon",
 };

@@ -1533,4 +1533,13 @@ export const fr: Record<string, string> = {
   "{n} foto's": "{n} photos",
   "WhatsApp": "WhatsApp",
   "Niet meer delen": "Ne plus partager",
+  "snelknoppen aangepast": "boutons rapides modifiés",
+  "snelknoppen terug naar de startset": "boutons rapides remis au jeu de départ",
+  "automatische flitsen aangepast": "flashs automatiques modifiés",
+  "eigen snelknoppen aangezet": "boutons rapides propres activés",
+  "eigen snelknoppen aangepast": "boutons rapides propres modifiés",
+  "eigen snelknoppen uitgezet": "boutons rapides propres désactivés",
+  "Wie heeft wat aangepast": "Qui a modifié quoi",
+  "Nog geen wijzigingen bijgehouden.": "Aucune modification enregistrée pour l'instant.",
+  "onbekend": "inconnu",
 };

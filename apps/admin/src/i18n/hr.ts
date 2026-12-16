@@ -1533,4 +1533,13 @@ export const hr: Record<string, string> = {
   "{n} foto's": "Fotografije: {n}",
   "WhatsApp": "WhatsApp",
   "Niet meer delen": "Prestani dijeliti",
+  "snelknoppen aangepast": "brzi gumbi promijenjeni",
+  "snelknoppen terug naar de startset": "brzi gumbi vraćeni na početni skup",
+  "automatische flitsen aangepast": "automatske vijesti promijenjene",
+  "eigen snelknoppen aangezet": "vlastiti brzi gumbi uključeni",
+  "eigen snelknoppen aangepast": "vlastiti brzi gumbi promijenjeni",
+  "eigen snelknoppen uitgezet": "vlastiti brzi gumbi isključeni",
+  "Wie heeft wat aangepast": "Tko je što promijenio",
+  "Nog geen wijzigingen bijgehouden.": "Još nema zabilježenih promjena.",
+  "onbekend": "nepoznato",
 };

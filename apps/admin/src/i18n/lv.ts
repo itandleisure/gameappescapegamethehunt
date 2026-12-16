@@ -1533,4 +1533,13 @@ export const lv: Record<string, string> = {
   "{n} foto's": "Fotogrāfijas: {n}",
   "WhatsApp": "WhatsApp",
   "Niet meer delen": "Pārtraukt kopīgošanu",
+  "snelknoppen aangepast": "ātrās pogas mainītas",
+  "snelknoppen terug naar de startset": "ātrās pogas atjaunotas uz sākuma komplektu",
+  "automatische flitsen aangepast": "automātiskās zibensziņas mainītas",
+  "eigen snelknoppen aangezet": "savas ātrās pogas ieslēgtas",
+  "eigen snelknoppen aangepast": "savas ātrās pogas mainītas",
+  "eigen snelknoppen uitgezet": "savas ātrās pogas izslēgtas",
+  "Wie heeft wat aangepast": "Kas ko mainīja",
+  "Nog geen wijzigingen bijgehouden.": "Vēl nav reģistrētu izmaiņu.",
+  "onbekend": "nezināms",
 };

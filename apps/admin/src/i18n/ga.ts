@@ -1533,4 +1533,13 @@ export const ga: Record<string, string> = {
   "{n} foto's": "Grianghraif: {n}",
   "WhatsApp": "WhatsApp",
   "Niet meer delen": "Stop ag comhroinnt",
+  "snelknoppen aangepast": "mearchnaipí athraithe",
+  "snelknoppen terug naar de startset": "mearchnaipí curtha ar ais chuig an tsraith tosaigh",
+  "automatische flitsen aangepast": "splancanna uathoibríocha athraithe",
+  "eigen snelknoppen aangezet": "mearchnaipí féin curtha air",
+  "eigen snelknoppen aangepast": "mearchnaipí féin athraithe",
+  "eigen snelknoppen uitgezet": "mearchnaipí féin curtha as",
+  "Wie heeft wat aangepast": "Cé a d'athraigh cad",
+  "Nog geen wijzigingen bijgehouden.": "Níor taifeadadh aon athruithe fós.",
+  "onbekend": "anaithnid",
 };

@@ -1533,4 +1533,13 @@ export const mt: Record<string, string> = {
   "{n} foto's": "Ritratti: {n}",
   "WhatsApp": "WhatsApp",
   "Niet meer delen": "Waqqaf il-qsim",
+  "snelknoppen aangepast": "buttuni rapidi mibdula",
+  "snelknoppen terug naar de startset": "buttuni rapidi lura għas-sett tal-bidu",
+  "automatische flitsen aangepast": "flash awtomatiċi mibdula",
+  "eigen snelknoppen aangezet": "buttuni rapidi proprji mixgħula",
+  "eigen snelknoppen aangepast": "buttuni rapidi proprji mibdula",
+  "eigen snelknoppen uitgezet": "buttuni rapidi proprji mitfija",
+  "Wie heeft wat aangepast": "Min biddel xiex",
+  "Nog geen wijzigingen bijgehouden.": "Għadhom ma ġewx irreġistrati bidliet.",
+  "onbekend": "mhux magħruf",
 };

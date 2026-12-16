@@ -1533,4 +1533,13 @@ export const sl: Record<string, string> = {
   "{n} foto's": "Fotografije: {n}",
   "WhatsApp": "WhatsApp",
   "Niet meer delen": "Prenehaj deliti",
+  "snelknoppen aangepast": "hitri gumbi spremenjeni",
+  "snelknoppen terug naar de startset": "hitri gumbi ponastavljeni na začetni nabor",
+  "automatische flitsen aangepast": "samodejne novice spremenjene",
+  "eigen snelknoppen aangezet": "lastni hitri gumbi vklopljeni",
+  "eigen snelknoppen aangepast": "lastni hitri gumbi spremenjeni",
+  "eigen snelknoppen uitgezet": "lastni hitri gumbi izklopljeni",
+  "Wie heeft wat aangepast": "Kdo je kaj spremenil",
+  "Nog geen wijzigingen bijgehouden.": "Še ni zabeleženih sprememb.",
+  "onbekend": "neznano",
 };

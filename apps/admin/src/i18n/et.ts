@@ -1533,4 +1533,13 @@ export const et: Record<string, string> = {
   "{n} foto's": "Fotosid: {n}",
   "WhatsApp": "WhatsApp",
   "Niet meer delen": "Lõpeta jagamine",
+  "snelknoppen aangepast": "kiirnuppe muudeti",
+  "snelknoppen terug naar de startset": "kiirnupud taastati algkomplektiks",
+  "automatische flitsen aangepast": "automaatseid välkuudiseid muudeti",
+  "eigen snelknoppen aangezet": "oma kiirnupud lülitati sisse",
+  "eigen snelknoppen aangepast": "oma kiirnuppe muudeti",
+  "eigen snelknoppen uitgezet": "oma kiirnupud lülitati välja",
+  "Wie heeft wat aangepast": "Kes mida muutis",
+  "Nog geen wijzigingen bijgehouden.": "Muudatusi pole veel salvestatud.",
+  "onbekend": "tundmatu",
 };

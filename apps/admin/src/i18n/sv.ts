@@ -1533,4 +1533,13 @@ export const sv: Record<string, string> = {
   "{n} foto's": "{n} bilder",
   "WhatsApp": "WhatsApp",
   "Niet meer delen": "Sluta dela",
+  "snelknoppen aangepast": "snabbknappar ändrade",
+  "snelknoppen terug naar de startset": "snabbknappar återställda till startuppsättningen",
+  "automatische flitsen aangepast": "automatiska flashar ändrade",
+  "eigen snelknoppen aangezet": "egna snabbknappar påslagna",
+  "eigen snelknoppen aangepast": "egna snabbknappar ändrade",
+  "eigen snelknoppen uitgezet": "egna snabbknappar avstängda",
+  "Wie heeft wat aangepast": "Vem har ändrat vad",
+  "Nog geen wijzigingen bijgehouden.": "Inga ändringar registrerade ännu.",
+  "onbekend": "okänd",
 };

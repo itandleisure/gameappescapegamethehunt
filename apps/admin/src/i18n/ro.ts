@@ -1533,4 +1533,13 @@ export const ro: Record<string, string> = {
   "{n} foto's": "{n} fotografii",
   "WhatsApp": "WhatsApp",
   "Niet meer delen": "Nu mai partaja",
+  "snelknoppen aangepast": "butoane rapide modificate",
+  "snelknoppen terug naar de startset": "butoane rapide readuse la setul de start",
+  "automatische flitsen aangepast": "știri flash automate modificate",
+  "eigen snelknoppen aangezet": "butoane rapide proprii activate",
+  "eigen snelknoppen aangepast": "butoane rapide proprii modificate",
+  "eigen snelknoppen uitgezet": "butoane rapide proprii dezactivate",
+  "Wie heeft wat aangepast": "Cine ce a modificat",
+  "Nog geen wijzigingen bijgehouden.": "Încă nu au fost înregistrate modificări.",
+  "onbekend": "necunoscut",
 };

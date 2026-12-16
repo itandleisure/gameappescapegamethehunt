@@ -1533,4 +1533,13 @@ export const hu: Record<string, string> = {
   "{n} foto's": "{n} fotó",
   "WhatsApp": "WhatsApp",
   "Niet meer delen": "Megosztás leállítása",
+  "snelknoppen aangepast": "gyorsgombok módosítva",
+  "snelknoppen terug naar de startset": "gyorsgombok visszaállítva a kezdő készletre",
+  "automatische flitsen aangepast": "automatikus hírvillámok módosítva",
+  "eigen snelknoppen aangezet": "saját gyorsgombok bekapcsolva",
+  "eigen snelknoppen aangepast": "saját gyorsgombok módosítva",
+  "eigen snelknoppen uitgezet": "saját gyorsgombok kikapcsolva",
+  "Wie heeft wat aangepast": "Ki mit módosított",
+  "Nog geen wijzigingen bijgehouden.": "Még nincs rögzített módosítás.",
+  "onbekend": "ismeretlen",
 };

@@ -1533,4 +1533,13 @@ export const no: Record<string, string> = {
   "{n} foto's": "{n} bilder",
   "WhatsApp": "WhatsApp",
   "Niet meer delen": "Slutt å dele",
+  "snelknoppen aangepast": "hurtigknapper endret",
+  "snelknoppen terug naar de startset": "hurtigknapper tilbake til startsettet",
+  "automatische flitsen aangepast": "automatiske flash endret",
+  "eigen snelknoppen aangezet": "egne hurtigknapper slått på",
+  "eigen snelknoppen aangepast": "egne hurtigknapper endret",
+  "eigen snelknoppen uitgezet": "egne hurtigknapper slått av",
+  "Wie heeft wat aangepast": "Hvem har endret hva",
+  "Nog geen wijzigingen bijgehouden.": "Ingen endringer registrert ennå.",
+  "onbekend": "ukjent",
 };

@@ -1533,4 +1533,13 @@ export const lt: Record<string, string> = {
   "{n} foto's": "Nuotraukos: {n}",
   "WhatsApp": "WhatsApp",
   "Niet meer delen": "Nebebendrinti",
+  "snelknoppen aangepast": "greitieji mygtukai pakeisti",
+  "snelknoppen terug naar de startset": "greitieji mygtukai grąžinti į pradinį rinkinį",
+  "automatische flitsen aangepast": "automatiniai naujienų žaibai pakeisti",
+  "eigen snelknoppen aangezet": "savi greitieji mygtukai įjungti",
+  "eigen snelknoppen aangepast": "savi greitieji mygtukai pakeisti",
+  "eigen snelknoppen uitgezet": "savi greitieji mygtukai išjungti",
+  "Wie heeft wat aangepast": "Kas ką pakeitė",
+  "Nog geen wijzigingen bijgehouden.": "Pakeitimų dar neužregistruota.",
+  "onbekend": "nežinomas",
 };

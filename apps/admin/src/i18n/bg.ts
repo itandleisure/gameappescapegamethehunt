@@ -1533,4 +1533,13 @@ export const bg: Record<string, string> = {
   "{n} foto's": "Снимки: {n}",
   "WhatsApp": "WhatsApp",
   "Niet meer delen": "Спри споделянето",
+  "snelknoppen aangepast": "бързите бутони са променени",
+  "snelknoppen terug naar de startset": "бързите бутони са върнати към началния набор",
+  "automatische flitsen aangepast": "автоматичните светкавици са променени",
+  "eigen snelknoppen aangezet": "собствените бързи бутони са включени",
+  "eigen snelknoppen aangepast": "собствените бързи бутони са променени",
+  "eigen snelknoppen uitgezet": "собствените бързи бутони са изключени",
+  "Wie heeft wat aangepast": "Кой какво е променил",
+  "Nog geen wijzigingen bijgehouden.": "Все още няма записани промени.",
+  "onbekend": "неизвестен",
 };

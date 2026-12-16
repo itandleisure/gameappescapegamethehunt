@@ -1533,4 +1533,13 @@ export const pl: Record<string, string> = {
   "{n} foto's": "Zdjęcia: {n}",
   "WhatsApp": "WhatsApp",
   "Niet meer delen": "Przestań udostępniać",
+  "snelknoppen aangepast": "zmieniono szybkie przyciski",
+  "snelknoppen terug naar de startset": "przywrócono startowy zestaw szybkich przycisków",
+  "automatische flitsen aangepast": "zmieniono automatyczne wiadomości",
+  "eigen snelknoppen aangezet": "włączono własne szybkie przyciski",
+  "eigen snelknoppen aangepast": "zmieniono własne szybkie przyciski",
+  "eigen snelknoppen uitgezet": "wyłączono własne szybkie przyciski",
+  "Wie heeft wat aangepast": "Kto co zmienił",
+  "Nog geen wijzigingen bijgehouden.": "Nie zapisano jeszcze żadnych zmian.",
+  "onbekend": "nieznany",
 };
