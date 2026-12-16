@@ -274,7 +274,6 @@ export const pt: Record<string, string> = {
   "Nog geen spellen.": "Ainda não há jogos.",
   "Soort": "Tipo",
   "Talen": "Idiomas",
-  "Gepubliceerd": "Publicado",
   "Nog niet": "Ainda não",
   "Oranje": "Laranja",
   "Rood": "Vermelho",
