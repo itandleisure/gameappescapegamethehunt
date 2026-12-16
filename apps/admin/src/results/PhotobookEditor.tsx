@@ -2,8 +2,8 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { t as textIn, type Lang } from '@hunt/engine';
-import { BOOK_LANGUAGES, BOOK_LANGUAGE_NAMES, commonLanguage, isBookLanguage, type BookLanguage } from '@/lib/book-languages';
-import { useLanguage } from '@/lib/language';
+import { BOOK_LANGUAGES, BOOK_LANGUAGE_NAMES, bookLanguage, commonLanguage, isBookLanguage, type BookLanguage } from '@/lib/book-languages';
+import { useLanguage, useLanguageReady } from '@/lib/language';
 import { buildPhotoZip, saveBlob } from '@/lib/photo-zip';
 import {
   defaultItems,
@@ -69,6 +69,8 @@ export function PhotobookEditor({ data, view }: { data: SessionLive; view: Sessi
   const [notice, setNotice] = useState<string | null>(null);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [dragging, setDragging] = useState<number | null>(null);
+  // woordenboek van de fotoboektaal, voor de teksten, de mail en de pdf
+  useLanguageReady(draft ? bookLanguage(draft.language) : 'nl');
   const [perTeam, setPerTeamState] = useState<{ own: boolean | null; effective: boolean } | null>(null);
 
   const teamName = useCallback((id: string) => data.teams.find((x) => x.id === id)?.name ?? t('Onbekend team'), [data.teams, t]);

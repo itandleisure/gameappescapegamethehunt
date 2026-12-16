@@ -3,6 +3,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { supabase } from './supabase';
 import {
   isAdminLanguage,
+  isLanguageLoaded,
+  loadLanguage,
   LOCALES,
   pickAdminLanguage,
   setCurrentLanguage,
@@ -53,9 +55,15 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<AdminLanguage>('nl');
 
   const apply = useCallback((next: AdminLanguage) => {
-    setCurrentLanguage(next);
-    setLangState(next);
-    document.documentElement.lang = next;
+    const show = () => {
+      setCurrentLanguage(next);
+      setLangState(next);
+      document.documentElement.lang = next;
+    };
+    // eerst het woordenboek laden, anders flitst het scherm even Nederlands
+    loadLanguage(next).then(show, () => {
+      // laden mislukt (bijvoorbeeld offline): dan blijft het Nederlands
+    });
   }, []);
 
   useEffect(() => {
@@ -98,6 +106,28 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 }
 
 export const useLanguage = () => useContext(LanguageContext);
+
+/**
+ * Laadt het woordenboek van een andere taal dan die van de beheerapp (zoals
+ * de taal van een fotoboek) en geeft true zodra het er is. Het component
+ * tekent dan opnieuw, in de goede taal.
+ */
+export function useLanguageReady(lang: AdminLanguage): boolean {
+  const [, setVersion] = useState(0);
+  const ready = isLanguageLoaded(lang);
+  useEffect(() => {
+    if (ready) return;
+    let alive = true;
+    loadLanguage(lang).then(
+      () => alive && setVersion((v) => v + 1),
+      () => {},
+    );
+    return () => {
+      alive = false;
+    };
+  }, [lang, ready]);
+  return ready;
+}
 
 /** Vertaalfunctie voor de huidige taal; het component wisselt direct mee bij een andere taal. */
 export const useT = () => useContext(LanguageContext).t;

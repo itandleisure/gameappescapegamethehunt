@@ -1,6 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import {
-  BOOK_DICTIONARIES,
   BOOK_LANGUAGES,
   BOOK_LOCALES,
   bookTranslate,
@@ -8,8 +7,19 @@ import {
   pickBookLanguage,
 } from '../src/lib/book-languages.js';
 import { GAME_LANGUAGES } from '../src/lib/game-languages.js';
+import { loadLanguage } from '../src/lib/i18n.js';
 import { BOOK_TEXT, bookText, formatNumber, mailBody, pdfFileName, teamBookStats, whatsappLink, zipFileName } from '../src/lib/photobook.js';
 
+// woordenboeken worden pas geladen als ze nodig zijn; hier alvast allemaal
+beforeAll(() => Promise.all(BOOK_LANGUAGES.map(loadLanguage)));
+
+/** De woordenboeken van de beheerapp, rechtstreeks ingelezen. */
+const DICTIONARIES: Record<string, Record<string, string>> = {};
+for (const lang of BOOK_LANGUAGES) {
+  if (lang === 'nl') continue;
+  const mod = (await import(`../src/i18n/${lang}.ts`)) as Record<string, Record<string, string>>;
+  DICTIONARIES[lang] = mod[lang]!;
+}
 
 const placeholders = (s: string) => [...s.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort();
 const MAIL_TEXTS = [
@@ -28,10 +38,9 @@ describe('talen van het fotoboek', () => {
   });
 
   const texts = [...Object.values(BOOK_TEXT), ...MAIL_TEXTS];
-  for (const [lang, dict] of Object.entries(BOOK_DICTIONARIES)) {
+  for (const [lang, dict] of Object.entries(DICTIONARIES)) {
     it(`${lang}: elke vaste tekst is vertaald, met dezelfde {plekken} en merknamen`, () => {
       expect(texts.filter((k) => !(k in dict))).toEqual([]);
-      expect(Object.keys(dict).filter((k) => !texts.includes(k))).toEqual([]);
       expect(texts.filter((k) => placeholders(k).join() !== placeholders(dict[k]!).join())).toEqual([]);
       // De merknamen blijven staan, zodat een eigen naam van de organisatie ze kan vervangen.
       for (const k of texts) {
@@ -41,16 +50,16 @@ describe('talen van het fotoboek', () => {
     });
   }
 
-  it('vertaalt met plekken en valt terug op Engels', () => {
+  it('vertaalt met plekken en valt terug op Nederlands', () => {
     expect(bookTranslate('fr', 'Plaats {place} van {teams}', { place: 3, teams: 6 })).toBe('3e place sur 6');
-    expect(bookTranslate('pl', BOOK_TEXT.thanks)).toBe('Dziękujemy za grę!');
+    expect(bookTranslate('pl', BOOK_TEXT.thanks)).toBe(DICTIONARIES.pl![BOOK_TEXT.thanks]);
     expect(bookTranslate('de', BOOK_TEXT.thanks)).toBe('Danke fürs Spielen!');
     expect(bookTranslate('nl', BOOK_TEXT.thanks)).toBe('Bedankt voor het spelen!');
     expect(bookTranslate('fr', 'Een tekst die (nog) niet bestaat')).toBe('Een tekst die (nog) niet bestaat');
     expect(bookTranslate('xx', BOOK_TEXT.thanks)).toBe('Bedankt voor het spelen!');
   });
 
-  it('eigen teksten per taal gaan voor, ook in een taal die de beheerapp niet heeft', () => {
+  it('eigen teksten per taal gaan voor de standaardtekst', () => {
     const brand = { name: 'Escape Game The Hunt', group: 'Badass Games', texts: { el: { thanks: 'Ευχαριστώ!' } } };
     expect(bookText('el', 'thanks', undefined, brand)).toBe('Ευχαριστώ!');
     expect(bookText('el', 'thanksText', undefined, brand)).toContain('hunt');

@@ -3,7 +3,7 @@ import { currentLanguage } from './i18n';
 /**
  * Talen waarin een spel gespeeld kan worden: Nederlands, Engels en de andere
  * Europese talen. Dit staat los van de taal van de beheeromgeving zelf
- * (zie i18n.ts); die is er in minder talen.
+ * (zie i18n.ts), al is die er in dezelfde 25 talen.
  */
 export const GAME_LANGUAGES = [
   'nl', 'en', 'de', 'fr', 'es', 'it', 'pt',

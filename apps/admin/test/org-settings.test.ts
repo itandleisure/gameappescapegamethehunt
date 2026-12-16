@@ -1,7 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { ADMIN_LANGUAGES, loadLanguage } from '../src/lib/i18n.js';
 import type { GamePackage } from '@hunt/engine';
 import { applyGameSettings, countrySettings, DEFAULT_SETTINGS, parseSettings, withContact } from '../src/lib/org-settings.js';
 import { bookText, defaultItems, footerText, mailBody } from '../src/lib/photobook.js';
+
+// woordenboeken worden pas geladen als ze nodig zijn; hier alvast allemaal
+beforeAll(() => Promise.all(ADMIN_LANGUAGES.map(loadLanguage)));
 
 describe('nieuwsflitsen', () => {
   it('zonder eigen knoppen de startset uit de app (null), automatische flitsen standaard aan', () => {

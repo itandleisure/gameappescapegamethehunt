@@ -238,17 +238,14 @@ function text(v: unknown, max: number): Text {
   return out as Text;
 }
 
-function parseNews(value: unknown): NewsSettings {
-  const n = obj(value);
-  const a = obj(n.auto);
-  const auto: NewsAuto = {
-    escaped: bool(a.escaped, DEFAULT_NEWS_AUTO.escaped),
-    puzzle: bool(a.puzzle, DEFAULT_NEWS_AUTO.puzzle),
-    timeLeft: bool(a.timeLeft, DEFAULT_NEWS_AUTO.timeLeft),
-  };
-  if (!Array.isArray(n.presets)) return { presets: null, auto };
+/**
+ * Een lijst snelknoppen uit de opslag (org_settings of games.settings), opgeschoond.
+ * null = geen eigen lijst.
+ */
+export function parseNewsPresets(value: unknown): NewsPreset[] | null {
+  if (!Array.isArray(value)) return null;
   const ids = new Set<string>();
-  const presets = n.presets.flatMap((x, i): NewsPreset[] => {
+  const presets = value.flatMap((x, i): NewsPreset[] => {
     const o = obj(x);
     const title = text(o.title, NEWS_TITLE_MAX);
     if (Object.keys(title).length === 0) return [];
@@ -260,7 +257,18 @@ function parseNews(value: unknown): NewsSettings {
     if (Object.keys(body).length) preset.body = body;
     return [preset];
   });
-  return { presets: presets.slice(0, MAX_NEWS_PRESETS), auto };
+  return presets.slice(0, MAX_NEWS_PRESETS);
+}
+
+function parseNews(value: unknown): NewsSettings {
+  const n = obj(value);
+  const a = obj(n.auto);
+  const auto: NewsAuto = {
+    escaped: bool(a.escaped, DEFAULT_NEWS_AUTO.escaped),
+    puzzle: bool(a.puzzle, DEFAULT_NEWS_AUTO.puzzle),
+    timeLeft: bool(a.timeLeft, DEFAULT_NEWS_AUTO.timeLeft),
+  };
+  return { presets: parseNewsPresets(n.presets), auto };
 }
 
 export function parseSettings(value: unknown): OrgSettings {

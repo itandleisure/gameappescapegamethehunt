@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '@/lib/auth';
 import { BOOK_LANGUAGES, BOOK_LANGUAGE_NAMES, isBookLanguage, type BookLanguage } from '@/lib/book-languages';
 import { tKey } from '@/lib/i18n';
-import { useLanguage } from '@/lib/language';
+import { useLanguage, useLanguageReady } from '@/lib/language';
 import { bookBrand, LIMITS, parseSettings, type OrgSettings } from '@/lib/org-settings';
 import { loadOrgSettings, saveOrgSettings } from '@/lib/org-settings-store';
 import {
@@ -61,6 +61,7 @@ export default function PhotobookSettingsPage() {
   const [general, setGeneral] = useState<OrgSettings | null>(null);
   const [generalDirty, setGeneralDirty] = useState(false);
   const [textLang, setTextLang] = useState<BookLanguage>('nl');
+  useLanguageReady(textLang); // voor de standaardteksten als voorbeeld
   const [urls, setUrls] = useState<Map<string, string>>(new Map());
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);

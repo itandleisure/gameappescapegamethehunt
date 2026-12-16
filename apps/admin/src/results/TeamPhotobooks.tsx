@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { BOOK_LANGUAGES, BOOK_LANGUAGE_NAMES, isBookLanguage } from '@/lib/book-languages';
+import { BOOK_LANGUAGES, BOOK_LANGUAGE_NAMES, bookLanguage, isBookLanguage } from '@/lib/book-languages';
+import { loadLanguage } from '@/lib/i18n';
 import { useLanguage } from '@/lib/language';
 import { mailBody, whatsappLink, type BookBrand } from '@/lib/photobook';
 import {
@@ -28,6 +29,8 @@ export function TeamPhotobooks({ sessionId, brand, shareDays }: { sessionId: str
   const reload = useCallback(
     () =>
       loadTeamBooks(sessionId)
+        // eerst de woordenboeken van de talen van de teams, voor de mail en WhatsApp
+        .then((list) => Promise.all(list.map((b) => loadLanguage(bookLanguage(b.language)).catch(() => {}))).then(() => list))
         .then(setBooks)
         .catch((err: unknown) => setError(err instanceof Error ? err.message : String(err))),
     [sessionId],

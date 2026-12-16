@@ -2,7 +2,7 @@
 import { useParams } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { BOOK_LOCALES, bookLanguage, isBookLanguage, pickBookLanguage, type BookLanguage } from '@/lib/book-languages';
-import { useLanguage } from '@/lib/language';
+import { useLanguage, useLanguageReady } from '@/lib/language';
 import { buildPhotoZip, saveBlob } from '@/lib/photo-zip';
 import {
   bookText,
@@ -119,6 +119,7 @@ export default function SharedPhotobookPage() {
   }, [token]);
 
   const lang: BookLanguage = book ? bookLanguage(book.language) : askLang;
+  useLanguageReady(lang);
   // Met een slotpagina van de partner blijft het fotoboek op naam van The Hunt;
   // naam en logo van de partner staan dan op de slotpagina.
   const partner = !!book?.closing?.url;
