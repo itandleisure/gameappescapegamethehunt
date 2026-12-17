@@ -1,13 +1,30 @@
 import { MAP_ICONS, type Action, type Condition, type GamePackage, type Hint, type Lang, type Selector, type Task, type Text } from './types.js';
 
 /**
- * Gelaagd gamemodel: basisspel → stadsvariant → klantvariant → taal.
+ * Gelaagd gamemodel: basisspel → stadsvariant → partnerspel → klantvariant → taal.
  *
  * Het basisspel markeert welke velden een stad of klant mag invullen. Bij
  * publiceren voegt `composeGame` de lagen samen tot één vast spelpakket.
  */
 
-export type Layer = 'city' | 'client';
+/**
+ * - city: stad (locaties, overlay) van de makers van het spel;
+ * - partner: eigen spel van een partner op een stad;
+ * - client: op maat voor één groep (op een stad of een partnerspel).
+ */
+export type Layer = 'city' | 'partner' | 'client';
+
+const LAYER_ORDER: Record<Layer, number> = { city: 0, partner: 1, client: 2 };
+const LAYER_NAME: Record<Layer, string> = { city: 'stad', partner: 'partner', client: 'klant' };
+const VARIANT_NAME: Record<Layer, string> = { city: 'stadsvariant', partner: 'partnerspel', client: 'klantvariant' };
+
+/**
+ * Mag deze laag het veld aanpassen? Een partner mag ook alles wat een klant
+ * mag (zoals de morsecodepuzzel): hij maakt immers op maat voor zijn klanten.
+ */
+export function layerMayOverride(field: Pick<OverridableField, 'layers'>, layer: Layer): boolean {
+  return field.layers.includes(layer) || (layer === 'partner' && field.layers.includes('client'));
+}
 
 export type TaskField =
   | 'title'
@@ -97,15 +114,15 @@ export function composeGame(
   const pkg: GamePackage = clone({ ...rest, id: meta.id, version: meta.version });
   const tasks = new Map(pkg.tasks.map((t) => [t.id, t]));
 
-  let seenClient = false;
+  variants.forEach((variant, i) => {
+    const later = variants.slice(0, i).find((v) => LAYER_ORDER[v.layer] > LAYER_ORDER[variant.layer]);
+    if (later) issues.push(`${VARIANT_NAME[variant.layer]} ${variant.id} staat na een ${VARIANT_NAME[later.layer]}`);
+  });
   for (const variant of variants) {
-    if (variant.layer === 'client') seenClient = true;
-    else if (seenClient) issues.push(`stadsvariant ${variant.id} staat na een klantvariant`);
-
     for (const override of variant.overrides) {
       const allowed = overridable.find((o) => sameRef(o.target, override.target));
-      if (!allowed || !allowed.layers.includes(variant.layer)) {
-        issues.push(`${variant.id}: ${describe(override.target)} mag niet worden aangepast door een ${variant.layer === 'city' ? 'stad' : 'klant'}`);
+      if (!allowed || !layerMayOverride(allowed, variant.layer)) {
+        issues.push(`${variant.id}: ${describe(override.target)} mag niet worden aangepast door een ${LAYER_NAME[variant.layer]}`);
         continue;
       }
       const value = clone(override.value);

@@ -27,6 +27,8 @@ const empty = (): Draft => ({
     { cost: 75, text: {} },
   ],
   image: null,
+  partner_offer: false,
+  partner_note: null,
 });
 
 function must<T extends { error: { message: string } | null }>(r: T): T {
@@ -61,7 +63,7 @@ export default function PuzzlesPage() {
   const load = useCallback(async () => {
     if (!org) return;
     try {
-      const r = must(await supabase().from('puzzles').select(PUZZLE_COLUMNS).eq('org_id', org.id).order('name'));
+      const r = must(await supabase().from('puzzles').select(`${PUZZLE_COLUMNS}, partner_offer, partner_note`).eq('org_id', org.id).order('name'));
       setList((r.data ?? []) as unknown as PuzzleRow[]);
     } catch (err) {
       setErrors([err instanceof Error ? err.message : String(err)]);
@@ -114,6 +116,8 @@ export default function PuzzlesPage() {
           const { image, ...rest } = h;
           return image?.trim() ? { ...rest, text: clean(h.text), image: image.trim() } : { ...rest, text: clean(h.text) };
         }),
+        partner_offer: Boolean(draft.partner_offer),
+        partner_note: draft.partner_offer ? draft.partner_note?.trim() || null : null,
         updated_at: new Date().toISOString(),
       };
       const db = supabase();
@@ -235,6 +239,33 @@ export default function PuzzlesPage() {
           <h2 style={{ marginTop: 0 }}>{draft.id ? t('Puzzel bewerken') : t('Nieuwe puzzel')}</h2>
           <label htmlFor="pz-name">{t('Naam')}</label>
           <input id="pz-name" value={draft.name} maxLength={120} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder={t('Bijvoorbeeld: Morsecode (internationaal)')} />
+          {org?.platform ? (
+            <>
+              <div className="check" style={{ marginTop: 12 }}>
+                <input
+                  type="checkbox"
+                  id="pz-offer"
+                  checked={Boolean(draft.partner_offer)}
+                  onChange={(e) => setDraft({ ...draft, partner_offer: e.target.checked })}
+                />
+                <label htmlFor="pz-offer" style={{ margin: 0, fontWeight: 400 }}>
+                  {t('Aanbieden aan partners: ze kunnen deze puzzel dan kiezen in hun partnerspel')}
+                </label>
+              </div>
+              {draft.partner_offer ? (
+                <>
+                  <label htmlFor="pz-offer-note">{t('Uitleg voor partners (bijvoorbeeld de kosten)')}</label>
+                  <input
+                    id="pz-offer-note"
+                    value={draft.partner_note ?? ''}
+                    maxLength={500}
+                    onChange={(e) => setDraft({ ...draft, partner_note: e.target.value })}
+                    placeholder={t('Bijvoorbeeld: € 25 per tas, levering binnen 2 weken')}
+                  />
+                </>
+              ) : null}
+            </>
+          ) : null}
 
           <h3>{t('Antwoord')}</h3>
           <div className="actions">
@@ -364,6 +395,11 @@ export default function PuzzlesPage() {
                   <button className="link" onClick={() => open({ ...p })}>
                     {p.name}
                   </button>
+                  {p.partner_offer ? (
+                    <span className="badge open" style={{ marginLeft: 6 }} title={p.partner_note ?? ''}>
+                      {t('aangeboden aan partners')}
+                    </span>
+                  ) : null}
                 </td>
                 <td>{answerText(p)}</td>
                 <td>

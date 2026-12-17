@@ -20,6 +20,10 @@ export interface PuzzleRow {
   hints: Hint[];
   /** Foto boven de opdrachttekst; leeg = die van de puzzelplek. */
   image: string | null;
+  /** Aangeboden aan partners (die kiezen hem dan in hun partnerspel). */
+  partner_offer?: boolean;
+  /** Uitleg voor partners, bijvoorbeeld wat de puzzel kost. */
+  partner_note?: string | null;
 }
 
 export const PUZZLE_COLUMNS = 'id, name, title, body, correct_comment, wrong_comment, answer, hints, image';

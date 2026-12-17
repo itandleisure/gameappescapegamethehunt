@@ -18,20 +18,23 @@ import { DeleteSession } from '@/results/DeleteSession';
 import { MaxTeamsField } from '@/results/MaxTeams';
 import { OpenToggle } from '@/results/OpenToggle';
 import { tx } from '@/lib/text';
+import { t as tr } from '@/lib/i18n';
 import { displayName } from '@/lib/game-name';
 import { DEFAULT_SETTINGS, type OrgSettings } from '@/lib/org-settings';
 import { useOrgSettings } from '@/lib/org-settings-store';
 
-type GameRef = { layer: 'base' | 'city' | 'client'; slug: string; settings: Record<string, unknown> } | null;
+type GameRef = { layer: 'base' | 'city' | 'partner' | 'client'; slug: string; settings: Record<string, unknown>; org_id?: string } | null;
 
 /**
  * Spel van een versie zoals de beheerder het kent: de naam in de app, en bij
  * een stad of klant de huidige naam van die variant erachter.
  */
-function versionLabel(v: { version: number; name: unknown; games?: GameRef }): string {
+function versionLabel(v: { version: number; name: unknown; games?: GameRef; template?: unknown }): string {
   const name = tx(v.name);
   const variant = v.games && v.games.layer !== 'base' ? displayName(v.games) : '';
-  return `${name}${variant && variant !== name ? ` · ${variant}` : ''} (v${v.version})`;
+  // Templateversie waarop deze versie is gepubliceerd (bewaard sinds de partnerspellen).
+  const template = typeof v.template === 'number' ? ` · ${tr('template v{n}', { n: v.template })}` : '';
+  return `${name}${variant && variant !== name ? ` · ${variant}` : ''} (v${v.version}${template})`;
 }
 
 interface SessionRow {
@@ -44,7 +47,7 @@ interface SessionRow {
   max_teams: number | null;
   starts_at: string | null;
   timezone: string;
-  game_versions: { version: number; name: unknown; games?: GameRef } | null;
+  game_versions: { version: number; name: unknown; games?: GameRef; template?: unknown } | null;
   teams: { count: number }[];
 }
 
@@ -101,10 +104,10 @@ export default function SessionsPage() {
     const [s, v, g] = await Promise.all([
       db
         .from('sessions')
-        .select('id, name, join_code, status, test_mode, track_count, max_teams, starts_at, timezone, teams(count), game_versions(version, name:package->name, games(layer, slug, settings))')
+        .select('id, name, join_code, status, test_mode, track_count, max_teams, starts_at, timezone, teams(count), game_versions(version, name:package->name, template:snapshot->base_version, games(layer, slug, settings))')
         .eq('org_id', org.id)
         .order('created_at', { ascending: false }),
-      db.from('game_versions').select('id, game_id, version, name:package->name, games(layer, slug, settings)').order('version', { ascending: false }),
+      db.from('game_versions').select('id, game_id, version, name:package->name, template:snapshot->base_version, games(layer, slug, settings, org_id)').order('version', { ascending: false }),
       db.from('games').select('id, parent_id, place:settings->place').eq('org_id', org.id),
     ]);
     if (s.error || v.error) {
@@ -125,10 +128,13 @@ export default function SessionsPage() {
     // Per spel alleen de nieuwste versie aanbieden.
     const seen = new Set<string>();
     const options: VersionOption[] = [];
-    for (const row of v.data as unknown as { id: string; game_id: string; version: number; name: unknown; games?: GameRef }[]) {
+    for (const row of v.data as unknown as { id: string; game_id: string; version: number; name: unknown; games?: GameRef; template?: unknown }[]) {
       if (seen.has(row.game_id)) continue;
       // Hunts spelen met een stad of klantspel; een template heeft templateversies.
       if (row.games?.layer === 'base') continue;
+      // Van een ander: alleen een gedeelde stad. Partnerspellen (en op maat
+      // daarop) die wij mogen inzien, zijn voor de tickets van de partner.
+      if (row.games?.org_id && row.games.org_id !== org.id && row.games.layer !== 'city') continue;
       seen.add(row.game_id);
       options.push({ id: row.id, label: versionLabel(row), country: countryOf(row.game_id) });
     }
@@ -164,7 +170,13 @@ export default function SessionsPage() {
       });
     setBusy(false);
     if (error) {
-      setErrors([/join_code/.test(error.message) ? t('Deze ticketcode is al in gebruik. Kies een andere.') : error.message]);
+      setErrors([
+        /join_code/.test(error.message)
+          ? t('Deze ticketcode is al in gebruik. Kies een andere.')
+          : error.code === 'P0008'
+            ? t('Dit partnerspel draait op een templateversie onder het minimum. Stap bij het spel over naar een nieuwere templateversie en maak dan het ticket.')
+            : error.message,
+      ]);
       return;
     }
     setForm(freshForm(general, versions, form.gameVersionId));

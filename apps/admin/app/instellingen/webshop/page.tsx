@@ -14,7 +14,7 @@ interface KeyRow {
 
 interface GameRow {
   public_id: string;
-  layer: 'base' | 'city' | 'client';
+  layer: 'base' | 'city' | 'partner' | 'client';
   slug: string;
   settings: Record<string, unknown>;
 }

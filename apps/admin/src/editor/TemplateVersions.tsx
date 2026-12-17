@@ -29,7 +29,7 @@ interface City {
   slug: string;
   /** Naam in de beheeromgeving; anders de slug. */
   name?: string;
-  layer: 'city' | 'client';
+  layer: 'city' | 'partner' | 'client';
   base_version: number | null;
 }
 

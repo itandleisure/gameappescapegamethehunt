@@ -13,7 +13,7 @@ interface GameRow {
   id: string;
   slug: string;
   parent_id: string | null;
-  layer: 'base' | 'city' | 'client';
+  layer: 'base' | 'city' | 'partner' | 'client';
   base_version: number | null;
   languages: string[];
   settings: { name?: unknown; todo?: unknown };
@@ -21,7 +21,7 @@ interface GameRow {
   name: { text: string; lang: string }[];
 }
 
-const LAYER_LABEL: Record<GameRow['layer'], string> = { base: tKey('Basisspel'), city: tKey('Stad'), client: tKey('Op maat') };
+const LAYER_LABEL: Record<GameRow['layer'], string> = { base: tKey('Basisspel'), city: tKey('Stad'), partner: tKey('Partnerspel'), client: tKey('Op maat') };
 
 /** Zet de spellen in boomvolgorde: basisspel (template), dan zijn steden, dan hun klanten. */
 function tree(games: GameRow[]): { game: GameRow; depth: number }[] {
@@ -33,8 +33,13 @@ function tree(games: GameRow[]): { game: GameRow; depth: number }[] {
     }
   };
   walk(null, 0);
-  // Varianten op een gedeeld spel van een andere organisatie (ouder niet zichtbaar).
-  for (const g of games) if (!out.some((o) => o.game.id === g.id)) out.push({ game: g, depth: 0 });
+  // Varianten op een gedeeld spel van een andere organisatie (ouder niet
+  // zichtbaar), zoals een partnerspel, met de op-maatvarianten eronder.
+  for (const g of games) {
+    if (out.some((o) => o.game.id === g.id) || games.some((p) => p.id === g.parent_id)) continue;
+    out.push({ game: g, depth: 1 });
+    walk(g.id, 2);
+  }
   return out;
 }
 
@@ -146,6 +151,12 @@ export default function GamesPage() {
                           })()}
                         </div>
                       ) : null}
+                      {g.layer === 'partner' ? (
+                        <div>
+                          {t(LAYER_LABEL[g.layer])}
+                          {g.base_version !== null ? ` · ${t('template v{n}', { n: g.base_version })}` : ''}
+                        </div>
+                      ) : null}
                       {g.layer === 'client' ? (
                         <div className="muted">
                           {t(LAYER_LABEL[g.layer])}{' · '}
@@ -172,7 +183,7 @@ export default function GamesPage() {
                         : t('Nog niet')}
                     </td>
                     <td>
-                      {g.layer === 'city' ? (
+                      {g.layer === 'city' || g.layer === 'partner' ? (
                         <Link href={`/spellen/${g.id}/op-maat`} className="button secondary" style={{ whiteSpace: 'nowrap' }}>
                           {t('Op maat maken')}
                         </Link>

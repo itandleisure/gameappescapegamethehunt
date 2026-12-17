@@ -39,17 +39,23 @@ import type {
 // Rijen zoals in de database (zonder id's die de database zelf maakt)
 // ---------------------------------------------------------------------------
 
-export type Layer = 'base' | 'city' | 'client';
+/** base: template · city: stad · partner: partnerspel van een partner · client: op maat. */
+export type Layer = 'base' | 'city' | 'partner' | 'client';
 
 export interface GameRow {
   id: string;
+  /** Organisatie van het spel (bij een partnerspel: de partner). Ontbreekt in een vastgezette versie. */
+  org_id?: string;
   layer: Layer;
   slug: string;
   parent_id: string | null;
   languages: string[];
   default_language: string;
   settings: Record<string, unknown>;
-  /** Alleen bij een stad: de versie van het basisspel waar die op voortbouwt (null: de werkversie). */
+  /**
+   * Bij een stad of partnerspel: de versie van het basisspel waar die op
+   * voortbouwt (null bij een stad: de werkversie).
+   */
   base_version?: number | null;
 }
 
@@ -406,7 +412,7 @@ export function rowsToBase(rows: LayerRows): BaseGame {
       const target: FieldRef = o.task_id
         ? { task: keyById.get(o.task_id) ?? o.task_id, field: o.field as TaskField }
         : { game: o.field as GameField };
-      const field: OverridableField = { target, layers: o.layers.filter((l): l is 'city' | 'client' => l !== 'base') };
+      const field: OverridableField = { target, layers: o.layers.filter((l): l is Exclude<Layer, 'base'> => l !== 'base') };
       if (o.label) field.label = o.label;
       return field;
     }),
@@ -522,7 +528,7 @@ export function rowsToVariant(rows: LayerRows, base: LayerRows): Variant {
 
   return {
     id: rows.game.slug,
-    layer: rows.game.layer === 'client' ? 'client' : 'city',
+    layer: rows.game.layer === 'base' ? 'city' : rows.game.layer,
     name: (rows.game.settings.name as Text | undefined) ?? { nl: rows.game.slug },
     overrides,
   };
