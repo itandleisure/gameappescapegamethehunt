@@ -28,7 +28,7 @@ import type { CustomRows } from './custom-variant';
 /** Zoveel rijen geeft Supabase hooguit per aanvraag (max_rows). */
 const PAGE = 1000;
 
-const GAME_COLUMNS = 'id, layer, slug, parent_id, languages, default_language, settings, base_version';
+const GAME_COLUMNS = 'id, org_id, layer, slug, parent_id, languages, default_language, settings, base_version';
 
 function check<T>(result: { data: T | null; error: { message: string } | null }): T {
   if (result.error) throw new Error(result.error.message);
@@ -62,10 +62,12 @@ export async function loadLayer(db: SupabaseClient, gameId: string): Promise<Lay
 }
 
 /**
- * Basisspel → (stad) → (klant): de keten tot en met dit spel. Is de stad
- * gekoppeld aan een vaste versie van het basisspel, dan staat die versie
+ * Basisspel → (stad) → (partnerspel) → (klant): de keten tot en met dit spel.
+ * Draait het spel op een vaste versie van het basisspel, dan staat die versie
  * vooraan in plaats van het basisspel zoals het nu is, wel met de huidige
- * naam van het basisspel.
+ * naam van het basisspel. Die versie is die van het partnerspel als dat in de
+ * keten zit (een partner kiest zelf wanneer hij overstapt), en anders die van
+ * de stad.
  */
 export async function loadChain(db: SupabaseClient, gameId: string): Promise<LayerRows[]> {
   const chain: LayerRows[] = [];
@@ -75,19 +77,26 @@ export async function loadChain(db: SupabaseClient, gameId: string): Promise<Lay
     chain.unshift(layer);
     id = layer.game.parent_id;
   }
-  const city = chain.find((c) => c.game.layer === 'city');
-  if (city && city.game.base_version != null && city.game.parent_id) {
+  const version = chainBaseVersion(chain);
+  if (version != null && chain.length > 1) {
     const snapshot = check<{ snapshot: LayerRows }>(
       (await db
         .from('base_versions')
         .select('snapshot')
-        .eq('game_id', city.game.parent_id)
-        .eq('version', city.game.base_version)
+        .eq('game_id', chain[0]!.game.id)
+        .eq('version', version)
         .single()) as never,
     ).snapshot;
     chain[0] = withCurrentName(snapshotToLayer(snapshot), chain[0]!);
   }
   return chain;
+}
+
+/** De templateversie van een keten: die van het partnerspel, anders die van de stad (null: de werkversie). */
+export function chainBaseVersion(chain: Pick<LayerRows, 'game'>[]): number | null {
+  const partner = chain.find((c) => c.game.layer === 'partner');
+  if (partner) return partner.game.base_version ?? null;
+  return chain.find((c) => c.game.layer === 'city')?.game.base_version ?? null;
 }
 
 /** Een vastgezette versie in dezelfde vorm als loadLayer, ook als er later kolommen bijkomen. */
@@ -240,9 +249,18 @@ export function composeChain(chain: LayerRows[], version = 0): GamePackage {
   const [baseRows, ...variantRows] = chain;
   if (!baseRows) throw new Error(tr('Geen basisspel gevonden.'));
   const base = rowsToBase(baseRows);
-  const variants = variantRows.map((rows) => rowsToVariant(rows, baseRows));
+  let variants = variantRows.map((rows) => rowsToVariant(rows, baseRows));
+  // Een partnerspel kan op een oudere templateversie draaien dan de stad
+  // eronder: wat de stad voor nieuwere opdrachten invult, telt dan niet mee.
+  if (variantRows.some((r) => r.game.layer === 'partner')) variants = withKnownTasks(variants, base);
   const last = chain[chain.length - 1]!;
   return composeGame(base, variants, { id: last.game.slug, version });
+}
+
+/** Alleen aanpassingen van opdrachten die in het basisspel (deze versie) bestaan. */
+export function withKnownTasks(variants: Variant[], base: Pick<BaseGame, 'tasks'>): Variant[] {
+  const keys = new Set(base.tasks.map((t) => t.id));
+  return variants.map((v) => ({ ...v, overrides: v.overrides.filter((o) => !('task' in o.target) || keys.has(o.target.task)) }));
 }
 
 export async function publish(db: SupabaseClient, gameId: string): Promise<number> {
@@ -335,16 +353,30 @@ export async function publishLive(
 
 /**
  * De fysieke puzzels die de stad per puzzelplek heeft gekozen (stap 8 van
- * "Stad inrichten") in het spelpakket zetten. Een klant erft de keuze van zijn stad.
+ * "Stad inrichten") in het spelpakket zetten. Een partnerspel kan per plek een
+ * andere puzzel kiezen; een klant erft de keuze van zijn stad of partnerspel.
  */
 export async function withChosenPuzzles(db: SupabaseClient, chain: LayerRows[], pkg: GamePackage): Promise<GamePackage> {
   const city = chain.find((c) => c.game.layer === 'city');
   if (!city) return pkg;
-  const choice = puzzleChoice(city.game.settings, pkg);
+  const partner = chain.find((c) => c.game.layer === 'partner');
+  const choice = chainPuzzleChoice(city.game.settings, partner?.game.settings, pkg);
   const ids = [...new Set(Object.values(choice).filter((v): v is string => !!v))];
   if (!ids.length) return pkg;
   const rows = check<PuzzleRow[]>((await db.from('puzzles').select(PUZZLE_COLUMNS).in('id', ids)) as never);
   return applyPuzzles(pkg, choice, rows);
+}
+
+/** Keuze van de stad, met daaroverheen wat het partnerspel per plek anders kiest. */
+export function chainPuzzleChoice(
+  city: Record<string, unknown>,
+  partner: Record<string, unknown> | undefined,
+  pkg: GamePackage,
+): Record<string, string | null> {
+  const base = puzzleChoice(city, pkg);
+  if (!partner) return base;
+  const own = puzzleChoice(partner, pkg);
+  return Object.fromEntries(Object.entries(base).map(([slot, id]) => [slot, own[slot] ?? id]));
 }
 
 // ---------------------------------------------------------------------------
@@ -644,4 +676,68 @@ export async function createCustomVariant(db: SupabaseClient, orgId: string, inp
 export async function setGameVersionNote(db: SupabaseClient, versionId: string, note: string): Promise<void> {
   const text = note.trim();
   check(await db.from('game_versions').update({ note: text || null }).eq('id', versionId).select('id').single());
+}
+
+// ---------------------------------------------------------------------------
+// Partnerspellen
+// ---------------------------------------------------------------------------
+
+/** Maakt een partnerspel op een stad, bij de partner. Geeft het id. */
+export async function createPartnerGame(db: SupabaseClient, partnerId: string, cityId: string, name: string): Promise<string> {
+  return check<string>(
+    (await db.rpc('create_partner_game', { p_partner: partnerId, p_city: cityId, p_name: name.trim() })) as never,
+  );
+}
+
+/** Versies waar een partner naartoe kan: niet onder het minimum en niet boven de stad. */
+export function partnerVersionChoices(versions: readonly BaseVersion[], min: number | null, city: number | null): BaseVersion[] {
+  return versions.filter((v) => (min === null || v.version >= min) && (city === null || v.version <= city));
+}
+
+/** Foutmelding van de database (minimumversie of versie van de stad) in gewone taal. */
+function versionError(error: { code?: string; message: string }): Error {
+  if (error.code === 'P0008') return new Error(tr('Deze templateversie kan niet: {reason}', { reason: error.message }));
+  return new Error(error.message);
+}
+
+/**
+ * Zet een partnerspel over naar een andere templateversie en publiceert het
+ * (met de op-maatvarianten eronder) opnieuw als dat gevraagd is.
+ */
+export async function setPartnerTemplateVersion(
+  db: SupabaseClient,
+  gameId: string,
+  version: number,
+  republish: boolean,
+  updateLive = false,
+  note?: string,
+): Promise<{ updated: number }> {
+  const r = await db.rpc('set_partner_template_version', { p_game: gameId, p_version: version });
+  if (r.error) throw versionError(r.error);
+  let updated = 0;
+  if (republish) {
+    updated += (await publishLive(db, gameId, updateLive, note)).updated;
+    const clients = check<{ id: string }[]>(
+      (await db.from('games').select('id').eq('parent_id', gameId).eq('layer', 'client')) as never,
+    );
+    for (const c of clients) updated += (await publishLive(db, c.id, updateLive, note)).updated;
+  }
+  return { updated };
+}
+
+/**
+ * Zet een gepubliceerde versie terug als nieuwe versie (v10 terug wordt v12),
+ * met de aanpassingen van toen. Zet eventueel de open tickets meteen over.
+ */
+export async function restoreGameVersion(
+  db: SupabaseClient,
+  versionId: string,
+  note: string,
+  updateLive: boolean,
+): Promise<{ version: number; updated: number }> {
+  const text = note.trim();
+  const r = await db.rpc('restore_game_version', { p_version: versionId, ...(text ? { p_note: text } : {}) });
+  if (r.error) throw versionError(r.error);
+  const row = r.data as { id: string; version: number };
+  return { version: row.version, updated: updateLive ? await updateLiveSessions(db, row.id) : 0 };
 }

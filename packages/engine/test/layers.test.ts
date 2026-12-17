@@ -74,6 +74,28 @@ describe('gelaagd gamemodel', () => {
     expect(() => composeGame(theHuntBase, [parteon, amsterdam], meta)).toThrow(/staat na een klantvariant/);
   });
 
+  it('een partnerspel past opdrachten aan die voor partners openstaan, en wat een klant mag', () => {
+    const base: BaseGame = JSON.parse(JSON.stringify(theHuntBase));
+    const key = base.tasks[0]!.id;
+    base.overridable.push({ target: { task: key, field: 'answer' }, layers: ['partner'] });
+    const partner = {
+      id: 'noord',
+      layer: 'partner' as const,
+      name: { nl: 'Noord' },
+      overrides: [{ target: { task: key, field: 'answer' as const }, value: { type: 'text', accepted: ['noord'] } }],
+    };
+    const game = composeGame(base, [leeuwarden, partner], meta);
+    expect(game.tasks.find((x) => x.id === key)!.answer).toEqual({ type: 'text', accepted: ['noord'] });
+    // Wat een klant mag, mag een partner ook.
+    const asPartner = { ...parteon, id: 'parteon-partner', layer: 'partner' as const };
+    expect(task(composeGame(base, [leeuwarden, asPartner], meta), 'lokaal-1').body.nl).toBe('Wat is de duurzaamheidsambitie van Parteon?');
+    // Een klant mag het partnerveld niet.
+    expect(() => composeGame(base, [leeuwarden, { ...partner, layer: 'client' as const }], meta)).toThrow(/mag niet worden aangepast door een klant/);
+    // Volgorde: stad, partner, klant.
+    expect(() => composeGame(base, [leeuwarden, parteon, partner], meta)).toThrow(/partnerspel noord staat na een klantvariant/);
+    expect(() => composeGame(base, [leeuwarden, partner, parteon], meta)).not.toThrow();
+  });
+
   it('het basisspel bevat geen dode verwijzingen', () => {
     expect(validateGame({ ...theHuntBase, version: 0 })).toEqual([]);
     const broken = { ...theHuntBase, version: 0, rules: [{ id: 'x', when: { kind: 'completed' as const, select: { task: 'bestaat-niet' } }, then: [{ kind: 'end' as const, ending: 'nee' }] }] };

@@ -5,6 +5,9 @@
  * door wie die is gepubliceerd, hoeveel tickets ermee spelen en wat er anders
  * is dan de versie ervoor. Bovenaan: wat er nu klaarstaat maar nog niet
  * gepubliceerd is.
+ *
+ * Terugzetten: een oudere versie wordt een nieuwe versie (v11 niet goed,
+ * terug naar v10: dat wordt v12), met de aanpassingen van toen.
  */
 import type { GamePackage } from "@hunt/engine";
 import Link from "next/link";
@@ -14,7 +17,7 @@ import { GameNav } from "@/editor/GameNav";
 import { TemplateDiff } from "@/editor/TemplateDiff";
 import { displayName } from "@/lib/game-name";
 import type { LayerRows } from "@/lib/game-model";
-import { draftPackage, loadChain, setGameVersionNote } from "@/lib/game-store";
+import { draftPackage, loadChain, restoreGameVersion, setGameVersionNote } from "@/lib/game-store";
 import { useLanguage } from "@/lib/language";
 import { supabase } from "@/lib/supabase";
 import { changeCounts, packageChanges } from "@/lib/version-diff";
@@ -28,6 +31,10 @@ interface VersionRow {
   /** Wat het team bij het publiceren opschreef; null als er niets is ingevuld. */
   note: string | null;
   package: GamePackage;
+  /** Gemaakt met Terugzetten: de versie waarvan dit een kopie is. */
+  restored_from: number | null;
+  /** Instellingen uit de bewaarde aanpassingen; leeg bij versies van vóór Terugzetten. */
+  snap: Record<string, unknown> | null;
 }
 
 export default function VersiesPage() {
@@ -43,6 +50,10 @@ export default function VersiesPage() {
   /** Notitie die nu wordt aangepast: versie-id en tekst. */
   const [editing, setEditing] = useState<{ id: string; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
+  /** Versie die teruggezet gaat worden (na bevestigen). */
+  const [restoring, setRestoring] = useState<VersionRow | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     const db = supabase();
@@ -52,7 +63,7 @@ export default function VersiesPage() {
           loadChain(db, id),
           db
             .from("game_versions")
-            .select("id, version, published_at, published_by, note, package")
+            .select("id, version, published_at, published_by, note, package, restored_from, snap:snapshot->settings")
             .eq("game_id", id)
             .order("version", { ascending: false }),
           db.from("games").select("org_id").eq("id", id).maybeSingle(),
@@ -92,7 +103,7 @@ export default function VersiesPage() {
         setErrors([err instanceof Error ? err.message : String(err)]);
       }
     })();
-  }, [id]);
+  }, [id, reload]);
 
   // Wijzigingen per versie ten opzichte van de versie ervoor.
   const diffs = useMemo(() => {
@@ -140,6 +151,28 @@ export default function VersiesPage() {
     }
   };
 
+  const doRestore = async () => {
+    if (!restoring) return;
+    setSaving(true);
+    setErrors([]);
+    setNotice(null);
+    try {
+      const r = await restoreGameVersion(supabase(), restoring.id, "", false);
+      setNotice(
+        t("Versie {from} is teruggezet als versie {n}. Nieuwe tickets spelen met versie {n}; lopende tickets houden hun versie.", {
+          from: restoring.version,
+          n: r.version,
+        }),
+      );
+      setRestoring(null);
+      setReload((n) => n + 1);
+    } catch (err) {
+      setErrors([err instanceof Error ? err.message : String(err)]);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   /** "3 opdrachten · 1 tabblad" */
   const summary = (c: TemplateChanges): string => {
     if (!hasChanges(c)) return t("geen wijzigingen");
@@ -172,6 +205,7 @@ export default function VersiesPage() {
         {t("Elke keer dat je op Publiceren klikt, ontstaat een nieuwe versie. Hier zie je per versie wat er veranderd is ten opzichte van de versie ervoor.")}
       </p>
 
+      {notice ? <p className="notice">{notice}</p> : null}
       {errors.length > 0 ? (
         <ul className="errors">
           {errors.map((e, i) => (
@@ -217,7 +251,8 @@ export default function VersiesPage() {
                   style={{ display: "block", width: "100%", textAlign: "left", padding: 0 }}
                 >
                   <strong>v{v.version}</strong>
-                  {i === 0 ? <> <span className="badge open">{t("nieuwste")}</span></> : null}{" "}
+                  {i === 0 ? <> <span className="badge open">{t("nieuwste")}</span></> : null}
+                  {v.restored_from ? <> <span className="badge test">{t("teruggezet van v{n}", { n: v.restored_from })}</span></> : null}{" "}
                   <span className="muted">
                     {new Date(v.published_at).toLocaleString(locale)}
                     {by ? ` · ${t("door {who}", { who: by })}` : ""}
@@ -251,8 +286,33 @@ export default function VersiesPage() {
                     <button type="button" className="link small" onClick={() => setEditing({ id: v.id, text: v.note ?? "" })}>
                       {v.note ? t("Notitie aanpassen") : t("Notitie toevoegen")}
                     </button>
+                    {i > 0 && v.snap ? (
+                      <>
+                        {" · "}
+                        <button type="button" className="link small" disabled={saving} onClick={() => setRestoring(v)}>
+                          {t("Terugzetten")}
+                        </button>
+                      </>
+                    ) : null}
                   </p>
                 )}
+                {restoring?.id === v.id ? (
+                  <div className="actions" style={{ marginTop: 8 }}>
+                    <span>
+                      {t("Versie {from} terugzetten? Het spel krijgt weer de aanpassingen van toen en dat wordt versie {n}. Versie {latest} blijft in de lijst staan.", {
+                        from: v.version,
+                        n: versions[0]!.version + 1,
+                        latest: versions[0]!.version,
+                      })}
+                    </span>
+                    <button type="button" onClick={() => void doRestore()} disabled={saving}>
+                      {saving ? t("Bezig…") : t("Ja, terugzetten")}
+                    </button>
+                    <button type="button" className="secondary" onClick={() => setRestoring(null)} disabled={saving}>
+                      {t("Annuleren")}
+                    </button>
+                  </div>
+                ) : null}
                 {isOpen ? (
                   <div style={{ marginTop: 10 }}>
                     {diff ? (

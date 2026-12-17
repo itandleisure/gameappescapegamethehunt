@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState, type ChangeEvent, type ReactNode } fr
 import { RichText } from '@/editor/RichText';
 import { answerToRow, rowsToBase, taskSettings, rowsToVariant, type GameRow, type LayerRows, type TranslationRow } from '@/lib/game-model';
 import { loadChain } from '@/lib/game-store';
+import { isOpenForPartners, partnerFieldChanges } from '@/lib/partner-fields';
 import { tKey } from '@/lib/i18n';
 import { useT } from '@/lib/language';
 import { ILLUSTRATIONS, ILLUSTRATION_LABELS, illustrationSource, isLocalized, type Illustration } from '@/lib/illustrations';
@@ -162,7 +163,8 @@ export default function TaskPage() {
   // Welke velden mag deze laag aanpassen?
   const allowed = new Set<TaskField>(
     baseRows.overridable
-      .filter((o) => o.task_id === taskRow.id && o.layers.includes(layer))
+      // Een partnerspel mag ook alles wat een klant mag (zoals de morsecodepuzzel).
+      .filter((o) => o.task_id === taskRow.id && (o.layers.includes(layer) || (layer === 'partner' && o.layers.includes('client'))))
       .map((o) => o.field as TaskField),
   );
   const may = (field: Editable) =>
@@ -269,6 +271,33 @@ export default function TaskPage() {
       }
     }
   }
+
+  /** Template: de opdracht open of dicht zetten voor partners (slaat meteen op). */
+  const togglePartners = async (open: boolean) => {
+    setBusy(true);
+    setErrors([]);
+    setNotice(null);
+    try {
+      const c = partnerFieldChanges(baseRows.overridable, taskRow.id, open);
+      if (c.insert.length) must(await db.from('overridable_fields').insert(c.insert.map((r) => ({ ...r, game_id: id }))));
+      for (const u of c.update) {
+        must(await db.from('overridable_fields').update({ layers: u.layers }).eq('game_id', id).eq('task_id', taskRow.id).eq('field', u.field));
+      }
+      if (c.remove.length) {
+        must(await db.from('overridable_fields').delete().eq('game_id', id).eq('task_id', taskRow.id).in('field', c.remove));
+      }
+      setNotice(
+        open
+          ? t('Partners mogen deze opdracht nu aanpassen. Sla de template op als nieuwe versie; een partner kan het gebruiken zodra zijn partnerspel op die versie zit.')
+          : t('Partners kunnen deze opdracht niet meer aanpassen (vanaf de volgende templateversie). Wat een partner al had aangepast, telt dan niet meer mee.'),
+      );
+      await load();
+    } catch (err) {
+      setErrors([err instanceof Error ? err.message : String(err)]);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const uploadImage = async (e: ChangeEvent<HTMLInputElement>) => {
     const chosen = e.target.files?.[0];
@@ -410,7 +439,7 @@ export default function TaskPage() {
     <div className="taskedit">
       <p className="muted small crumbs">
         <Link href="/spellen">{t('Spellen')}</Link> › <Link href={`/spellen/${id}`}>{self.game.slug}</Link> › {t('opdracht {key}', { key })}
-        {isVariant ? ` · ${layer === 'city' ? t('stadsvariant') : t('klantvariant')}` : ''}
+        {isVariant ? ` · ${layer === 'city' ? t('stadsvariant') : layer === 'partner' ? t('partnerspel') : t('klantvariant')}` : ''}
       </p>
       <div className="te-head">
         <h1 title={title}>{t('Bewerk: {title}', { title })}</h1>
@@ -478,12 +507,29 @@ export default function TaskPage() {
         </div>
       ) : null}
 
+      {!isVariant ? (
+        <p className="check" style={{ margin: '8px 0' }}>
+          <input
+            type="checkbox"
+            id="partner-open"
+            checked={isOpenForPartners(baseRows.overridable, taskRow.id)}
+            disabled={busy}
+            onChange={(e) => void togglePartners(e.target.checked)}
+          />
+          <label htmlFor="partner-open" style={{ margin: 0, fontWeight: 400 }}>
+            {t('Partners mogen deze opdracht aanpassen in hun partnerspel (vraag, antwoord, hints, teksten en foto; punten en locatie blijven van ons)')}
+          </label>
+        </p>
+      ) : null}
+
       <div className="te-body">
         {isVariant && allowed.size === 0 ? (
           <p className="panel">
             {layer === 'city'
               ? t('Het basisspel markeert geen velden van deze opdracht als aanpasbaar voor een stad.')
-              : t('Het basisspel markeert geen velden van deze opdracht als aanpasbaar voor een klant.')}
+              : layer === 'partner'
+                ? t('Deze opdracht staat in de template niet open voor partners. Vraag ons om hem open te zetten.')
+                : t('Het basisspel markeert geen velden van deze opdracht als aanpasbaar voor een klant.')}
           </p>
         ) : null}
 

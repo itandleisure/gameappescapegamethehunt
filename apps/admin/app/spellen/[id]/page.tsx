@@ -17,6 +17,9 @@ import {
   type BaseVersion,
 } from "@/lib/game-store";
 import { GameNav } from "@/editor/GameNav";
+import { ChangeLog } from "@/editor/ChangeLog";
+import { PartnerPuzzles } from "@/editor/PartnerPuzzles";
+import { PartnerTemplateVersion } from "@/editor/PartnerTemplateVersion";
 import { TemplateVersions } from "@/editor/TemplateVersions";
 import { TranslationTools } from "@/editor/TranslationTools";
 import { glossaryOf } from "@/lib/glossary";
@@ -38,6 +41,7 @@ import { PartialTranslation, translateTexts } from "@/lib/translate-client";
 const LAYER_LABEL = {
   base: tKey("Template"),
   city: tKey("Stad"),
+  partner: tKey("Partnerspel"),
   client: tKey("Op maat"),
 } as const;
 const ANSWER_LABEL: Record<string, string> = {
@@ -58,7 +62,7 @@ interface Version {
 interface Child {
   id: string;
   slug: string;
-  layer: "city" | "client";
+  layer: "city" | "partner" | "client";
   base_version: number | null;
   settings: Record<string, unknown>;
 }
@@ -105,6 +109,10 @@ export default function GamePage() {
   const [updateLive, setUpdateLive] = useState(false);
   /** Notitie bij de volgende publicatie: wat is er veranderd? */
   const [publishNote, setPublishNote] = useState("");
+  /** Minimumversie van de template voor partnerspellen. */
+  const [minVersion, setMinVersion] = useState<number | null>(null);
+  /** Telt op na een wijziging, zodat het wijzigingenlog opnieuw laadt. */
+  const [logReload, setLogReload] = useState(0);
 
   const load = useCallback(async () => {
     const db = supabase();
@@ -126,6 +134,11 @@ export default function GamePage() {
       setVersions((v.data ?? []) as Version[]);
       setChildren((k.data ?? []) as Child[]);
       setBaseVersions(await loadBaseVersions(db, c[0]!.game.id));
+      if (c.some((x) => x.game.layer === "partner")) {
+        const b = await db.from("games").select("partner_min_version").eq("id", c[0]!.game.id).maybeSingle();
+        setMinVersion((b.data as { partner_min_version?: number | null } | null)?.partner_min_version ?? null);
+      }
+      setLogReload((n) => n + 1);
       setLive(c[c.length - 1]!.game.layer === "base" ? null : await liveSessionsSummary(db, id));
     } catch (err) {
       setErrors([err instanceof Error ? err.message : String(err)]);
@@ -195,6 +208,8 @@ export default function GamePage() {
   // Versies van het basisspel: vastzetten (basisspel) en kiezen (stad).
   const city = chain.find((c) => c.game.layer === "city");
   const cityVersion = city?.game.base_version ?? null;
+  const partnerRows = chain.find((c) => c.game.layer === "partner");
+  const partnerOrg = partnerRows?.game.org_id ?? null;
   const versionOption = (v: BaseVersion) =>
     versionLabel(v) +
     ` · ${new Date(v.created_at).toLocaleDateString(locale)}` +
@@ -714,6 +729,60 @@ export default function GamePage() {
         </section>
       ) : null}
 
+      {self.game.layer === "partner" && city ? (
+        <>
+          <p className="muted">
+            {t("Partnerspel op de stad {city}. Locaties, spelverloop en punten komen van de stad en de template; de opdrachten die de template voor partners openzet, pas je hier zelf aan.", { city: displayName(city.game) })}
+          </p>
+          <PartnerTemplateVersion
+            gameId={id}
+            baseId={base.game.id}
+            current={self.game.base_version ?? null}
+            versions={baseVersions}
+            cityVersion={cityVersion}
+            minVersion={minVersion}
+            live={live}
+            onDone={async (message) => {
+              setErrors([]);
+              setNotice(message);
+              await load();
+            }}
+            onError={(message) => {
+              setNotice(null);
+              setErrors([message]);
+            }}
+          />
+          <PartnerPuzzles
+            key={JSON.stringify(self.game.settings.puzzles ?? null)}
+            gameId={id}
+            orgId={partnerOrg ?? ""}
+            settings={self.game.settings}
+            slots={[...base.tasks]
+              .filter((tk) => tk.tags.includes("puzzel"))
+              .sort((a, b) => a.position - b.position)
+              .map((tk) => ({ key: tk.key, title: nl(base, "task", tk.key, "title") || tk.key }))}
+            cityChoice={(city.game.settings.puzzles ?? {}) as Record<string, string | null>}
+            onDone={async (message) => {
+              setErrors([]);
+              setNotice(message);
+              await load();
+            }}
+            onError={(message) => {
+              setNotice(null);
+              setErrors([message]);
+            }}
+          />
+        </>
+      ) : null}
+
+      {self.game.layer === "partner" ? (
+        <p>
+          <Link href={`/spellen/${id}/op-maat`} className="button secondary">
+            {t("Op maat maken voor een groep")}
+          </Link>
+        </p>
+      ) : null}
+
       {self.game.layer === "city" ? (
         <p>
           <Link href={`/spellen/${id}/op-maat`} className="button secondary">
@@ -722,7 +791,11 @@ export default function GamePage() {
         </p>
       ) : null}
 
-      {self.game.layer === "client" && city ? (
+      {self.game.layer === "client" && partnerRows ? (
+        <p className="muted">
+          {t("Volgt het partnerspel {game}: {version}.", { game: displayName(partnerRows.game), version: versionText(partnerRows.game.base_version ?? null) })}
+        </p>
+      ) : self.game.layer === "client" && city ? (
         <p className="muted">
           {cityVersion === null
             ? t("Volgt de stad {city}, die de werkversie van het basisspel gebruikt.", { city: city.game.slug })
@@ -776,7 +849,9 @@ export default function GamePage() {
             <p className="muted">
               {self.game.layer === "city"
                 ? t("Een stad past alleen de aanpasbare velden aan. Opdrachten met een stip zijn in deze variant aangepast.")
-                : t("Een klant past alleen de aanpasbare velden aan. Opdrachten met een stip zijn in deze variant aangepast.")}
+                : self.game.layer === "partner"
+                  ? t("Een partner past de opdrachten aan die de template voor partners openzet, en wat een klant mag (zoals de morsecodepuzzel). Opdrachten met een stip zijn in dit partnerspel aangepast.")
+                  : t("Een klant past alleen de aanpasbare velden aan. Opdrachten met een stip zijn in deze variant aangepast.")}
             </p>
           ) : null}
           <div className="table-wrap">
@@ -865,6 +940,14 @@ export default function GamePage() {
               </div>
             </form>
           ) : null}
+        </>
+      ) : null}
+
+      {!isBase ? (
+        <>
+          <h2>{t("Wijzigingen")}</h2>
+          <p className="muted">{t("Wie wat wanneer aanpaste in dit spel, en wanneer het gepubliceerd of teruggezet is.")}</p>
+          <ChangeLog filter={{ gameId: id }} reload={logReload} limit={50} />
         </>
       ) : null}
 

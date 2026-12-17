@@ -71,7 +71,7 @@ export default function CustomVariantPage() {
       const db = supabase();
       const c = await loadChain(db, id);
       const self = c[c.length - 1]!;
-      if (self.game.layer !== 'city') throw new Error(t('Op maat maken kan alleen vanuit een stad.'));
+      if (self.game.layer !== 'city' && self.game.layer !== 'partner') throw new Error(t('Op maat maken kan alleen vanuit een stad of partnerspel.'));
       const s = customSpec(c[0]!);
       const pkg = composeChain(c);
       const k = await db.from('games').select('id, slug, layer, settings').eq('parent_id', id).eq('layer', 'client').order('slug');

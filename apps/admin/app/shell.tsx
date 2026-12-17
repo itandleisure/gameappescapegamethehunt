@@ -16,6 +16,7 @@ const isActive = (href: string, path: string) =>
 const NAV: { href: string; label: string; platformAdmin?: boolean }[] = [
   { href: '/sessies', label: tKey('Tickets') },
   { href: '/spellen', label: tKey('Spellen') },
+  { href: '/partners', label: tKey('Partners'), platformAdmin: true },
   { href: '/templates', label: tKey('Templates') },
   { href: '/puzzels', label: tKey('Puzzels') },
   { href: '/logging', label: tKey('Logging') },
