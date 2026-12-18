@@ -1574,7 +1574,7 @@ export const no: Record<string, string> = {
   "Partners kunnen deze opdracht niet meer aanpassen (vanaf de volgende templateversie). Wat een partner al had aangepast, telt dan niet meer mee.": "Partnere kan ikke lenger tilpasse denne oppgaven (fra neste malversjon). Det en partner allerede har endret, teller da ikke lenger.",
   "partnerspel": "partnerspill",
   "Partners mogen deze opdracht aanpassen in hun partnerspel (vraag, antwoord, hints, teksten en foto; punten en locatie blijven van ons)": "Partnere kan tilpasse denne oppgaven i partnerspillet sitt (spørsmål, svar, hint, tekster og bilde; poeng og sted forblir våre)",
-  "Deze opdracht staat in de template niet open voor partners. Vraag ons om hem open te zetten.": "Denne oppgaven er ikke åpen for partnere i malen. Be oss åpne den.",
+  "Deze opdracht staat in de template niet open voor partners. Vraag support om hem open te laten zetten.": "Denne oppgaven er ikke åpen for partnere i malen. Be support om å få den åpnet.",
   "Partnerspel op de stad {city}. Locaties, spelverloop en punten komen van de stad en de template; de opdrachten die de template voor partners openzet, pas je hier zelf aan.": "Partnerspill i byen {city}. Steder, spillforløp og poeng kommer fra byen og malen; oppgavene malen åpner for partnere, tilpasser du selv her.",
   "Volgt het partnerspel {game}: {version}.": "Følger partnerspillet {game}: {version}.",
   "Een partner past de opdrachten aan die de template voor partners openzet, en wat een klant mag (zoals de morsecodepuzzel). Opdrachten met een stip zijn in dit partnerspel aangepast.": "En partner tilpasser oppgavene malen åpner for partnere, pluss det en kunde kan (som morsekodegåten). Oppgaver med en prikk er endret i dette partnerspillet.",
