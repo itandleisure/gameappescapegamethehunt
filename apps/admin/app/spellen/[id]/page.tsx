@@ -10,8 +10,14 @@ import {
   loadBaseVersions,
   loadChain,
   liveSessionsSummary,
+  liveSessionsBehind,
+  hasUnsavedChanges,
+  isGameLive,
   resetTasks,
-  publishLive,
+  saveVersion,
+  savedNotice,
+  setGameLive,
+  updateLiveSessions,
   type LiveSessions,
   setCityBaseVersion,
   versionLabel,
@@ -106,11 +112,16 @@ export default function GamePage() {
   const [nameDraft, setNameDraft] = useState<NameByLang | null>(null);
   /** Voortgang van "Alle opdrachten vertalen". */
   const [bulk, setBulk] = useState<{ done: number; total: number } | null>(null);
-  /** Open tickets die bij publiceren live bijgewerkt kunnen worden. */
+  /** Open tickets van dit spel (voor het overstappen van een partnerspel). */
   const [live, setLive] = useState<LiveSessions | null>(null);
-  const [updateLive, setUpdateLive] = useState(false);
-  /** Notitie bij de volgende publicatie: wat is er veranderd? */
-  const [publishNote, setPublishNote] = useState("");
+  /** Open tickets die nog op een oudere versie spelen dan de nieuwste. */
+  const [behind, setBehind] = useState<LiveSessions | null>(null);
+  /** Het schuifje Live: mogen nieuwe tickets (en de webshop) dit spel gebruiken? */
+  const [gameLive, setGameLiveState] = useState(true);
+  /** Wijzigingen van na de nieuwste versie (opslaan lukte toen niet). */
+  const [unsaved, setUnsaved] = useState(false);
+  /** Naam van een stad (of spel) hierboven die niet live staat: dan dit spel ook niet. */
+  const [parentOff, setParentOff] = useState<string | null>(null);
   /** Minimumversie van de template voor partnerspellen. */
   const [minVersion, setMinVersion] = useState<number | null>(null);
   /** Telt op na een wijziging, zodat het wijzigingenlog opnieuw laadt. */
@@ -141,7 +152,26 @@ export default function GamePage() {
         setMinVersion((b.data as { partner_min_version?: number | null } | null)?.partner_min_version ?? null);
       }
       setLogReload((n) => n + 1);
-      setLive(c[c.length - 1]!.game.layer === "base" ? null : await liveSessionsSummary(db, id));
+      if (c[c.length - 1]!.game.layer === "base") {
+        setLive(null);
+        setBehind(null);
+      } else {
+        const latest = ((v.data ?? []) as Version[])[0] ?? null;
+        const above = c.slice(1, -1);
+        const [summary, behindNow, isLive, changed, aboveLive] = await Promise.all([
+          liveSessionsSummary(db, id),
+          liveSessionsBehind(db, id),
+          isGameLive(db, id),
+          hasUnsavedChanges(db, id, latest?.published_at ?? null),
+          Promise.all(above.map((x) => isGameLive(db, x.game.id))),
+        ]);
+        const off = above.find((_, i) => !aboveLive[i]);
+        setParentOff(off ? displayName(off.game, off.translations) : null);
+        setLive(summary);
+        setBehind(behindNow);
+        setGameLiveState(isLive);
+        setUnsaved(changed || !latest);
+      }
     } catch (err) {
       setErrors([err instanceof Error ? err.message : String(err)]);
     }
@@ -183,26 +213,60 @@ export default function GamePage() {
     changed.delete("");
   }
 
-  const doPublish = async () => {
+  /** Na een wijziging: meteen een nieuwe versie, en de melding daarover. */
+  const saveNow = async () => savedNotice(await saveVersion(supabase(), id), t) ?? "";
+
+  /** Opslaan: een nieuwe versie maken van wat er nu staat (meestal gebeurt dat al bij elke wijziging). */
+  const doSave = async () => {
     setBusy(true);
     setErrors([]);
     setNotice(null);
     try {
-      const { version, updated } = await publishLive(supabase(), id, updateLive && (live?.sessions ?? 0) > 0, publishNote);
+      const r = await saveVersion(supabase(), id);
+      if (r.kind === "failed") setErrors([savedNotice(r, t)!]);
+      else setNotice(t("Opgeslagen.") + " " + savedNotice(r, t));
+      await load();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** Het schuifje Live. Aanzetten slaat eerst op als er nog geen (nieuwste) versie is. */
+  const doToggleLive = async (on: boolean) => {
+    setBusy(true);
+    setErrors([]);
+    setNotice(null);
+    try {
+      if (on && (unsaved || !versions[0])) {
+        const r = await saveVersion(supabase(), id);
+        if (r.kind === "failed") throw new Error(savedNotice(r, t)!);
+      }
+      await setGameLive(supabase(), id, on);
       setNotice(
-        updated > 0
-          ? t("Gepubliceerd als versie {n}. {count} lopende tickets zijn bijgewerkt: de spelers krijgen binnen een halve minuut de melding “Spel bijgewerkt” en spelen verder met hun voortgang.", { n: version, count: updated })
-          : t("Gepubliceerd als versie {n}. Nieuwe tickets kunnen deze versie kiezen.", { n: version }),
+        on
+          ? t("Het spel staat live: nieuwe tickets en de webshop kunnen het gebruiken.")
+          : t("Het spel staat uit: er kunnen geen nieuwe tickets mee gemaakt worden, behalve testtickets. Lopende tickets spelen gewoon door."),
       );
-      setUpdateLive(false);
-      setPublishNote("");
       await load();
     } catch (err) {
-      setErrors(
-        err instanceof CompositionError
-          ? err.issues
-          : [err instanceof Error ? err.message : String(err)],
-      );
+      setErrors([err instanceof Error ? err.message : String(err)]);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** Zet de open tickets over op de nieuwste versie (zoals "Update live players" bij Loquiz). */
+  const doUpdatePlayers = async () => {
+    if (!versions[0]) return;
+    setBusy(true);
+    setErrors([]);
+    setNotice(null);
+    try {
+      const updated = await updateLiveSessions(supabase(), versions[0].id);
+      setNotice(t("{count} lopende tickets zijn bijgewerkt naar versie {n}: de spelers krijgen binnen een halve minuut de melding “Spel bijgewerkt” en spelen verder met hun voortgang.", { count: updated, n: versions[0].version }));
+      await load();
+    } catch (err) {
+      setErrors([err instanceof Error ? err.message : String(err)]);
     } finally {
       setBusy(false);
     }
@@ -234,7 +298,7 @@ export default function GamePage() {
           ? t("Deze stad volgt nu de werkversie van het basisspel.")
           : t("Deze stad bouwt nu voort op {version}.", { version: versionText(version) })) +
           " " +
-          t("Publiceer de stad (en de klantvarianten eronder) opnieuw om dit in nieuwe tickets te gebruiken."),
+          (await saveNow()),
       );
       await load();
     } catch (err) {
@@ -361,11 +425,11 @@ export default function GamePage() {
       return;
     }
     setNotice(
-      (isBase ? t("{lang} toegevoegd. Vertaal nu de opdrachten (knop bij Opdrachten) en sla de template daarna op als nieuwe versie.", {
-        lang: gameLanguageName(lang),
-      }) : t("{lang} toegevoegd. Vertaal nu de opdrachten (knop bij Opdrachten) en publiceer daarna het spel.", {
-        lang: gameLanguageName(lang),
-      })),
+      isBase
+        ? t("{lang} toegevoegd. Vertaal nu de opdrachten (knop bij Opdrachten) en sla de template daarna op als nieuwe versie.", {
+            lang: gameLanguageName(lang),
+          })
+        : t("{lang} toegevoegd. Vertaal nu de opdrachten (knop bij Opdrachten).", { lang: gameLanguageName(lang) }) + " " + (await saveNow()),
     );
     await load();
   };
@@ -426,13 +490,13 @@ export default function GamePage() {
 
   /** Partnerspel: alle eigen aanpassingen van opdrachten weg, terug naar de template. */
   const doResetAll = async () => {
-    if (!window.confirm(t("Alle opdrachten terugzetten naar de template? Je eigen teksten, antwoorden en foto's van alle opdrachten verdwijnen uit dit spel. Wat al gepubliceerd is, blijft in die versie staan."))) return;
+    if (!window.confirm(t("Alle opdrachten terugzetten naar de template? Je eigen teksten, antwoorden en foto's van alle opdrachten verdwijnen uit dit spel. Wat al in een versie staat, blijft daarin bewaard."))) return;
     setBusy(true);
     setErrors([]);
     setNotice(null);
     try {
       await resetTasks(supabase(), id, null);
-      setNotice(t("Alle opdrachten staan weer zoals in de template. Publiceer het spel om dit in nieuwe tickets te gebruiken."));
+      setNotice(t("Alle opdrachten staan weer zoals in de template.") + " " + (await saveNow()));
       await load();
     } catch (err) {
       setErrors([err instanceof Error ? err.message : String(err)]);
@@ -496,10 +560,10 @@ export default function GamePage() {
         (isBase ? t("{n} opdrachten vertaald ({rows} teksten). Controleer ze in de opdrachten en sla de template daarna op als nieuwe versie.", {
           n: order.length,
           rows: added,
-        }) : t("{n} opdrachten vertaald ({rows} teksten). Controleer ze in de opdrachten en publiceer daarna het spel.", {
+        }) : t("{n} opdrachten vertaald ({rows} teksten). Controleer ze in de opdrachten.", {
           n: order.length,
           rows: added,
-        })),
+        }) + " " + (await saveNow())),
       );
     } catch (err) {
       setErrors([err instanceof Error ? err.message : String(err)]);
@@ -598,38 +662,38 @@ export default function GamePage() {
         layer={self.game.layer}
         legacy={Boolean(legacy)}
         active="overzicht"
-        // Een template legt zijn versies vast met de templateversies hieronder;
-        // publiceren (een versie waar hunts mee spelen) hoort bij een stad of klant.
+        // Een template legt zijn versies vast met de templateversies hieronder.
+        // Een stad, klant- of partnerspel krijgt bij elke opgeslagen wijziging
+        // een nieuwe versie; het schuifje Live bepaalt of nieuwe tickets hem krijgen.
         before={
           isBase ? null : (
             <>
-              <input
-                type="text"
-                value={publishNote}
-                maxLength={2000}
-                disabled={busy}
-                onChange={(e) => setPublishNote(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !busy) void doPublish();
-                }}
-                placeholder={t("Wat is er veranderd? (optioneel)")}
-                aria-label={t("Notitie bij deze versie")}
-                style={{ minWidth: 240, flex: "1 1 240px", maxWidth: 420 }}
-              />
-              <button onClick={() => void doPublish()} disabled={busy}>
-                {busy ? t("Bezig…") : t("Publiceren")}
-              </button>
-              {live && live.sessions > 0 ? (
-                <label
-                  style={{ display: "inline-flex", gap: 6, alignItems: "center", fontWeight: "normal" }}
-                  title={t("De open tickets van dit spel krijgen meteen de nieuwe versie. Opgeloste opdrachten, punten en tijd blijven bewaard.")}
+              <label
+                className="switch"
+                style={{ fontSize: 15 }}
+                title={t("Aan: nieuwe tickets en de webshop kunnen dit spel gebruiken. Uit: alleen testtickets. Lopende tickets spelen altijd door.")}
+              >
+                <input type="checkbox" role="switch" checked={gameLive} disabled={busy} onChange={(e) => void doToggleLive(e.target.checked)} />
+                <span className="slider" aria-hidden="true" />
+                <span className={gameLive ? "on" : "off"}>{gameLive ? t("Live") : t("Niet live")}</span>
+              </label>
+              {unsaved ? (
+                <button onClick={() => void doSave()} disabled={busy} title={t("Er zijn wijzigingen die nog niet in een versie staan.")}>
+                  {busy ? t("Bezig…") : t("Opslaan")}
+                </button>
+              ) : null}
+              {behind && behind.sessions > 0 ? (
+                <button
+                  className="secondary"
+                  onClick={() => void doUpdatePlayers()}
+                  disabled={busy}
+                  title={t("De open tickets van dit spel krijgen meteen de nieuwste versie. Opgeloste opdrachten, punten en tijd blijven bewaard.")}
                 >
-                  <input type="checkbox" checked={updateLive} disabled={busy} onChange={(e) => setUpdateLive(e.target.checked)} />
-                  {t("Ook lopende spelers bijwerken ({sessions} open tickets, {teams} teams spelen nu)", {
-                    sessions: live.sessions,
-                    teams: live.teams,
+                  {t("Lopende spelers bijwerken ({sessions} open tickets, {teams} teams spelen nu)", {
+                    sessions: behind.sessions,
+                    teams: behind.teams,
                   })}
-                </label>
+                </button>
               ) : null}
             </>
           )
@@ -637,16 +701,23 @@ export default function GamePage() {
         after={
           isBase ? null : versions[0] ? (
             <Link href={`/spellen/${id}/versies`} className="muted" title={t("Bekijk per versie wat er veranderd is")}>
-              {t("Laatste versie: v{n} van {date}", {
-                n: versions[0].version,
-                date: new Date(versions[0].published_at).toLocaleString(locale),
-              })}
+              {unsaved
+                ? t("Nog niet alles opgeslagen · laatste versie: v{n}", { n: versions[0].version })
+                : t("Alles opgeslagen in v{n} van {date}", {
+                    n: versions[0].version,
+                    date: new Date(versions[0].published_at).toLocaleString(locale),
+                  })}
             </Link>
           ) : (
-            <span className="muted">{t('Nog niet gepubliceerd.')}</span>
+            <span className="muted">{t("Nog niet opgeslagen als versie.")}</span>
           )
         }
       />
+      {!isBase && parentOff ? (
+        <p className="muted">
+          {t("{name} staat niet live, dus dit spel ook niet: er kunnen alleen testtickets mee gemaakt worden.", { name: parentOff })}
+        </p>
+      ) : null}
       {notice ? <p className="notice">{notice}</p> : null}
       {errors.length > 0 ? (
         <ul className="errors">
@@ -1029,7 +1100,7 @@ export default function GamePage() {
       {!isBase ? (
         <>
           <h2>{t("Wijzigingen")}</h2>
-          <p className="muted">{t("Wie wat wanneer aanpaste in dit spel, en wanneer het gepubliceerd of teruggezet is.")}</p>
+          <p className="muted">{t("Wie wat wanneer aanpaste in dit spel, wanneer er een versie bij kwam of teruggezet is, en wanneer het live of uit gezet is.")}</p>
           <ChangeLog filter={{ gameId: id }} reload={logReload} limit={50} />
         </>
       ) : null}

@@ -60,6 +60,8 @@ export function httpError(error: { code?: string; message?: string }): { status:
       return { status: 401, error: 'Ongeldige webshopsleutel.' };
     case 'P0002':
       return { status: 404, error: error.message ?? 'Spel niet gevonden.' };
+    case 'P0009':
+      return { status: 409, error: 'Dit spel staat niet live.' };
     case '22023':
       return { status: 400, error: error.message ?? 'Ongeldige bestelling.' };
     default:

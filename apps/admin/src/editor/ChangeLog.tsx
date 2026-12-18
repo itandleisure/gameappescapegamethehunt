@@ -46,7 +46,9 @@ export function ChangeLog({
       case 'template_version':
         return t('Templateversie {old} → {new}', { old: s.old == null ? t('werkversie') : `v${String(s.old)}`, new: s.new == null ? t('werkversie') : `v${String(s.new)}` });
       case 'published':
-        return t('Gepubliceerd als versie {n}', { n: String(s.version) }) + (s.note ? ` · ${String(s.note)}` : '');
+        return t('Nieuwe versie {n}', { n: String(s.version) }) + (s.note ? ` · ${String(s.note)}` : '');
+      case 'live':
+        return s.live ? t('Live gezet') : t('Niet meer live');
       case 'restored':
         return t('Versie {from} teruggezet als versie {n}', { from: String(s.from), n: String(s.version) });
       case 'ticket_created':

@@ -59,7 +59,7 @@ De sleutel mag ook in de header `X-Webshop-Key` staan.
 ```
 
 Fouten komen terug als `{ "error": "…" }` met `400` (bericht klopt niet), `401` (sleutel ontbreekt of is ongeldig),
-`404` (onbekend of nog niet gepubliceerd spel) of `500`.
+`404` (onbekend spel, of nog geen versie), `409` (het spel staat niet live: schuifje Live bij het spel) of `500`.
 
-Het ticket krijgt de nieuwste gepubliceerde versie van het spel en de standaard uit Instellingen › Nieuwe tickets
+Het ticket krijgt de nieuwste versie van het spel en de standaard uit Instellingen › Nieuwe tickets
 (tijdzone, tracks, teamchat). Het maximum aantal teams is daarna in de beheeromgeving op de ticketpagina aan te passen.

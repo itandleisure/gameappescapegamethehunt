@@ -3,7 +3,7 @@
  * Spellen lezen, importeren en publiceren via Supabase. De omzetting tussen
  * engine-model en rijen staat in game-model.ts.
  */
-import { composeGame, type BaseGame, type GamePackage, type Variant } from '@hunt/engine';
+import { composeGame, CompositionError, type BaseGame, type GamePackage, type Variant } from '@hunt/engine';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   baseToRows,
@@ -314,6 +314,76 @@ export async function publishVersion(db: SupabaseClient, gameId: string, note?: 
 }
 
 // ---------------------------------------------------------------------------
+// Opslaan = meteen een nieuwe versie (het schuifje Live bepaalt wie hem krijgt)
+// ---------------------------------------------------------------------------
+
+/**
+ * Wat er na het opslaan van een wijziging met de versies gebeurde.
+ * - template: een template (basisspel) krijgt geen versie bij opslaan; die legt
+ *   zijn versies vast bij Templateversies.
+ * - saved: er is een nieuwe versie; `live` zegt of nieuwe tickets hem krijgen.
+ * - failed: opgeslagen, maar het spel is (nog) niet speelbaar samen te stellen.
+ */
+export type SaveOutcome =
+  | { kind: 'template' }
+  | { kind: 'saved'; version: number; live: boolean }
+  | { kind: 'failed'; error: string };
+
+/** Staat het spel live (nieuwe tickets en webshop)? Zonder kolom live: ja. */
+export async function isGameLive(db: SupabaseClient, gameId: string): Promise<boolean> {
+  const r = await db.from('games').select('live').eq('id', gameId).maybeSingle();
+  return (r.data as { live?: boolean } | null)?.live !== false;
+}
+
+/** Zet het schuifje Live van een stad, klant- of partnerspel. */
+export async function setGameLive(db: SupabaseClient, gameId: string, live: boolean): Promise<void> {
+  check(await db.from('games').update({ live }).eq('id', gameId).neq('layer', 'base').select('id').single());
+}
+
+/**
+ * Na het opslaan van een stad, klant- of partnerspel: meteen een nieuwe versie
+ * maken (vroeger de knop Publiceren), zodat nieuwe tickets de wijziging
+ * krijgen. Een stad neemt de klantvarianten eronder mee. Lopende tickets
+ * blijven op hun versie (zie "Lopende spelers bijwerken" op het overzicht).
+ */
+export async function saveVersion(db: SupabaseClient, gameId: string): Promise<SaveOutcome> {
+  const game = check<{ layer: string }>(
+    (await db.from('games').select('layer').eq('id', gameId).single()) as never,
+  );
+  if (game.layer === 'base') return { kind: 'template' };
+  try {
+    const v = await publishVersion(db, gameId);
+    const live = await isGameLive(db, gameId);
+    if (game.layer === 'city') {
+      const clients = check<{ id: string }[]>(
+        (await db.from('games').select('id').eq('parent_id', gameId).eq('layer', 'client')) as never,
+      );
+      // Een klantvariant die (nog) niet lukt, houdt de stad niet tegen.
+      for (const c of clients) await publishVersion(db, c.id).catch(() => undefined);
+    }
+    return { kind: 'saved', version: v.version, live };
+  } catch (err) {
+    const error = err instanceof CompositionError ? err.issues.join(' · ') : err instanceof Error ? err.message : String(err);
+    return { kind: 'failed', error };
+  }
+}
+
+/**
+ * Wat er na het opslaan met de versie gebeurde, om achter "Opgeslagen." te
+ * zetten; null bij een template (die pagina heeft zijn eigen tekst).
+ */
+export function savedNotice(
+  r: SaveOutcome,
+  t: (key: string, vars?: Record<string, string | number>) => string,
+): string | null {
+  if (r.kind === 'template') return null;
+  if (r.kind === 'failed') return t('Nog geen nieuwe versie, want het spel is nog niet speelbaar: {error}', { error: r.error });
+  return r.live
+    ? t('Staat live: nieuwe tickets krijgen versie {n}.', { n: r.version })
+    : t('Versie {n} gemaakt. Het spel staat niet live, dus alleen testtickets kunnen het gebruiken.', { n: r.version });
+}
+
+// ---------------------------------------------------------------------------
 // Lopende hunts live bijwerken
 // ---------------------------------------------------------------------------
 
@@ -329,6 +399,34 @@ export async function liveSessionsSummary(db: SupabaseClient, gameId: string): P
   if (r.error || !r.data) return null;
   const d = r.data as { sessions?: number; teams?: number };
   return { sessions: Number(d.sessions ?? 0), teams: Number(d.teams ?? 0) };
+}
+
+/** Open tickets die nog op een oudere versie spelen dan de nieuwste; null als dat niet op te vragen is. */
+export async function liveSessionsBehind(db: SupabaseClient, gameId: string): Promise<LiveSessions | null> {
+  const r = await db.rpc('live_sessions_behind', { p_game: gameId });
+  if (r.error || !r.data) return null;
+  const d = r.data as { sessions?: number; teams?: number };
+  return { sessions: Number(d.sessions ?? 0), teams: Number(d.teams ?? 0) };
+}
+
+/**
+ * Zijn er wijzigingen aan dit spel van na de nieuwste versie (bijvoorbeeld
+ * omdat opslaan toen niet lukte)? Afvinken in het stappenplan telt niet.
+ */
+export async function hasUnsavedChanges(db: SupabaseClient, gameId: string, latest: string | null): Promise<boolean> {
+  let q = db
+    .from('game_changes')
+    .select('kind, summary')
+    .eq('game_id', gameId)
+    .in('kind', ['texts', 'fields', 'locations', 'settings', 'template_version'])
+    .order('updated_at', { ascending: false })
+    .limit(50);
+  if (latest) q = q.gt('updated_at', latest);
+  const r = await q;
+  if (r.error) return false;
+  return ((r.data ?? []) as { kind: string; summary: { keys?: string[] } }[]).some(
+    (c) => c.kind !== 'settings' || (c.summary.keys ?? []).some((k) => k !== 'todo'),
+  );
 }
 
 /**
@@ -434,6 +532,8 @@ export async function rolloutCity(db: SupabaseClient, orgId: string, input: Roll
         default_language: input.language && base.languages.includes(input.language) ? input.language : base.default_language,
         base_version: input.version,
         settings: { name: input.name, place: input.place, todo: newTodoState() },
+        // Een nieuwe stad gaat live na de proefronde (laatste stap van het stappenplan).
+        live: false,
       })
       .select('id')
       .single(),

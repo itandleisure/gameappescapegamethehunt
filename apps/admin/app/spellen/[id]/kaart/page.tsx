@@ -28,7 +28,7 @@ import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { bendSegment, boundaryGeoJson, boundaryMaskGeoJson, insertPoint, movePoint, rectAround, removePoint, segmentHandle, straightenSegment } from '@/lib/boundary';
 import type { LayerRows } from '@/lib/game-model';
-import { composeChain, loadChain } from '@/lib/game-store';
+import { composeChain, loadChain, saveVersion, savedNotice } from '@/lib/game-store';
 import { t as tr, tKey } from '@/lib/i18n';
 import { useT } from '@/lib/language';
 import { useAuth } from '@/lib/auth';
@@ -514,7 +514,7 @@ export default function MapPage() {
         const ins = await db.from('task_locations').insert({ game_id: id, task_id: taskId, track: tk, ...loc });
         if (ins.error) throw new Error(ins.error.message);
       }
-      setNotice(isBase ? t('Opgeslagen in de template. Steden krijgen dit pas als je bij Templateversies "Opslaan als nieuwe versie" kiest en de steden overzet.') : t('Opgeslagen. Publiceer het spel om het in de app te gebruiken.'));
+      setNotice(isBase ? t('Opgeslagen in de template. Steden krijgen dit pas als je bij Templateversies "Opslaan als nieuwe versie" kiest en de steden overzet.') : t('Opgeslagen.') + ' ' + savedNotice(await saveVersion(db, id), t));
       setDrawing(false);
       await load();
     } catch (err) {
@@ -792,7 +792,7 @@ export default function MapPage() {
           {boundary && boundary.points.length >= 3 ? (
             <>
               <p className="muted small">
-                {t('Bij publiceren wordt van het speelveld een kaartje gemaakt. Dat staat als foto bij de uitleg “Speelveld” (en elke opdracht met “Kaartje van het speelveld tonen”).')}
+                {t('Bij opslaan wordt van het speelveld een kaartje gemaakt. Dat staat als foto bij de uitleg “Speelveld” (en elke opdracht met “Kaartje van het speelveld tonen”).')}
               </p>
               <div className="actions">
                 <button className="secondary" disabled={previewBusy} onClick={() => void makePreview()}>

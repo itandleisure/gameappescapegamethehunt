@@ -54,7 +54,7 @@ export default function GameSettingsPage() {
 
       <h2>{t('Voor alle spellen')}</h2>
       <p className="muted">
-        {t('Een wijziging telt voor een spel zodra je het opnieuw publiceert (bijvoorbeeld via "Publiceren" of bij het overzetten naar een nieuwe templateversie).')}
+        {t('Een wijziging telt voor een spel zodra het een nieuwe versie krijgt (bij de volgende opgeslagen wijziging, met Opslaan op het overzicht of bij het overzetten naar een nieuwe templateversie).')}
       </p>
       <div className="card">
         <div className="row">

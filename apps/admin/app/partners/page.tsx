@@ -113,7 +113,7 @@ export default function PartnersPage() {
     void run(async () => {
       await createPartnerGame(supabase(), partner.id, d.city, name);
       setDraft((prev) => ({ ...prev, [partner.id]: { city: '', name: '' } }));
-      return t('Partnerspel {name} aangemaakt. {partner} ziet het nu onder Spellen en kan het zelf aanpassen en publiceren.', { name, partner: partner.name });
+      return t('Partnerspel {name} aangemaakt. {partner} ziet het nu onder Spellen en kan het zelf aanpassen en live zetten.', { name, partner: partner.name });
     });
   };
 
@@ -190,7 +190,7 @@ export default function PartnersPage() {
                             <td className="small">
                               {latest
                                 ? t('v{n} van {date}', { n: latest.version, date: new Date(latest.published_at).toLocaleDateString(locale) })
-                                : t('Nog niet gepubliceerd.')}
+                                : t('Nog niet opgeslagen als versie.')}
                             </td>
                           </tr>
                         );

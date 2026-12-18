@@ -79,7 +79,7 @@ export function PartnerTemplateVersion({
       setTarget(null);
       setDiff(null);
       await onDone(
-        t('Het partnerspel draait nu op {version} en is opnieuw gepubliceerd.', { version: label(target) }) +
+        t('Het partnerspel draait nu op {version} en is opgeslagen als nieuwe versie.', { version: label(target) }) +
           (updated > 0 ? ` ${t('{count} lopende tickets zijn bijgewerkt.', { count: updated })}` : ''),
       );
     } catch (err) {
@@ -131,7 +131,7 @@ export function PartnerTemplateVersion({
           ) : null}
           <div className="actions">
             <button type="button" onClick={() => void apply()} disabled={busy}>
-              {busy ? t('Bezig…') : t('Overstappen en publiceren')}
+              {busy ? t('Bezig…') : t('Overstappen en opslaan')}
             </button>
             <button type="button" className="secondary" onClick={() => void preview('')} disabled={busy}>
               {t('Annuleren')}

@@ -21,7 +21,7 @@ import {
   type TranslationRow,
 } from "@/lib/game-model";
 import { gameLanguageList } from "@/lib/game-languages";
-import { loadChain } from "@/lib/game-store";
+import { loadChain, saveVersion, savedNotice } from "@/lib/game-store";
 import { untranslatedLanguages } from "@/lib/rule-translate";
 import { missingPerTask, newTranslationRows, sourceLanguage } from "@/lib/task-translate";
 import { PartialTranslation, translateTexts } from "@/lib/translate-client";
@@ -145,7 +145,9 @@ export default function RulesPage() {
     setNotice(null);
     try {
       await fn();
-      setNotice(done);
+      // Een stad of klant krijgt meteen een nieuwe versie.
+      const saved = rows?.game.layer === "base" ? null : savedNotice(await saveVersion(db, id), t);
+      setNotice(saved ? `${done} ${saved}` : done);
       await load();
     } catch (err) {
       setErrors(
@@ -210,7 +212,7 @@ export default function RulesPage() {
       const before = isNew ? undefined : base.rules.find((r) => r.id === rule.id);
       await recordSources(db, id, sourcesForEdits("rule", rule.id, messageTexts(before), messageTexts(rule), source));
       setEditing(null);
-    }, rows?.game.layer === "base" ? t('Opgeslagen in de template. Steden krijgen dit pas als je bij Templateversies "Opslaan als nieuwe versie" kiest en de steden overzet.') : t("Opgeslagen. Publiceer het spel om het in de app te gebruiken."));
+    }, rows?.game.layer === "base" ? t('Opgeslagen in de template. Steden krijgen dit pas als je bij Templateversies "Opslaan als nieuwe versie" kiest en de steden overzet.') : t("Opgeslagen."));
 
   const remove = (rule: Rule) => {
     if (!window.confirm(t("{name} verwijderen?", { name: rule.label || rule.id }))) return;
@@ -294,7 +296,7 @@ export default function RulesPage() {
       setNotice(
         rows.game.layer === "base"
           ? t("{n} berichten vertaald. Controleer ze met Wijzigen en sla de template daarna op als nieuwe versie.", { n: added })
-          : t("{n} berichten vertaald. Controleer ze met Wijzigen en publiceer daarna het spel.", { n: added }),
+          : t("{n} berichten vertaald. Controleer ze met Wijzigen.", { n: added }) + " " + (savedNotice(await saveVersion(db, id), t) ?? ""),
       );
     } catch (err) {
       setErrors([err instanceof Error ? err.message : String(err)]);
@@ -370,7 +372,7 @@ export default function RulesPage() {
       <p className="muted">
         {rows.game.layer === 'base'
           ? t('Wat er tijdens het spel gebeurt en wanneer. Elk moment gaat één keer per team. Wijzig een moment met Wijzigen. Steden krijgen het pas als je de template opslaat als nieuwe versie en de steden overzet. In een testticket kun je in de app de tijd vooruitzetten, zodat je niet hoeft te wachten.')
-          : t('Wat er tijdens het spel gebeurt en wanneer. Elk moment gaat één keer per team. Wijzig een moment met Wijzigen en publiceer het spel om het in de app te gebruiken. In een testticket kun je in de app de tijd vooruitzetten, zodat je niet hoeft te wachten.')}
+          : t('Wat er tijdens het spel gebeurt en wanneer. Elk moment gaat één keer per team. Wijzig een moment met Wijzigen; na opslaan staat het meteen in de nieuwste versie. In een testticket kun je in de app de tijd vooruitzetten, zodat je niet hoeft te wachten.')}
       </p>
       {targets.length ? (
         <div className="actions">

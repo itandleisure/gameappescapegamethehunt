@@ -23,7 +23,7 @@ import { displayName } from '@/lib/game-name';
 import { DEFAULT_SETTINGS, type OrgSettings } from '@/lib/org-settings';
 import { useOrgSettings } from '@/lib/org-settings-store';
 
-type GameRef = { layer: 'base' | 'city' | 'partner' | 'client'; slug: string; settings: Record<string, unknown>; org_id?: string } | null;
+type GameRef = { layer: 'base' | 'city' | 'partner' | 'client'; slug: string; settings: Record<string, unknown>; org_id?: string; live?: boolean } | null;
 
 /**
  * Spel van een versie zoals de beheerder het kent: de naam in de app, en bij
@@ -56,6 +56,8 @@ interface VersionOption {
   label: string;
   /** Land van de stad waar het spel speelt (bij een klant: van zijn stad). */
   country: string | null;
+  /** Staat het spel live? Zo niet, dan kan er alleen een testticket mee. */
+  live: boolean;
 }
 
 /** Een nieuw ticket met de standaard uit Instellingen; de tijdzone volgt het land van het spel. */
@@ -65,7 +67,7 @@ function freshForm(settings: OrgSettings, versions: VersionOption[], versionId: 
     gameVersionId: versionId,
     timezone: zoneFor(settings, versions, versionId),
     trackCount: settings.tickets.track_count,
-    testMode: settings.tickets.test_mode,
+    testMode: settings.tickets.test_mode || versions.find((v) => v.id === versionId)?.live === false,
     teamChat: settings.tickets.team_chat,
   };
 }
@@ -107,8 +109,8 @@ export default function SessionsPage() {
         .select('id, name, join_code, status, test_mode, track_count, max_teams, starts_at, timezone, teams(count), game_versions(version, name:package->name, template:snapshot->base_version, games(layer, slug, settings))')
         .eq('org_id', org.id)
         .order('created_at', { ascending: false }),
-      db.from('game_versions').select('id, game_id, version, name:package->name, template:snapshot->base_version, games(layer, slug, settings, org_id)').order('version', { ascending: false }),
-      db.from('games').select('id, parent_id, place:settings->place').eq('org_id', org.id),
+      db.from('game_versions').select('id, game_id, version, name:package->name, template:snapshot->base_version, games(layer, slug, settings, org_id, live)').order('version', { ascending: false }),
+      db.from('games').select('id, parent_id, live, place:settings->place'),
     ]);
     if (s.error || v.error) {
       setErrors([(s.error ?? v.error)!.message]);
@@ -116,13 +118,20 @@ export default function SessionsPage() {
     }
     // Land per spel: de stad zelf, of bij een klant de stad erboven.
     const games = new Map(
-      ((g.data ?? []) as { id: string; parent_id: string | null; place: { country?: unknown } | null }[]).map((x) => [x.id, x]),
+      ((g.data ?? []) as { id: string; parent_id: string | null; live?: boolean; place: { country?: unknown } | null }[]).map((x) => [x.id, x]),
     );
     const countryOf = (id: string): string | null => {
       for (let x = games.get(id), n = 0; x && n < 5; x = x.parent_id ? games.get(x.parent_id) : undefined, n++) {
         if (typeof x.place?.country === 'string') return x.place.country;
       }
       return null;
+    };
+    // Live: het spel zelf en alles erboven (een stad die uit staat, neemt de varianten mee).
+    const liveOf = (id: string): boolean => {
+      for (let x = games.get(id), n = 0; x && n < 5; x = x.parent_id ? games.get(x.parent_id) : undefined, n++) {
+        if (x.live === false) return false;
+      }
+      return true;
     };
     setSessions(s.data as unknown as SessionRow[]);
     // Per spel alleen de nieuwste versie aanbieden.
@@ -136,7 +145,7 @@ export default function SessionsPage() {
       // daarop) die wij mogen inzien, zijn voor de tickets van de partner.
       if (row.games?.org_id && row.games.org_id !== org.id && row.games.layer !== 'city') continue;
       seen.add(row.game_id);
-      options.push({ id: row.id, label: versionLabel(row), country: countryOf(row.game_id) });
+      options.push({ id: row.id, label: versionLabel(row), country: countryOf(row.game_id), live: row.games?.live !== false && liveOf(row.game_id) });
     }
     setVersions(options);
     setForm((f) => (f.gameVersionId || !options[0] ? f : { ...f, gameVersionId: options[0].id }));
@@ -173,7 +182,9 @@ export default function SessionsPage() {
       setErrors([
         /join_code/.test(error.message)
           ? t('Deze ticketcode is al in gebruik. Kies een andere.')
-          : error.code === 'P0008'
+          : error.code === 'P0009'
+            ? t('Dit spel staat niet live. Zet het live met het schuifje bij het spel, of maak een testticket.')
+            : error.code === 'P0008'
             ? t('Dit partnerspel draait op een templateversie onder het minimum. Stap bij het spel over naar een nieuwere templateversie en maak dan het ticket.')
             : error.message,
       ]);
@@ -230,10 +241,18 @@ export default function SessionsPage() {
             </div>
             <div>
               <label htmlFor="game">{t('Spel')}</label>
-              <select id="game" value={form.gameVersionId} onChange={(e) => setForm({ ...form, gameVersionId: e.target.value, timezone: zoneFor(general, versions, e.target.value) })}>
+              <select
+                id="game"
+                value={form.gameVersionId}
+                onChange={(e) => {
+                  // Een spel dat niet live staat: alleen een testticket.
+                  const offline = versions.find((v) => v.id === e.target.value)?.live === false;
+                  setForm({ ...form, gameVersionId: e.target.value, timezone: zoneFor(general, versions, e.target.value), ...(offline ? { testMode: true } : {}) });
+                }}
+              >
                 {versions.map((v) => (
                   <option key={v.id} value={v.id}>
-                    {v.label}
+                    {v.live ? v.label : `${v.label} · ${t('niet live, alleen test')}`}
                   </option>
                 ))}
               </select>

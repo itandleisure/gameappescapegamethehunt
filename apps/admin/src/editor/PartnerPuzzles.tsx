@@ -7,6 +7,7 @@
 import { useEffect, useState } from 'react';
 import { useLanguage } from '@/lib/language';
 import { supabase } from '@/lib/supabase';
+import { saveVersion, savedNotice } from '@/lib/game-store';
 
 interface Offer {
   id: string;
@@ -62,7 +63,7 @@ export function PartnerPuzzles({
       const puzzles = Object.fromEntries(slots.map((s) => [s.key, choice[s.key] || null]));
       const r = await supabase().from('games').update({ settings: { ...settings, puzzles } }).eq('id', gameId);
       if (r.error) throw new Error(r.error.message);
-      await onDone(t('Puzzels opgeslagen. Publiceer het spel om ze in nieuwe tickets te gebruiken.'));
+      await onDone(t('Puzzels opgeslagen.') + ' ' + (savedNotice(await saveVersion(supabase(), gameId), t) ?? ''));
     } catch (err) {
       onError(err instanceof Error ? err.message : String(err));
     } finally {
