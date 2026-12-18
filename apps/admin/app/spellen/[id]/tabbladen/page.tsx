@@ -19,7 +19,7 @@ import {
   type PointerEvent,
 } from "react";
 import { rowsToBase, type LayerRows } from "@/lib/game-model";
-import { loadChain } from "@/lib/game-store";
+import { loadChain, saveVersion, savedNotice } from "@/lib/game-store";
 import { useT } from "@/lib/language";
 import {
   cityCodeValues,
@@ -181,7 +181,7 @@ export default function TabbladenPage() {
           }),
         );
       must(await db.from("games").update({ settings }).eq("id", id));
-      setNotice(isBase ? t('Opgeslagen in de template. Steden krijgen dit pas als je bij Templateversies "Opslaan als nieuwe versie" kiest en de steden overzet.') : t("Opgeslagen. Publiceer het spel om het in de app te zien."));
+      setNotice(isBase ? t('Opgeslagen in de template. Steden krijgen dit pas als je bij Templateversies "Opslaan als nieuwe versie" kiest en de steden overzet.') : t("Opgeslagen.") + " " + savedNotice(await saveVersion(db, id), t));
       await load();
     } catch (err) {
       setErrors([err instanceof Error ? err.message : String(err)]);
@@ -856,7 +856,7 @@ function CityCodes({
         if (ins.error) throw new Error(ins.error.message);
       }
       setDirty(false);
-      setMessage(t("Opgeslagen. Publiceer het spel om het in de app te zien."));
+      setMessage(t("Opgeslagen.") + " " + (savedNotice(await saveVersion(db, gameId), t) ?? ""));
       await onSaved();
     } catch (err) {
       setMessage(err instanceof Error ? err.message : String(err));

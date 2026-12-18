@@ -14,6 +14,7 @@ export type ChangeKind =
   | 'template_version'
   | 'created'
   | 'published'
+  | 'live'
   | 'restored'
   | 'ticket_created'
   | 'ticket_deleted';
@@ -48,7 +49,8 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
   settings: tKey('Instellingen aangepast'),
   template_version: tKey('Andere templateversie'),
   created: tKey('Spel aangemaakt'),
-  published: tKey('Gepubliceerd'),
+  published: tKey('Nieuwe versie'),
+  live: tKey('Live aan of uit'),
   restored: tKey('Versie teruggezet'),
   ticket_created: tKey('Ticket aangemaakt'),
   ticket_deleted: tKey('Ticket verwijderd'),

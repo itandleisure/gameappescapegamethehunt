@@ -27,5 +27,6 @@ test('maakt de spellink en vertaalt fouten', () => {
   assert.equal(playLink('escapegamethehunt.badassgames.nl/', 'the-hunt-leeuwarden', 'K7QX2'), 'https://escapegamethehunt.badassgames.nl/the-hunt-leeuwarden:K7QX2');
   assert.equal(httpError({ code: '28000' }).status, 401);
   assert.equal(httpError({ code: 'P0002', message: 'onbekend spel x' }).status, 404);
+  assert.equal(httpError({ code: 'P0009', message: 'niet live' }).status, 409);
   assert.equal(httpError({ code: 'XX000' }).status, 500);
 });

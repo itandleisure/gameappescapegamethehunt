@@ -142,8 +142,8 @@ export function TemplateVersions({ baseId, versions, cities, working: workingRow
       const updated = results.reduce((n, r) => n + (r.updated ?? 0), 0);
       const done =
         (republish
-          ? t('{n} steden overgezet naar {version} en opnieuw gepubliceerd.', { n: ok, version: versionLabel(v) })
-          : t('{n} steden overgezet naar {version}. Publiceer ze opnieuw om dit in nieuwe tickets te gebruiken.', { n: ok, version: versionLabel(v) })) +
+          ? t('{n} steden overgezet naar {version} en opgeslagen als nieuwe versie.', { n: ok, version: versionLabel(v) })
+          : t('{n} steden overgezet naar {version}. Klik bij elke stad op Opslaan om dit in nieuwe tickets te gebruiken.', { n: ok, version: versionLabel(v) })) +
         (updated > 0 ? ' ' + t('{count} lopende tickets zijn live bijgewerkt.', { count: updated }) : '');
       if (failed.length) {
         const names = failed.map((f) => {
@@ -397,7 +397,7 @@ export function TemplateVersions({ baseId, versions, cities, working: workingRow
                         </ul>
                         <label style={{ display: 'inline-flex', gap: 8, alignItems: 'center', fontWeight: 'normal' }}>
                           <input type="checkbox" checked={republish} disabled={busy} onChange={(e) => setRepublish(e.target.checked)} />
-                          {t('Meteen opnieuw publiceren (ook de klantvarianten eronder), zodat nieuwe tickets deze versie krijgen')}
+                          {t('Meteen een nieuwe versie maken (ook van de klantvarianten eronder), zodat nieuwe tickets deze templateversie krijgen')}
                         </label>
                         {republish ? (
                           <label style={{ display: 'inline-flex', gap: 8, alignItems: 'center', fontWeight: 'normal' }}>

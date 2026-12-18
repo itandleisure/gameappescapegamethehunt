@@ -202,7 +202,7 @@ export default function VersiesPage() {
       <h1>{t("Versies van {name}", { name: title })}</h1>
       <GameNav id={id} layer={self.game.layer} active="versies" />
       <p className="muted">
-        {t("Elke keer dat je op Publiceren klikt, ontstaat een nieuwe versie. Hier zie je per versie wat er veranderd is ten opzichte van de versie ervoor.")}
+        {t("Elke keer dat je een wijziging opslaat, ontstaat een nieuwe versie. Hier zie je per versie wat er veranderd is ten opzichte van de versie ervoor.")}
       </p>
 
       {notice ? <p className="notice">{notice}</p> : null}
@@ -215,11 +215,11 @@ export default function VersiesPage() {
       ) : null}
 
       {versions.length === 0 ? (
-        <p>{t("Nog niet gepubliceerd.")}</p>
+        <p>{t("Nog niet opgeslagen als versie.")}</p>
       ) : (
         <>
           <section className="card" style={{ marginTop: 16 }}>
-            <h2 style={{ marginTop: 0 }}>{t("Nog niet gepubliceerd")}</h2>
+            <h2 style={{ marginTop: 0 }}>{t("Nog niet in een versie")}</h2>
             {draft === null ? (
               <p className="muted">{t("Laden…")}</p>
             ) : draft === "error" ? (
@@ -228,10 +228,10 @@ export default function VersiesPage() {
               <>
                 {hasChanges(draft) ? (
                   <p className="muted" style={{ marginTop: 0 }}>
-                    {t("Dit komt in de volgende versie als je op Publiceren klikt (foto's niet meegerekend).")}
+                    {t("Dit komt in de volgende versie als je op Opslaan klikt op het overzicht (foto's niet meegerekend).")}
                   </p>
                 ) : null}
-                <TemplateDiff changes={draft} empty={t("Alles is gepubliceerd: niets veranderd sinds versie {n}.", { n: versions[0]!.version })} />
+                <TemplateDiff changes={draft} empty={t("Alles is opgeslagen: niets veranderd sinds versie {n}.", { n: versions[0]!.version })} />
               </>
             )}
           </section>

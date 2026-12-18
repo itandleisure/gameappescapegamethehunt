@@ -18,6 +18,7 @@ interface GameRow {
   languages: string[];
   settings: { name?: unknown; todo?: unknown };
   game_versions: { version: number; published_at: string }[];
+  live?: boolean;
   name: { text: string; lang: string }[];
 }
 
@@ -64,7 +65,7 @@ export default function GamesPage() {
     const [g, n, bv] = await Promise.all([
       db
         .from('games')
-        .select('id, slug, parent_id, layer, base_version, languages, settings, game_versions(version, published_at)')
+        .select('id, slug, parent_id, layer, base_version, languages, settings, live, game_versions(version, published_at)')
         .eq('org_id', org.id),
       db.from('translations').select('game_id, text, lang').eq('entity', 'game').eq('entity_id', '').eq('field', 'name'),
       db.from('base_versions').select('game_id, version, name').not('name', 'is', null),
@@ -88,7 +89,7 @@ export default function GamesPage() {
     <>
       <h1>{t('Spellen')}</h1>
       <p className="muted">
-        {t('Hier staan de spellen per stad en klant. Een nieuwe stad maak je vanuit een template (onder Templates). Publiceren maakt een vaste versie waarmee je tickets maakt.')}{' '}
+        {t('Hier staan de spellen per stad en klant. Een nieuwe stad maak je vanuit een template (onder Templates). Elke opgeslagen wijziging wordt meteen een nieuwe versie; met het schuifje Live bepaal je of er tickets mee gemaakt kunnen worden.')}{' '}
         {t('Met “Op maat maken” maak je van een stad een eigen versie voor één groep, met hun eigen morsecode-hints en lokale vragen.')}
       </p>
       <div className="actions">
@@ -164,6 +165,11 @@ export default function GamesPage() {
                             const parent = games.find((c) => c.id === g.parent_id);
                             return parent ? t('volgt {city}', { city: gameTitle(parent) }) : null;
                           })()}
+                        </div>
+                      ) : null}
+                      {g.live === false ? (
+                        <div>
+                          <span className="badge">{t('Niet live')}</span>
                         </div>
                       ) : null}
                       {(() => {

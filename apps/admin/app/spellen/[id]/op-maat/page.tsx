@@ -1,5 +1,5 @@
 'use client';
-import { CompositionError, type GamePackage } from '@hunt/engine';
+import type { GamePackage } from '@hunt/engine';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
@@ -22,7 +22,7 @@ import {
 import { gameLanguageList } from '@/lib/game-languages';
 import type { LayerRows } from '@/lib/game-model';
 import { displayName } from '@/lib/game-name';
-import { composeChain, createCustomVariant, loadChain, publishVersion } from '@/lib/game-store';
+import { composeChain, createCustomVariant, loadChain, saveVersion, savedNotice } from '@/lib/game-store';
 import { tKey } from '@/lib/i18n';
 import { useLanguage } from '@/lib/language';
 import { supabase } from '@/lib/supabase';
@@ -63,7 +63,6 @@ export default function CustomVariantPage() {
   const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [translate, setTranslate] = useState(true);
-  const [publish, setPublish] = useState(true);
   const [created, setCreated] = useState<{ id: string; version: number | null; notes: string[] } | null>(null);
 
   const load = useCallback(async () => {
@@ -171,18 +170,11 @@ export default function CustomVariantPage() {
         copyFrom: copyFrom || null,
         rows,
       });
+      // Meteen een versie, zodat er een ticket mee gemaakt kan worden (een nieuw spel staat live).
       let version: number | null = null;
-      if (publish) {
-        try {
-          version = (await publishVersion(db, newId)).version;
-        } catch (err) {
-          notes.push(
-            t('Publiceren lukte niet: {error}', {
-              error: err instanceof CompositionError ? err.issues.join(' · ') : err instanceof Error ? err.message : String(err),
-            }),
-          );
-        }
-      }
+      const saved = await saveVersion(db, newId);
+      if (saved.kind === 'saved') version = saved.version;
+      else if (saved.kind === 'failed') notes.push(savedNotice(saved, t)!);
       setCreated({ id: newId, version, notes });
       setErrors([]);
     } catch (err) {
@@ -199,8 +191,8 @@ export default function CustomVariantPage() {
         <div className="card">
           <p className="notice" style={{ marginTop: 0 }}>
             {created.version !== null
-              ? t('Klaar en gepubliceerd als versie {n}. Je kunt er nu een ticket mee maken.', { n: created.version })
-              : t('De op-maat-versie is aangemaakt. Publiceer hem op de spelpagina om er een ticket mee te maken.')}
+              ? t('Klaar en live als versie {n}. Je kunt er nu een ticket mee maken.', { n: created.version })
+              : t('De op-maat-versie is aangemaakt, maar is nog niet speelbaar. Pas hem aan op de spelpagina.')}
           </p>
           {created.notes.map((n, i) => (
             <p key={i} className="error">
@@ -430,10 +422,6 @@ export default function CustomVariantPage() {
                 {t('De nieuwe teksten meteen vertalen naar {langs}', { langs: gameLanguageList(others) })}
               </label>
             ) : null}
-            <label className="check" style={{ marginTop: 8 }}>
-              <input type="checkbox" checked={publish} onChange={(e) => setPublish(e.target.checked)} />
-              {t('Meteen publiceren, zodat ik er een ticket mee kan maken')}
-            </label>
           </>
         ) : null}
 

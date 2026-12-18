@@ -175,7 +175,7 @@ export const CITY_TODOS: { key: TodoKey; label: string }[] = [
   { key: 'gpscode', label: tKey('Vul de GPS-code van het extractiepunt in') },
   { key: 'morse', label: tKey('Kies de morsecode') },
   { key: 'puzzels', label: tKey('Kies de puzzels') },
-  { key: 'test', label: tKey('Proefronde lopen en de stad publiceren') },
+  { key: 'test', label: tKey('Proefronde lopen en de stad live zetten') },
 ];
 
 /** Link naar een stap van het stappenplan (stap 1 is de eerste). */

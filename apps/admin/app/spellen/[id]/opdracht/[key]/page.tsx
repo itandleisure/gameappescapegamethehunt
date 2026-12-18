@@ -6,7 +6,7 @@ import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useState, type ChangeEvent, type ReactNode } from 'react';
 import { RichText } from '@/editor/RichText';
 import { answerToRow, rowsToBase, taskSettings, rowsToVariant, type GameRow, type LayerRows, type TranslationRow } from '@/lib/game-model';
-import { loadChain, resetTasks } from '@/lib/game-store';
+import { loadChain, resetTasks, saveVersion, savedNotice } from '@/lib/game-store';
 import { isOpenForPartners, partnerFieldChanges } from '@/lib/partner-fields';
 import { tKey } from '@/lib/i18n';
 import { useT } from '@/lib/language';
@@ -206,7 +206,7 @@ export default function TaskPage() {
       // Gewijzigde vertalingen (met de hand of via de vertaalknop) horen nu bij de brontekst van nu.
       const asRecord = (fm: TaskForm) => Object.fromEntries(formFields(fm));
       await recordSources(db, id, sourcesForEdits('task', key, asRecord((JSON.parse(saved) as [TaskForm])[0]), asRecord(form), source));
-      setNotice(layer === 'base' ? t('Opgeslagen in de template. Steden krijgen dit pas als je bij Templateversies "Opslaan als nieuwe versie" kiest en de steden overzet.') : t('Opgeslagen. Publiceer het spel om het in nieuwe tickets te gebruiken.'));
+      setNotice(layer === 'base' ? t('Opgeslagen in de template. Steden krijgen dit pas als je bij Templateversies "Opslaan als nieuwe versie" kiest en de steden overzet.') : t('Opgeslagen.') + ' ' + savedNotice(await saveVersion(db, id), t));
       await load();
     } catch (err) {
       setErrors([err instanceof Error ? err.message : String(err)]);
@@ -439,7 +439,7 @@ export default function TaskPage() {
     setNotice(null);
     try {
       await resetTasks(db, id, { id: taskRow.id, key });
-      setNotice(t('De opdracht staat weer zoals in de template. Publiceer het spel om dit in nieuwe tickets te gebruiken.'));
+      setNotice(t('De opdracht staat weer zoals in de template.') + ' ' + (savedNotice(await saveVersion(db, id), t) ?? ''));
       await load();
     } catch (err) {
       setErrors([err instanceof Error ? err.message : String(err)]);
@@ -858,7 +858,7 @@ export default function TaskPage() {
             <input id="image" className="wide" value={form.image} placeholder="https://…" onChange={(e) => set({ image: e.target.value })} />
             {isVariant ? (
               form.playfieldImage ? (
-                <p className="help">{t('In de app staat hier het kaartje van het speelveld van deze stad. Het wordt bij publiceren vanzelf gemaakt van de getekende grens op de kaartpagina.')}</p>
+                <p className="help">{t('In de app staat hier het kaartje van het speelveld van deze stad. Het wordt bij opslaan vanzelf gemaakt van de getekende grens op de kaartpagina.')}</p>
               ) : null
             ) : (
               <>
@@ -866,7 +866,7 @@ export default function TaskPage() {
                   <input type="checkbox" checked={form.playfieldImage} onChange={(e) => set({ playfieldImage: e.target.checked })} />
                   {t('Kaartje van het speelveld tonen')}
                 </label>
-                <p className="help">{t('Bij publiceren maakt de beheeromgeving per stad een kaartje van het getekende speelveld (kaart met de grens erop) en toont dat in plaats van de foto hierboven. Zonder getekend speelveld blijft de foto staan.')}</p>
+                <p className="help">{t('Bij opslaan maakt de beheeromgeving per stad een kaartje van het getekende speelveld (kaart met de grens erop) en toont dat in plaats van de foto hierboven. Zonder getekend speelveld blijft de foto staan.')}</p>
                 <label htmlFor="illustration">{t('Vaste tekening tonen')}</label>
                 <select id="illustration" value={form.illustration} onChange={(e) => set({ illustration: e.target.value })}>
                   <option value="">{t('Geen')}</option>

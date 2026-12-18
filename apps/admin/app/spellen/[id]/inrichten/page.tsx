@@ -10,7 +10,7 @@ import { EXTRACTION_HINT_TASK, FINISH_TASKS, LOCAL_QUESTIONS, MORSE_TASK, finish
 import { PUZZLE_COLUMNS, puzzleChoice, puzzleSlots, type PuzzleChoice, type PuzzleRow } from '@/lib/puzzles';
 import type { LayerRows } from '@/lib/game-model';
 import { displayName } from '@/lib/game-name';
-import { composeChain, loadChain } from '@/lib/game-store';
+import { composeChain, loadChain, saveVersion } from '@/lib/game-store';
 import { t as tr } from '@/lib/i18n';
 import { useT } from '@/lib/language';
 import { allPins, type Pin } from '@/lib/map-edit';
@@ -205,9 +205,12 @@ export default function SetupPage() {
       const settings = fresh?.settings ?? self.game.settings;
       const done = { ...(todoState(settings) ?? {}), [current.key]: true };
       must(await db.from('games').update({ settings: { ...settings, ...extra, todo: done } }).eq('id', id));
+      // Meteen een nieuwe versie, zodat een testticket de stad zoals hij nu is kan spelen.
+      // Zolang de stad nog niet compleet is, lukt dat niet; dat is geen fout.
+      await saveVersion(db, id);
       await load();
       if (step < CITY_TODOS.length) goTo(step + 1);
-      // Laatste stap: naar het overzicht van het spel, om te controleren en te publiceren.
+      // Laatste stap: naar het overzicht van het spel, om te controleren en live te zetten.
       else router.push(`/spellen/${id}`);
     } catch (err) {
       setErrors([err instanceof Error ? err.message : String(err)]);
@@ -563,9 +566,9 @@ export default function SetupPage() {
       save = saveTest;
       body = (
         <>
-          <p>{t('Loop een proefronde met de testmodus van de app. Klopt alles, publiceer de stad dan op het overzicht.')}</p>
+          <p>{t('Loop een proefronde met een testticket in de testmodus van de app. Klopt alles, zet de stad dan live met het schuifje op het overzicht.')}</p>
           <p>
-            <Link href={`/spellen/${id}`}>{t('Naar het overzicht om te publiceren')}</Link>
+            <Link href={`/spellen/${id}`}>{t('Naar het overzicht')}</Link>
           </p>
         </>
       );

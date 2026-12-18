@@ -55,6 +55,7 @@ begin
   assert (select layer from public.games where id = v_pg) = 'partner', 'partnerspel aangemaakt';
   assert (select org_id from public.games where id = v_pg) = '0ad00000-0000-0000-0000-000000000002', 'van de partner';
   assert (select base_version from public.games where id = v_pg) = 2, 'begint op de versie van de stad';
+  assert not (select live from public.games where id = v_pg), 'begint uit (eerst testen)';
   assert (select settings #>> '{name,en}' from public.games where id = v_pg) = 'The Hunt Groningen – Noord', 'naam in elke taal';
   assert exists (select 1 from public.game_shares where game_id = '6ad00000-0000-0000-0000-000000000002' and org_id = '0ad00000-0000-0000-0000-000000000002'),
     'stad meteen gedeeld';
@@ -173,6 +174,9 @@ declare
   v_pg uuid := current_setting('tests.pg')::uuid;
   v_version uuid := (select id from public.game_versions where game_id = v_pg and version = 3);
 begin
+  -- De partner heeft getest en zet het spel live.
+  update public.games set live = true where id = v_pg;
+  assert (select live from public.games where id = v_pg), 'partner zet zelf live';
   begin
     insert into public.sessions (org_id, game_version_id, name, join_code)
     values ('0ad00000-0000-0000-0000-000000000002', v_version, 'Te oud', 'OUD001');
