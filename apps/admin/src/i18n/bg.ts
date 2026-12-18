@@ -1734,4 +1734,5 @@ export const bg: Record<string, string> = {
   "Alle opdrachten terugzetten naar de template": "Върни всички задачи към шаблона",
   "1 opdracht is aangepast.": "1 задача е променена.",
   "{n} opdrachten zijn aangepast.": "Променени задачи: {n}.",
+  "De taal waarin de partner zijn teksten schrijft. Later aan te passen bij de partner.": "Езикът, на който партньорът пише текстовете си. Може да се промени по-късно на страницата на партньора.",
 };

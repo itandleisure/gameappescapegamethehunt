@@ -4,7 +4,7 @@ import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useAuth, type Org } from '@/lib/auth';
 import { displayName } from '@/lib/game-name';
-import { gameLanguageName } from '@/lib/game-languages';
+import { GAME_LANGUAGES, gameLanguageName } from '@/lib/game-languages';
 import type { GameRow } from '@/lib/game-model';
 import { useLanguage } from '@/lib/language';
 import { PARTNER_ROLES, roleKey } from '@/lib/roles';
@@ -28,9 +28,6 @@ interface City {
   id: string;
   name: string;
 }
-
-/** Talen waarin een partner zijn teksten kan schrijven. */
-const SOURCE_LANGUAGES = ['nl', 'en', 'de'] as const;
 
 /** Keuzelijst met de huidige rol erbij, ook als die niet meer te kiezen is. */
 const withCurrent = (roles: Org['role'][], current: Org['role']) => (roles.includes(current) ? roles : [...roles, current]);
@@ -210,7 +207,7 @@ export default function PartnerPage() {
         {t('De taal waarin deze partner de teksten van zijn partnerspel schrijft. Die taal staat in de opdrachteditor vooraan; met de vertaalknop kopieert de partner de tekst naar de andere talen.')}
       </p>
       <select aria-label={t('Brontaal')} value={sourceLanguage} disabled={busy} onChange={(e) => changeSourceLanguage(e.target.value)}>
-        {SOURCE_LANGUAGES.map((code) => (
+        {GAME_LANGUAGES.map((code) => (
           <option key={code} value={code}>
             {gameLanguageName(code)}
           </option>

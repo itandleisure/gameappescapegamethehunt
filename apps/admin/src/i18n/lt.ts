@@ -1734,4 +1734,5 @@ export const lt: Record<string, string> = {
   "Alle opdrachten terugzetten naar de template": "Atkurti visas užduotis pagal šabloną",
   "1 opdracht is aangepast.": "Pakeista 1 užduotis.",
   "{n} opdrachten zijn aangepast.": "Pakeistos užduotys: {n}.",
+  "De taal waarin de partner zijn teksten schrijft. Later aan te passen bij de partner.": "Kalba, kuria partneris rašo savo tekstus. Vėliau galima pakeisti partnerio puslapyje.",
 };

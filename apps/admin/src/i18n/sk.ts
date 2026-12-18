@@ -1734,4 +1734,5 @@ export const sk: Record<string, string> = {
   "Alle opdrachten terugzetten naar de template": "Vrátiť všetky úlohy podľa šablóny",
   "1 opdracht is aangepast.": "1 úloha bola zmenená.",
   "{n} opdrachten zijn aangepast.": "Zmenené úlohy: {n}.",
+  "De taal waarin de partner zijn teksten schrijft. Later aan te passen bij de partner.": "Jazyk, v ktorom partner píše svoje texty. Dá sa neskôr zmeniť na stránke partnera.",
 };

@@ -1734,4 +1734,5 @@ export const ro: Record<string, string> = {
   "Alle opdrachten terugzetten naar de template": "Readu toate misiunile la șablon",
   "1 opdracht is aangepast.": "1 misiune a fost modificată.",
   "{n} opdrachten zijn aangepast.": "Misiuni modificate: {n}.",
+  "De taal waarin de partner zijn teksten schrijft. Later aan te passen bij de partner.": "Limba în care partenerul își scrie textele. Se poate schimba ulterior pe pagina partenerului.",
 };

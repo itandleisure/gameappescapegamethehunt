@@ -1734,4 +1734,5 @@ export const ga: Record<string, string> = {
   "Alle opdrachten terugzetten naar de template": "Athshocraigh na tascanna go léir chuig an teimpléad",
   "1 opdracht is aangepast.": "Athraíodh 1 tasc.",
   "{n} opdrachten zijn aangepast.": "Tascanna athraithe: {n}.",
+  "De taal waarin de partner zijn teksten schrijft. Later aan te passen bij de partner.": "An teanga ina scríobhann an comhpháirtí a théacsanna. Is féidir í a athrú níos déanaí ar leathanach an chomhpháirtí.",
 };

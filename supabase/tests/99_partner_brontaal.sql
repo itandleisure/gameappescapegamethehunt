@@ -43,9 +43,12 @@ begin
   assert (select source_language from public.partner_orgs() where id = '0bd00000-0000-0000-0000-000000000002') = 'de', 'brontaal Duits';
   assert public.game_source_language(v_pg) = 'de', 'wij zien de brontaal van het partnerspel';
   assert public.game_source_language('6bd00000-0000-0000-0000-000000000002') is null, 'een stad heeft geen partnerbrontaal';
+  perform public.set_partner_source_language('0bd00000-0000-0000-0000-000000000002', 'fr');
+  assert public.game_source_language(v_pg) = 'fr', 'ook Frans kan';
+  perform public.set_partner_source_language('0bd00000-0000-0000-0000-000000000002', 'de');
   begin
-    perform public.set_partner_source_language('0bd00000-0000-0000-0000-000000000002', 'fr');
-    raise exception 'brontaal buiten nl, en, de';
+    perform public.set_partner_source_language('0bd00000-0000-0000-0000-000000000002', 'xx');
+    raise exception 'onbekende brontaal';
   exception when invalid_parameter_value then null;
   end;
   begin

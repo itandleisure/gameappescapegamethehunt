@@ -1734,4 +1734,5 @@ export const fi: Record<string, string> = {
   "Alle opdrachten terugzetten naar de template": "Palauta kaikki tehtävät pohjan mukaisiksi",
   "1 opdracht is aangepast.": "1 tehtävää on muutettu.",
   "{n} opdrachten zijn aangepast.": "{n} tehtävää on muutettu.",
+  "De taal waarin de partner zijn teksten schrijft. Later aan te passen bij de partner.": "Kieli, jolla kumppani kirjoittaa tekstinsä. Voidaan muuttaa myöhemmin kumppanin sivulla.",
 };

@@ -1734,4 +1734,5 @@ export const el: Record<string, string> = {
   "Alle opdrachten terugzetten naar de template": "Επαναφορά όλων των αποστολών στο πρότυπο",
   "1 opdracht is aangepast.": "1 αποστολή έχει αλλάξει.",
   "{n} opdrachten zijn aangepast.": "{n} αποστολές έχουν αλλάξει.",
+  "De taal waarin de partner zijn teksten schrijft. Later aan te passen bij de partner.": "Η γλώσσα στην οποία ο συνεργάτης γράφει τα κείμενά του. Μπορεί να αλλάξει αργότερα στη σελίδα του συνεργάτη.",
 };
