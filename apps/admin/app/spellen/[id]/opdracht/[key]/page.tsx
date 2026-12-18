@@ -528,7 +528,7 @@ export default function TaskPage() {
             {layer === 'city'
               ? t('Het basisspel markeert geen velden van deze opdracht als aanpasbaar voor een stad.')
               : layer === 'partner'
-                ? t('Deze opdracht staat in de template niet open voor partners. Vraag ons om hem open te zetten.')
+                ? t('Deze opdracht staat in de template niet open voor partners. Vraag support om hem open te laten zetten.')
                 : t('Het basisspel markeert geen velden van deze opdracht als aanpasbaar voor een klant.')}
           </p>
         ) : null}

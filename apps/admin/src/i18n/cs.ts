@@ -1574,7 +1574,7 @@ export const cs: Record<string, string> = {
   "Partners kunnen deze opdracht niet meer aanpassen (vanaf de volgende templateversie). Wat een partner al had aangepast, telt dan niet meer mee.": "Partneři již nemohou tento úkol upravovat (od příští verze šablony). Co partner již změnil, pak přestane platit.",
   "partnerspel": "partnerská hra",
   "Partners mogen deze opdracht aanpassen in hun partnerspel (vraag, antwoord, hints, teksten en foto; punten en locatie blijven van ons)": "Partneři smějí tento úkol upravit ve své partnerské hře (otázka, odpověď, nápovědy, texty a fotka; body a místo zůstávají naše)",
-  "Deze opdracht staat in de template niet open voor partners. Vraag ons om hem open te zetten.": "Tento úkol není v šabloně otevřen partnerům. Požádejte nás o jeho otevření.",
+  "Deze opdracht staat in de template niet open voor partners. Vraag support om hem open te laten zetten.": "Tento úkol není v šabloně otevřen partnerům. Požádejte podporu o jeho otevření.",
   "Partnerspel op de stad {city}. Locaties, spelverloop en punten komen van de stad en de template; de opdrachten die de template voor partners openzet, pas je hier zelf aan.": "Partnerská hra ve městě {city}. Místa, průběh hry a body pocházejí z města a šablony; úkoly, které šablona otevírá partnerům, si zde upravujete sami.",
   "Volgt het partnerspel {game}: {version}.": "Řídí se partnerskou hrou {game}: {version}.",
   "Een partner past de opdrachten aan die de template voor partners openzet, en wat een klant mag (zoals de morsecodepuzzel). Opdrachten met een stip zijn in dit partnerspel aangepast.": "Partner upravuje úkoly, které šablona otevírá partnerům, a navíc to, co smí zákazník (jako morseovka). Úkoly s tečkou byly v této partnerské hře změněny.",
