@@ -1739,7 +1739,7 @@ export const bg: Record<string, string> = {
   "Spelleiders zien het dashboard niet.": "Водещите на играта не виждат таблото.",
   "Dashboard": "Табло",
   "Tickets per maand": "Билети на месец",
-  "Per stad het aantal tickets, in de maand waarin het ticket is aangemaakt. Zonder testtickets, zoals op de factuur.": "Брой билети по град, в месеца, в който е създаден билетът. Без тестови билети, както във фактурата.",
+  "Per stad het aantal tickets, in de maand waarin het ticket is aangemaakt. Zonder testtickets, zoals op de factuur; die staan apart in de laatste kolom.": "Брой билети по град, в месеца, в който е създаден билетът. Без тестови билети, както във фактурата. Тестовите билети са отделно в последната колона.",
   "Vorig jaar": "Предходна година",
   "Volgend jaar": "Следваща година",
   "tickets": "билети",
@@ -1757,4 +1757,6 @@ export const bg: Record<string, string> = {
   "Hint gebruikt": "Използвана подсказка",
   "Vaak gegeven fout antwoord": "Чест грешен отговор",
   "foto/video": "снимка/видео",
+  "Testtickets": "Тестови билети",
+  "Testtickets zijn gratis en tellen niet mee op de factuur.": "Тестовите билети са безплатни и не се включват във фактурата.",
 };

@@ -1739,7 +1739,7 @@ export const lt: Record<string, string> = {
   "Spelleiders zien het dashboard niet.": "Žaidimo vedėjai skydelio nemato.",
   "Dashboard": "Skydelis",
   "Tickets per maand": "Bilietai per mėnesį",
-  "Per stad het aantal tickets, in de maand waarin het ticket is aangemaakt. Zonder testtickets, zoals op de factuur.": "Bilietų skaičius pagal miestą, tą mėnesį, kai bilietas sukurtas. Be bandomųjų bilietų, kaip sąskaitoje.",
+  "Per stad het aantal tickets, in de maand waarin het ticket is aangemaakt. Zonder testtickets, zoals op de factuur; die staan apart in de laatste kolom.": "Bilietų skaičius pagal miestą, tą mėnesį, kai bilietas sukurtas. Be bandomųjų bilietų, kaip sąskaitoje. Bandomieji bilietai pateikti atskirai paskutiniame stulpelyje.",
   "Vorig jaar": "Ankstesni metai",
   "Volgend jaar": "Kiti metai",
   "tickets": "bilietai",
@@ -1757,4 +1757,6 @@ export const lt: Record<string, string> = {
   "Hint gebruikt": "Panaudota užuomina",
   "Vaak gegeven fout antwoord": "Dažnas neteisingas atsakymas",
   "foto/video": "nuotrauka/vaizdo įrašas",
+  "Testtickets": "Bandomieji bilietai",
+  "Testtickets zijn gratis en tellen niet mee op de factuur.": "Bandomieji bilietai nemokami ir į sąskaitą neįskaičiuojami.",
 };

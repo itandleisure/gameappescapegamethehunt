@@ -1739,7 +1739,7 @@ export const el: Record<string, string> = {
   "Spelleiders zien het dashboard niet.": "Οι συντονιστές δεν βλέπουν τον πίνακα ελέγχου.",
   "Dashboard": "Πίνακας ελέγχου",
   "Tickets per maand": "Εισιτήρια ανά μήνα",
-  "Per stad het aantal tickets, in de maand waarin het ticket is aangemaakt. Zonder testtickets, zoals op de factuur.": "Αριθμός εισιτηρίων ανά πόλη, στον μήνα που δημιουργήθηκε το εισιτήριο. Χωρίς δοκιμαστικά εισιτήρια, όπως στο τιμολόγιο.",
+  "Per stad het aantal tickets, in de maand waarin het ticket is aangemaakt. Zonder testtickets, zoals op de factuur; die staan apart in de laatste kolom.": "Αριθμός εισιτηρίων ανά πόλη, στον μήνα που δημιουργήθηκε το εισιτήριο. Χωρίς δοκιμαστικά εισιτήρια, όπως στο τιμολόγιο. Τα δοκιμαστικά εισιτήρια εμφανίζονται χωριστά στην τελευταία στήλη.",
   "Vorig jaar": "Προηγούμενο έτος",
   "Volgend jaar": "Επόμενο έτος",
   "tickets": "εισιτήρια",
@@ -1757,4 +1757,6 @@ export const el: Record<string, string> = {
   "Hint gebruikt": "Χρήση υπόδειξης",
   "Vaak gegeven fout antwoord": "Συχνή λάθος απάντηση",
   "foto/video": "φωτο/βίντεο",
+  "Testtickets": "Δοκιμαστικά εισιτήρια",
+  "Testtickets zijn gratis en tellen niet mee op de factuur.": "Τα δοκιμαστικά εισιτήρια είναι δωρεάν και δεν μετράνε στο τιμολόγιο.",
 };

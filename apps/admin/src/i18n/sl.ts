@@ -1739,7 +1739,7 @@ export const sl: Record<string, string> = {
   "Spelleiders zien het dashboard niet.": "Vodje igre ne vidijo nadzorne plošče.",
   "Dashboard": "Nadzorna plošča",
   "Tickets per maand": "Vstopnice na mesec",
-  "Per stad het aantal tickets, in de maand waarin het ticket is aangemaakt. Zonder testtickets, zoals op de factuur.": "Število vstopnic po mestih, v mesecu, ko je bila vstopnica ustvarjena. Brez testnih vstopnic, kot na računu.",
+  "Per stad het aantal tickets, in de maand waarin het ticket is aangemaakt. Zonder testtickets, zoals op de factuur; die staan apart in de laatste kolom.": "Število vstopnic po mestih, v mesecu, ko je bila vstopnica ustvarjena. Brez testnih vstopnic, kot na računu. Testne vstopnice so ločeno v zadnjem stolpcu.",
   "Vorig jaar": "Prejšnje leto",
   "Volgend jaar": "Naslednje leto",
   "tickets": "vstopnice",
@@ -1757,4 +1757,6 @@ export const sl: Record<string, string> = {
   "Hint gebruikt": "Uporabljen namig",
   "Vaak gegeven fout antwoord": "Pogost napačen odgovor",
   "foto/video": "foto/video",
+  "Testtickets": "Testne vstopnice",
+  "Testtickets zijn gratis en tellen niet mee op de factuur.": "Testne vstopnice so brezplačne in se ne štejejo na računu.",
 };

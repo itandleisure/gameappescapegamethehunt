@@ -1739,7 +1739,7 @@ export const pl: Record<string, string> = {
   "Spelleiders zien het dashboard niet.": "Prowadzący nie widzą pulpitu.",
   "Dashboard": "Pulpit",
   "Tickets per maand": "Bilety w miesiącu",
-  "Per stad het aantal tickets, in de maand waarin het ticket is aangemaakt. Zonder testtickets, zoals op de factuur.": "Liczba biletów na miasto, w miesiącu utworzenia biletu. Bez biletów testowych, jak na fakturze.",
+  "Per stad het aantal tickets, in de maand waarin het ticket is aangemaakt. Zonder testtickets, zoals op de factuur; die staan apart in de laatste kolom.": "Liczba biletów na miasto, w miesiącu utworzenia biletu. Bez biletów testowych, jak na fakturze. Bilety testowe są osobno w ostatniej kolumnie.",
   "Vorig jaar": "Poprzedni rok",
   "Volgend jaar": "Następny rok",
   "tickets": "bilety",
@@ -1757,4 +1757,6 @@ export const pl: Record<string, string> = {
   "Hint gebruikt": "Użyto podpowiedzi",
   "Vaak gegeven fout antwoord": "Częsta błędna odpowiedź",
   "foto/video": "zdjęcie/wideo",
+  "Testtickets": "Bilety testowe",
+  "Testtickets zijn gratis en tellen niet mee op de factuur.": "Bilety testowe są bezpłatne i nie liczą się na fakturze.",
 };

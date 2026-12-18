@@ -1739,7 +1739,7 @@ export const et: Record<string, string> = {
   "Spelleiders zien het dashboard niet.": "Mängujuhid armatuurlauda ei näe.",
   "Dashboard": "Armatuurlaud",
   "Tickets per maand": "Piletid kuus",
-  "Per stad het aantal tickets, in de maand waarin het ticket is aangemaakt. Zonder testtickets, zoals op de factuur.": "Piletite arv linnade kaupa, selles kuus, mil pilet loodi. Ilma testpiletiteta, nagu arvel.",
+  "Per stad het aantal tickets, in de maand waarin het ticket is aangemaakt. Zonder testtickets, zoals op de factuur; die staan apart in de laatste kolom.": "Piletite arv linnade kaupa, selles kuus, mil pilet loodi. Ilma testpiletiteta, nagu arvel. Testpiletid on eraldi viimases veerus.",
   "Vorig jaar": "Eelmine aasta",
   "Volgend jaar": "Järgmine aasta",
   "tickets": "piletid",
@@ -1757,4 +1757,6 @@ export const et: Record<string, string> = {
   "Hint gebruikt": "Vihjet kasutati",
   "Vaak gegeven fout antwoord": "Sage vale vastus",
   "foto/video": "foto/video",
+  "Testtickets": "Testpiletid",
+  "Testtickets zijn gratis en tellen niet mee op de factuur.": "Testpiletid on tasuta ega lähe arvele.",
 };

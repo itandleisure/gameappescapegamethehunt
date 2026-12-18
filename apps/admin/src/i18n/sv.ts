@@ -1739,7 +1739,7 @@ export const sv: Record<string, string> = {
   "Spelleiders zien het dashboard niet.": "Spelledare ser inte instrumentpanelen.",
   "Dashboard": "Instrumentpanel",
   "Tickets per maand": "Biljetter per månad",
-  "Per stad het aantal tickets, in de maand waarin het ticket is aangemaakt. Zonder testtickets, zoals op de factuur.": "Antal biljetter per stad, i den månad biljetten skapades. Utan testbiljetter, som på fakturan.",
+  "Per stad het aantal tickets, in de maand waarin het ticket is aangemaakt. Zonder testtickets, zoals op de factuur; die staan apart in de laatste kolom.": "Antal biljetter per stad, i den månad biljetten skapades. Utan testbiljetter, som på fakturan. Testbiljetter visas separat i sista kolumnen.",
   "Vorig jaar": "Föregående år",
   "Volgend jaar": "Nästa år",
   "tickets": "biljetter",
@@ -1757,4 +1757,6 @@ export const sv: Record<string, string> = {
   "Hint gebruikt": "Ledtråd använd",
   "Vaak gegeven fout antwoord": "Vanligt felaktigt svar",
   "foto/video": "foto/video",
+  "Testtickets": "Testbiljetter",
+  "Testtickets zijn gratis en tellen niet mee op de factuur.": "Testbiljetter är gratis och räknas inte på fakturan.",
 };

@@ -1739,7 +1739,7 @@ export const fi: Record<string, string> = {
   "Spelleiders zien het dashboard niet.": "Pelinjohtajat eivät näe koontinäyttöä.",
   "Dashboard": "Koontinäyttö",
   "Tickets per maand": "Liput kuukausittain",
-  "Per stad het aantal tickets, in de maand waarin het ticket is aangemaakt. Zonder testtickets, zoals op de factuur.": "Lippujen määrä kaupungeittain sen kuukauden mukaan, jolloin lippu luotiin. Ilman testilippuja, kuten laskussa.",
+  "Per stad het aantal tickets, in de maand waarin het ticket is aangemaakt. Zonder testtickets, zoals op de factuur; die staan apart in de laatste kolom.": "Lippujen määrä kaupungeittain sen kuukauden mukaan, jolloin lippu luotiin. Ilman testilippuja, kuten laskussa. Testiliput näkyvät erikseen viimeisessä sarakkeessa.",
   "Vorig jaar": "Edellinen vuosi",
   "Volgend jaar": "Seuraava vuosi",
   "tickets": "liput",
@@ -1757,4 +1757,6 @@ export const fi: Record<string, string> = {
   "Hint gebruikt": "Vihje käytetty",
   "Vaak gegeven fout antwoord": "Yleinen väärä vastaus",
   "foto/video": "kuva/video",
+  "Testtickets": "Testiliput",
+  "Testtickets zijn gratis en tellen niet mee op de factuur.": "Testiliput ovat maksuttomia eivätkä näy laskussa.",
 };

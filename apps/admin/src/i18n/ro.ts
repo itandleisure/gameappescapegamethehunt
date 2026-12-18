@@ -1739,7 +1739,7 @@ export const ro: Record<string, string> = {
   "Spelleiders zien het dashboard niet.": "Coordonatorii de joc nu văd panoul.",
   "Dashboard": "Panou",
   "Tickets per maand": "Bilete pe lună",
-  "Per stad het aantal tickets, in de maand waarin het ticket is aangemaakt. Zonder testtickets, zoals op de factuur.": "Numărul de bilete pe oraș, în luna în care a fost creat biletul. Fără bilete de test, ca pe factură.",
+  "Per stad het aantal tickets, in de maand waarin het ticket is aangemaakt. Zonder testtickets, zoals op de factuur; die staan apart in de laatste kolom.": "Numărul de bilete pe oraș, în luna în care a fost creat biletul. Fără bilete de test, ca pe factură. Biletele de test apar separat în ultima coloană.",
   "Vorig jaar": "Anul anterior",
   "Volgend jaar": "Anul următor",
   "tickets": "bilete",
@@ -1757,4 +1757,6 @@ export const ro: Record<string, string> = {
   "Hint gebruikt": "Indiciu folosit",
   "Vaak gegeven fout antwoord": "Răspuns greșit frecvent",
   "foto/video": "foto/video",
+  "Testtickets": "Bilete de test",
+  "Testtickets zijn gratis en tellen niet mee op de factuur.": "Biletele de test sunt gratuite și nu apar pe factură.",
 };

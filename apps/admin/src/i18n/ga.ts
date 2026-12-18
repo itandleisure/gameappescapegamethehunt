@@ -1739,7 +1739,7 @@ export const ga: Record<string, string> = {
   "Spelleiders zien het dashboard niet.": "Ní fheiceann ceannairí cluiche an painéal.",
   "Dashboard": "Painéal",
   "Tickets per maand": "Ticéid in aghaidh na míosa",
-  "Per stad het aantal tickets, in de maand waarin het ticket is aangemaakt. Zonder testtickets, zoals op de factuur.": "Líon na dticéad in aghaidh na cathrach, sa mhí ar cruthaíodh an ticéad. Gan ticéid tástála, mar atá ar an sonrasc.",
+  "Per stad het aantal tickets, in de maand waarin het ticket is aangemaakt. Zonder testtickets, zoals op de factuur; die staan apart in de laatste kolom.": "Líon na dticéad in aghaidh na cathrach, sa mhí ar cruthaíodh an ticéad. Gan ticéid tástála, mar atá ar an sonrasc. Tá ticéid tástála ar leith sa cholún deireanach.",
   "Vorig jaar": "An bhliain roimhe",
   "Volgend jaar": "An bhliain seo chugainn",
   "tickets": "ticéid",
@@ -1757,4 +1757,6 @@ export const ga: Record<string, string> = {
   "Hint gebruikt": "Leid úsáidte",
   "Vaak gegeven fout antwoord": "Freagra mícheart coitianta",
   "foto/video": "grianghraf/físeán",
+  "Testtickets": "Ticéid tástála",
+  "Testtickets zijn gratis en tellen niet mee op de factuur.": "Tá ticéid tástála saor in aisce agus ní áirítear iad ar an sonrasc.",
 };

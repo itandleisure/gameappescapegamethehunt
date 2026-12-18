@@ -1739,7 +1739,7 @@ export const lv: Record<string, string> = {
   "Spelleiders zien het dashboard niet.": "Spēles vadītāji paneli neredz.",
   "Dashboard": "Panelis",
   "Tickets per maand": "Biļetes mēnesī",
-  "Per stad het aantal tickets, in de maand waarin het ticket is aangemaakt. Zonder testtickets, zoals op de factuur.": "Biļešu skaits pa pilsētām mēnesī, kad biļete izveidota. Bez testa biļetēm, kā rēķinā.",
+  "Per stad het aantal tickets, in de maand waarin het ticket is aangemaakt. Zonder testtickets, zoals op de factuur; die staan apart in de laatste kolom.": "Biļešu skaits pa pilsētām mēnesī, kad biļete izveidota. Bez testa biļetēm, kā rēķinā. Testa biļetes ir atsevišķi pēdējā kolonnā.",
   "Vorig jaar": "Iepriekšējais gads",
   "Volgend jaar": "Nākamais gads",
   "tickets": "biļetes",
@@ -1757,4 +1757,6 @@ export const lv: Record<string, string> = {
   "Hint gebruikt": "Izmantots mājiens",
   "Vaak gegeven fout antwoord": "Bieža nepareiza atbilde",
   "foto/video": "foto/video",
+  "Testtickets": "Testa biļetes",
+  "Testtickets zijn gratis en tellen niet mee op de factuur.": "Testa biļetes ir bezmaksas un rēķinā netiek skaitītas.",
 };

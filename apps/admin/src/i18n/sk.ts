@@ -1739,7 +1739,7 @@ export const sk: Record<string, string> = {
   "Spelleiders zien het dashboard niet.": "Vedúci hry prehľad nevidia.",
   "Dashboard": "Prehľad",
   "Tickets per maand": "Vstupenky za mesiac",
-  "Per stad het aantal tickets, in de maand waarin het ticket is aangemaakt. Zonder testtickets, zoals op de factuur.": "Počet vstupeniek podľa mesta, v mesiaci vytvorenia vstupenky. Bez testovacích vstupeniek, ako na faktúre.",
+  "Per stad het aantal tickets, in de maand waarin het ticket is aangemaakt. Zonder testtickets, zoals op de factuur; die staan apart in de laatste kolom.": "Počet vstupeniek podľa mesta, v mesiaci vytvorenia vstupenky. Bez testovacích vstupeniek, ako na faktúre. Testovacie vstupenky sú zvlášť v poslednom stĺpci.",
   "Vorig jaar": "Predchádzajúci rok",
   "Volgend jaar": "Ďalší rok",
   "tickets": "vstupenky",
@@ -1757,4 +1757,6 @@ export const sk: Record<string, string> = {
   "Hint gebruikt": "Použitá nápoveda",
   "Vaak gegeven fout antwoord": "Častá zlá odpoveď",
   "foto/video": "foto/video",
+  "Testtickets": "Testovacie vstupenky",
+  "Testtickets zijn gratis en tellen niet mee op de factuur.": "Testovacie vstupenky sú zadarmo a na faktúre sa nepočítajú.",
 };

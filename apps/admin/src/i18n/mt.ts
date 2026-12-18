@@ -1739,7 +1739,7 @@ export const mt: Record<string, string> = {
   "Spelleiders zien het dashboard niet.": "Il-mexxejja tal-logħba ma jarawx id-dashboard.",
   "Dashboard": "Dashboard",
   "Tickets per maand": "Biljetti kull xahar",
-  "Per stad het aantal tickets, in de maand waarin het ticket is aangemaakt. Zonder testtickets, zoals op de factuur.": "Numru ta' biljetti għal kull belt, fix-xahar meta nħoloq il-biljett. Mingħajr biljetti tat-test, bħal fuq il-fattura.",
+  "Per stad het aantal tickets, in de maand waarin het ticket is aangemaakt. Zonder testtickets, zoals op de factuur; die staan apart in de laatste kolom.": "Numru ta' biljetti għal kull belt, fix-xahar meta nħoloq il-biljett. Mingħajr biljetti tat-test, bħal fuq il-fattura. Il-biljetti tat-test jidhru separati fl-aħħar kolonna.",
   "Vorig jaar": "Is-sena ta' qabel",
   "Volgend jaar": "Is-sena d-dieħla",
   "tickets": "biljetti",
@@ -1757,4 +1757,6 @@ export const mt: Record<string, string> = {
   "Hint gebruikt": "Ħjiel użat",
   "Vaak gegeven fout antwoord": "Tweġiba ħażina komuni",
   "foto/video": "ritratt/vidjo",
+  "Testtickets": "Biljetti tat-test",
+  "Testtickets zijn gratis en tellen niet mee op de factuur.": "Il-biljetti tat-test huma b'xejn u ma jgħoddux fuq il-fattura.",
 };

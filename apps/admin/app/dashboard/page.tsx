@@ -87,7 +87,7 @@ function TicketsPerMonth() {
     <section className="card">
       <h2>{t('Tickets per maand')}</h2>
       <p className="muted">
-        {t('Per stad het aantal tickets, in de maand waarin het ticket is aangemaakt. Zonder testtickets, zoals op de factuur.')}
+        {t('Per stad het aantal tickets, in de maand waarin het ticket is aangemaakt. Zonder testtickets, zoals op de factuur; die staan apart in de laatste kolom.')}
       </p>
       <div className="periodbar">
         <button className="secondary" aria-label={t('Vorig jaar')} onClick={() => setYear(year - 1)}>
@@ -113,7 +113,7 @@ function TicketsPerMonth() {
           onClick={() =>
             download(
               `${t('tickets')}-${year}.csv`,
-              ticketTableCsv(table, monthNames, { partner: t('Partner'), game: t('Stad'), total: t('Totaal'), teams: t('Teams') }),
+              ticketTableCsv(table, monthNames, { partner: t('Partner'), game: t('Stad'), total: t('Totaal'), teams: t('Teams'), tests: t('Testtickets') }),
             )
           }
         >
@@ -149,6 +149,9 @@ function TicketsPerMonth() {
                   ))}
                   <th className="num">{t('Totaal')}</th>
                   <th className="num">{t('Teams')}</th>
+                  <th className="num" title={t('Testtickets zijn gratis en tellen niet mee op de factuur.')}>
+                    {t('Testtickets')}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -165,6 +168,7 @@ function TicketsPerMonth() {
                       <strong>{l.total}</strong>
                     </td>
                     <td className="num">{l.teams}</td>
+                    <td className={`num${l.tests ? '' : ' muted'}`}>{l.tests}</td>
                   </tr>
                 ))}
               </tbody>
@@ -178,6 +182,7 @@ function TicketsPerMonth() {
                   ))}
                   <td className="num">{table.total}</td>
                   <td className="num">{table.teams}</td>
+                  <td className="num">{table.tests}</td>
                 </tr>
               </tfoot>
             </table>

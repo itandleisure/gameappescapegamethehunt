@@ -1739,7 +1739,7 @@ export const hu: Record<string, string> = {
   "Spelleiders zien het dashboard niet.": "A játékvezetők nem látják az irányítópultot.",
   "Dashboard": "Irányítópult",
   "Tickets per maand": "Jegyek havonta",
-  "Per stad het aantal tickets, in de maand waarin het ticket is aangemaakt. Zonder testtickets, zoals op de factuur.": "Jegyek száma városonként, abban a hónapban, amikor a jegy létrejött. Tesztjegyek nélkül, mint a számlán.",
+  "Per stad het aantal tickets, in de maand waarin het ticket is aangemaakt. Zonder testtickets, zoals op de factuur; die staan apart in de laatste kolom.": "Jegyek száma városonként, abban a hónapban, amikor a jegy létrejött. Tesztjegyek nélkül, mint a számlán. A tesztjegyek külön, az utolsó oszlopban szerepelnek.",
   "Vorig jaar": "Előző év",
   "Volgend jaar": "Következő év",
   "tickets": "jegyek",
@@ -1757,4 +1757,6 @@ export const hu: Record<string, string> = {
   "Hint gebruikt": "Tipp használva",
   "Vaak gegeven fout antwoord": "Gyakori rossz válasz",
   "foto/video": "fotó/videó",
+  "Testtickets": "Tesztjegyek",
+  "Testtickets zijn gratis en tellen niet mee op de factuur.": "A tesztjegyek ingyenesek, és nem számítanak bele a számlába.",
 };

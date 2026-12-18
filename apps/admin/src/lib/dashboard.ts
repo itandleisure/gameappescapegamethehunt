@@ -17,6 +17,8 @@ export interface TicketStatRow {
   tickets: number;
   teams: number;
   max_teams: number;
+  /** Testtickets (tellen niet in tickets). */
+  test_tickets: number;
 }
 
 export interface TicketLine {
@@ -28,6 +30,8 @@ export interface TicketLine {
   months: number[];
   total: number;
   teams: number;
+  /** Testtickets in het jaar. */
+  tests: number;
 }
 
 export interface TicketTable {
@@ -36,6 +40,7 @@ export interface TicketTable {
   months: number[];
   total: number;
   teams: number;
+  tests: number;
 }
 
 /** Eén regel per partner en stad, met de tickets per maand van één jaar. */
@@ -44,32 +49,35 @@ export function ticketTable(rows: readonly TicketStatRow[], year: number): Ticke
   const months = Array<number>(12).fill(0);
   let total = 0;
   let teams = 0;
+  let tests = 0;
   for (const r of rows) {
     const [y, m] = r.month.split('-').map(Number);
     if (y !== year || !m) continue;
     const key = `${r.org_id}|${r.game_id ?? r.game}`;
-    const line = lines.get(key) ?? { key, orgId: r.org_id, partner: r.partner, game: r.game, months: Array<number>(12).fill(0), total: 0, teams: 0 };
+    const line = lines.get(key) ?? { key, orgId: r.org_id, partner: r.partner, game: r.game, months: Array<number>(12).fill(0), total: 0, teams: 0, tests: 0 };
     line.months[m - 1]! += r.tickets;
     line.total += r.tickets;
     line.teams += r.teams;
+    line.tests += r.test_tickets ?? 0;
     lines.set(key, line);
     months[m - 1]! += r.tickets;
     total += r.tickets;
     teams += r.teams;
+    tests += r.test_tickets ?? 0;
   }
   const sorted = [...lines.values()].sort((a, b) => a.partner.localeCompare(b.partner, 'nl') || a.game.localeCompare(b.game, 'nl'));
-  return { lines: sorted, months, total, teams };
+  return { lines: sorted, months, total, teams, tests };
 }
 
 /** De tabel als CSV (puntkomma, voor Excel). */
-export function ticketTableCsv(table: TicketTable, monthNames: string[], labels: { partner: string; game: string; total: string; teams: string }): string {
+export function ticketTableCsv(table: TicketTable, monthNames: string[], labels: { partner: string; game: string; total: string; teams: string; tests: string }): string {
   const cell = (v: string | number) => {
     const s = String(v);
     return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  const head = [labels.partner, labels.game, ...monthNames, labels.total, labels.teams];
-  const body = table.lines.map((l) => [l.partner, l.game, ...l.months, l.total, l.teams]);
-  const foot = [labels.total, '', ...table.months, table.total, table.teams];
+  const head = [labels.partner, labels.game, ...monthNames, labels.total, labels.teams, labels.tests];
+  const body = table.lines.map((l) => [l.partner, l.game, ...l.months, l.total, l.teams, l.tests]);
+  const foot = [labels.total, '', ...table.months, table.total, table.teams, table.tests];
   return '\ufeff' + [head, ...body, foot].map((r) => r.map(cell).join(';')).join('\r\n') + '\r\n';
 }
 
