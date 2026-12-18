@@ -18,6 +18,7 @@ const isActive = (href: string, path: string) =>
       : path.startsWith(href);
 
 const NAV: { href: string; label: string; platformAdmin?: boolean; noInstructor?: boolean }[] = [
+  { href: '/dashboard', label: tKey('Dashboard'), noInstructor: true },
   { href: '/sessies', label: tKey('Tickets') },
   { href: '/spellen', label: tKey('Spellen') },
   { href: '/partners', label: tKey('Partners'), platformAdmin: true },
