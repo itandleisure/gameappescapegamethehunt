@@ -1734,4 +1734,5 @@ export const pl: Record<string, string> = {
   "Alle opdrachten terugzetten naar de template": "Przywróć wszystkie zadania do szablonu",
   "1 opdracht is aangepast.": "Zmieniono 1 zadanie.",
   "{n} opdrachten zijn aangepast.": "Zmienione zadania: {n}.",
+  "De taal waarin de partner zijn teksten schrijft. Later aan te passen bij de partner.": "Język, w którym partner pisze swoje teksty. Można go później zmienić na stronie partnera.",
 };

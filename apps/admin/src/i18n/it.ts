@@ -1734,4 +1734,5 @@ export const it: Record<string, string> = {
   "Alle opdrachten terugzetten naar de template": "Ripristina tutte le missioni come nel modello",
   "1 opdracht is aangepast.": "1 missione è stata modificata.",
   "{n} opdrachten zijn aangepast.": "{n} missioni sono state modificate.",
+  "De taal waarin de partner zijn teksten schrijft. Later aan te passen bij de partner.": "La lingua in cui il partner scrive i suoi testi. Modificabile in seguito nella pagina del partner.",
 };

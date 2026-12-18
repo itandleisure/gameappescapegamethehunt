@@ -1734,4 +1734,5 @@ export const et: Record<string, string> = {
   "Alle opdrachten terugzetten naar de template": "Lähtesta kõik ülesanded malli järgi",
   "1 opdracht is aangepast.": "1 ülesannet on muudetud.",
   "{n} opdrachten zijn aangepast.": "Muudetud ülesandeid: {n}.",
+  "De taal waarin de partner zijn teksten schrijft. Later aan te passen bij de partner.": "Keel, milles partner oma tekste kirjutab. Hiljem muudetav partneri lehel.",
 };

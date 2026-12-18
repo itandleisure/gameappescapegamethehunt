@@ -1734,4 +1734,5 @@ export const mt: Record<string, string> = {
   "Alle opdrachten terugzetten naar de template": "Erġa' lura l-kompiti kollha għall-mudell",
   "1 opdracht is aangepast.": "Kompitu 1 inbidel.",
   "{n} opdrachten zijn aangepast.": "Kompiti mibdula: {n}.",
+  "De taal waarin de partner zijn teksten schrijft. Later aan te passen bij de partner.": "Il-lingwa li biha s-sieħeb jikteb it-testi tiegħu. Tista' tinbidel aktar tard fil-paġna tas-sieħeb.",
 };

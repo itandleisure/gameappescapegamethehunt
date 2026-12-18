@@ -1734,4 +1734,5 @@ export const sl: Record<string, string> = {
   "Alle opdrachten terugzetten naar de template": "Ponastavi vse naloge na predlogo",
   "1 opdracht is aangepast.": "1 naloga je spremenjena.",
   "{n} opdrachten zijn aangepast.": "Spremenjene naloge: {n}.",
+  "De taal waarin de partner zijn teksten schrijft. Later aan te passen bij de partner.": "Jezik, v katerem partner piše svoja besedila. Pozneje ga lahko spremenite na strani partnerja.",
 };

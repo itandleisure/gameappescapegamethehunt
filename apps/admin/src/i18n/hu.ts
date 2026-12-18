@@ -1734,4 +1734,5 @@ export const hu: Record<string, string> = {
   "Alle opdrachten terugzetten naar de template": "Az összes feladat visszaállítása a sablonra",
   "1 opdracht is aangepast.": "1 feladat módosult.",
   "{n} opdrachten zijn aangepast.": "{n} feladat módosult.",
+  "De taal waarin de partner zijn teksten schrijft. Later aan te passen bij de partner.": "Az a nyelv, amelyen a partner a szövegeit írja. Később módosítható a partner oldalán.",
 };

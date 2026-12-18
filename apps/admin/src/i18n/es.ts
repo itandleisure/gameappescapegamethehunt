@@ -1734,4 +1734,5 @@ export const es: Record<string, string> = {
   "Alle opdrachten terugzetten naar de template": "Restablecer todas las misiones a la plantilla",
   "1 opdracht is aangepast.": "1 misión ha sido modificada.",
   "{n} opdrachten zijn aangepast.": "{n} misiones han sido modificadas.",
+  "De taal waarin de partner zijn teksten schrijft. Later aan te passen bij de partner.": "El idioma en el que el socio escribe sus textos. Se puede cambiar después en la página del socio.",
 };

@@ -5,6 +5,7 @@ import { useAuth, type Org } from '@/lib/auth';
 import { PLATFORM_ROLES, roleKey } from '@/lib/roles';
 import { useLanguage } from '@/lib/language';
 import { supabase } from '@/lib/supabase';
+import { GAME_LANGUAGES, gameLanguageName } from '@/lib/game-languages';
 
 interface Member {
   user_id: string;
@@ -51,6 +52,7 @@ export default function AccessPage() {
   /** Omschrijving bij een uitnodiging of nieuwe partner (alleen voor het platform). */
   const [note, setNote] = useState('');
   const [partnerNote, setPartnerNote] = useState('');
+  const [partnerLanguage, setPartnerLanguage] = useState('nl');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -129,6 +131,10 @@ export default function AccessPage() {
     const address = partnerEmail.trim();
     void run(async () => {
       const result = await supabase().rpc('create_partner', { p_name: partnerName, p_owner_email: address });
+      if (!result.error && partnerLanguage !== 'nl') {
+        const lang = await supabase().rpc('set_partner_source_language', { p_org: result.data, p_lang: partnerLanguage });
+        if (lang.error) return lang;
+      }
       if (!result.error && partnerNote.trim()) {
         const saved = await supabase().rpc('update_partner', { p_org: result.data, p_name: partnerName, p_description: partnerNote });
         if (saved.error) return saved;
@@ -141,6 +147,7 @@ export default function AccessPage() {
       setPartnerName('');
       setPartnerEmail('');
       setPartnerNote('');
+      setPartnerLanguage('nl');
     });
   };
   const changeRole = (member: Member, next: Org['role']) =>
@@ -274,6 +281,15 @@ export default function AccessPage() {
             <input id="partner-name" required minLength={2} maxLength={80} value={partnerName} onChange={(e) => setPartnerName(e.target.value)} />
             <label htmlFor="partner-email">{t('E-mail van de contactpersoon')}</label>
             <input id="partner-email" type="email" required value={partnerEmail} onChange={(e) => setPartnerEmail(e.target.value)} />
+            <label htmlFor="partner-language">{t('Brontaal')}</label>
+            <select id="partner-language" value={partnerLanguage} onChange={(e) => setPartnerLanguage(e.target.value)}>
+              {GAME_LANGUAGES.map((code) => (
+                <option key={code} value={code}>
+                  {gameLanguageName(code)}
+                </option>
+              ))}
+            </select>
+            <p className="muted small">{t('De taal waarin de partner zijn teksten schrijft. Later aan te passen bij de partner.')}</p>
             <label htmlFor="partner-note">{t('Omschrijving van de partner (alleen voor beheerders van het platform)')}</label>
             <textarea
               id="partner-note"

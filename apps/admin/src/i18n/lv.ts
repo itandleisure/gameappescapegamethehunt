@@ -1734,4 +1734,5 @@ export const lv: Record<string, string> = {
   "Alle opdrachten terugzetten naar de template": "Atjaunot visus uzdevumus pēc veidnes",
   "1 opdracht is aangepast.": "Mainīts 1 uzdevums.",
   "{n} opdrachten zijn aangepast.": "Mainīti uzdevumi: {n}.",
+  "De taal waarin de partner zijn teksten schrijft. Later aan te passen bij de partner.": "Valoda, kurā partneris raksta savus tekstus. Vēlāk maināma partnera lapā.",
 };

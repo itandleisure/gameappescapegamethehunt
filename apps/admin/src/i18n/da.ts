@@ -1734,4 +1734,5 @@ export const da: Record<string, string> = {
   "Alle opdrachten terugzetten naar de template": "Nulstil alle opgaver til skabelonen",
   "1 opdracht is aangepast.": "1 opgave er ændret.",
   "{n} opdrachten zijn aangepast.": "{n} opgaver er ændret.",
+  "De taal waarin de partner zijn teksten schrijft. Later aan te passen bij de partner.": "Det sprog, partneren skriver sine tekster på. Kan ændres senere på partnerens side.",
 };

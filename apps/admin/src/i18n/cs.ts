@@ -1734,4 +1734,5 @@ export const cs: Record<string, string> = {
   "Alle opdrachten terugzetten naar de template": "Vrátit všechny úkoly podle šablony",
   "1 opdracht is aangepast.": "1 úkol byl změněn.",
   "{n} opdrachten zijn aangepast.": "Změněné úkoly: {n}.",
+  "De taal waarin de partner zijn teksten schrijft. Later aan te passen bij de partner.": "Jazyk, ve kterém partner píše své texty. Lze později změnit na stránce partnera.",
 };
