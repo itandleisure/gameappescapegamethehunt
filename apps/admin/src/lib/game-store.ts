@@ -782,11 +782,18 @@ export async function setGameVersionNote(db: SupabaseClient, versionId: string, 
 // Partnerspellen
 // ---------------------------------------------------------------------------
 
-/** Maakt een partnerspel op een stad, bij de partner. Geeft het id. */
+/**
+ * Maakt een partnerspel op een stad, bij de partner. Geeft het id. Het spel
+ * begint uit (niet live) maar krijgt meteen een versie, zodat de partner er
+ * direct een testticket mee kan maken.
+ */
 export async function createPartnerGame(db: SupabaseClient, partnerId: string, cityId: string, name: string): Promise<string> {
-  return check<string>(
+  const id = check<string>(
     (await db.rpc('create_partner_game', { p_partner: partnerId, p_city: cityId, p_name: name.trim() })) as never,
   );
+  // Lukt de eerste versie niet, dan kan de partner later zelf op Opslaan klikken.
+  await saveVersion(db, id);
+  return id;
 }
 
 /** Versies waar een partner naartoe kan: niet onder het minimum en niet boven de stad. */
