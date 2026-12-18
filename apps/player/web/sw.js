@@ -25,7 +25,7 @@ const PRECACHE = __PRECACHE__;
 const EXTERNAL = __EXTERNAL__;
 const APP_CACHE = 'hunt-app-' + VERSION;
 const MAP_CACHE = 'hunt-kaart';
-const MAP_HOSTS = ['tiles.openfreemap.org', 'api.maptiler.com', 'raw.githubusercontent.com', 'unpkg.com'];
+const MAP_HOSTS = ['tiles.openfreemap.org', 'api.maptiler.com', 'unpkg.com'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -144,7 +144,8 @@ self.addEventListener('fetch', (event) => {
   }
   if (isOwnMap(url)) {
     if (url.pathname.endsWith('.pmtiles')) return event.respondWith(pmtilesRangeCached(request));
-    if (url.pathname.endsWith('/steden.json')) return event.respondWith(networkFirst(request, MAP_CACHE));
+    // Lijst met steden en de kaartstijlen kunnen wijzigen: eerst het netwerk.
+    if (url.pathname.endsWith('/steden.json') || url.pathname.includes('/kaarten/stijlen/')) return event.respondWith(networkFirst(request, MAP_CACHE));
     return event.respondWith(cacheFirst(request, MAP_CACHE));
   }
   if (MAP_HOSTS.includes(url.hostname)) {

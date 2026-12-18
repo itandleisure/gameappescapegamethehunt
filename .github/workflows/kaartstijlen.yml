@@ -1,0 +1,44 @@
+name: Kaartstijlen uploaden
+
+# Zet de kaartstijlen (apps/admin/public/kaart/) in de Supabase-opslag, bak
+# "kaarten", map stijlen/. De app laadt ze daar vandaan, niet meer uit deze
+# repository, zodat die privé kan. Draait na elke merge die een stijl wijzigt,
+# en met de hand via Actions → Kaartstijlen uploaden → Run workflow.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/admin/public/kaart/**'
+      - 'scripts/kaart/stijlen-uploaden.mjs'
+      - '.github/workflows/kaartstijlen.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: kaartstijlen
+  cancel-in-progress: false
+
+jobs:
+  uploaden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_PROJECT_ID: wrdhjzvgdwatdqubouuk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Sleutel voor de opslag
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          key=$(curl -sf -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_ID/api-keys?reveal=true" \
+            | jq -r '[.[] | select(.name == "service_role")][0].api_key')
+          if [ -z "$key" ] || [ "$key" = "null" ]; then echo "Geen servicesleutel gevonden"; exit 1; fi
+          echo "::add-mask::$key"
+          echo "SUPABASE_SERVICE_KEY=$key" >> "$GITHUB_ENV"
+          echo "SUPABASE_URL=https://$SUPABASE_PROJECT_ID.supabase.co" >> "$GITHUB_ENV"
+      - name: Stijlen uploaden
+        run: node scripts/kaart/stijlen-uploaden.mjs | tee -a "$GITHUB_STEP_SUMMARY"

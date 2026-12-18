@@ -31,6 +31,7 @@ Een stad opnieuw knippen (nieuwere kaart) maakt een nieuw bestand met de nieuwe 
 | Beheeromgeving | `apps/admin/src/editor/BrandMapEditor.tsx`, `app/spellen/[id]/kaart/page.tsx`, `src/lib/maplibre.ts` |
 | Kaart knippen en uploaden | `scripts/kaart/knip-stad.mjs`, `.github/workflows/kaart-stad.yml` |
 | Opslagbak | `supabase/migrations/20261214170000_kaarten.sql` |
+| Kaartstijlen (Toner, Zwart-wit, Nacht, Schatkaart) in de opslag zetten (map `stijlen/`) | `scripts/kaart/stijlen-uploaden.mjs`, `.github/workflows/kaartstijlen.yml` (na elke merge die een stijl wijzigt) |
 
 **Telefoon (native app).** MapLibre Native leest PMTiles zelf (`pmtiles://https://...` en `pmtiles://file://...`). Offline-pakketten van MapLibre werken niet met PMTiles, daarom downloadt de app bij het aanmelden het hele stadsbestand plus de letters en pictogrammen naar de eigen opslag van de app. Zodra dat klaar is, leest de kaart van de telefoon. Na het spel worden de bestanden weer verwijderd.
 
