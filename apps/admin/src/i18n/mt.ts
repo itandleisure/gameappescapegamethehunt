@@ -1710,4 +1710,6 @@ export const mt: Record<string, string> = {
   "Bedrijfsnaam": "Isem tal-kumpanija",
   "Postcode": "Kodiċi postali",
   "E-mail voor facturen": "Email għall-fatturi",
+  "Kies een icoon": "Agħżel ikona",
+  "Of typ of plak zelf een emoji": "Jew ittajpja jew waħħal emoji tiegħek",
 };

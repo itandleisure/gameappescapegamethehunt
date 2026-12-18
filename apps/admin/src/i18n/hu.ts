@@ -1710,4 +1710,6 @@ export const hu: Record<string, string> = {
   "Bedrijfsnaam": "Cégnév",
   "Postcode": "Irányítószám",
   "E-mail voor facturen": "E-mail a számlákhoz",
+  "Kies een icoon": "Válassz ikont",
+  "Of typ of plak zelf een emoji": "Vagy írj be vagy illessz be saját emojit",
 };

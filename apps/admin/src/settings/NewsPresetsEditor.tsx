@@ -6,6 +6,7 @@ import { useLanguage } from '@/lib/language';
 import { MAX_NEWS_PRESETS } from '@/lib/org-settings';
 import { PartialTranslation, translateTexts } from '@/lib/translate-client';
 import type { Translations } from '@/lib/task-translate';
+import { IconPicker } from './IconPicker';
 
 /** Teksten van alle knoppen als vlakke lijst voor de vertaaldienst: "0.title", "0.body", … */
 function sourceTexts(presets: NewsPreset[], source: string): Record<string, string> {
@@ -130,7 +131,7 @@ export function NewsPresetsEditor({
           <div className="row">
             <div style={{ maxWidth: 90 }}>
               <label htmlFor={`np-icon-${i}`}>{t('Icoon')}</label>
-              <input id={`np-icon-${i}`} value={p.icon} maxLength={16} disabled={!canEdit} onChange={(e) => setPreset(i, { icon: e.target.value })} />
+              <IconPicker id={`np-icon-${i}`} value={p.icon} disabled={!canEdit} onChange={(icon) => setPreset(i, { icon })} />
             </div>
             <div style={{ flex: 3 }}>
               <label htmlFor={`np-title-${i}`}>

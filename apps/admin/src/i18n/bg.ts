@@ -1710,4 +1710,6 @@ export const bg: Record<string, string> = {
   "Bedrijfsnaam": "Име на фирмата",
   "Postcode": "Пощенски код",
   "E-mail voor facturen": "Имейл за фактури",
+  "Kies een icoon": "Избери икона",
+  "Of typ of plak zelf een emoji": "Или въведи или постави собствено емоджи",
 };

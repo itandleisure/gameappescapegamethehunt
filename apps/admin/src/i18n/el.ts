@@ -1710,4 +1710,6 @@ export const el: Record<string, string> = {
   "Bedrijfsnaam": "Επωνυμία εταιρείας",
   "Postcode": "Ταχυδρομικός κώδικας",
   "E-mail voor facturen": "Email για τιμολόγια",
+  "Kies een icoon": "Επίλεξε εικονίδιο",
+  "Of typ of plak zelf een emoji": "Ή πληκτρολόγησε ή επικόλλησε δικό σου emoji",
 };

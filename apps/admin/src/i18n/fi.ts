@@ -1710,4 +1710,6 @@ export const fi: Record<string, string> = {
   "Bedrijfsnaam": "Yrityksen nimi",
   "Postcode": "Postinumero",
   "E-mail voor facturen": "Laskujen sähköposti",
+  "Kies een icoon": "Valitse kuvake",
+  "Of typ of plak zelf een emoji": "Tai kirjoita tai liitä oma emoji",
 };

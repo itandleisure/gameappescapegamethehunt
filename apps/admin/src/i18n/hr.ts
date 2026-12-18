@@ -1710,4 +1710,6 @@ export const hr: Record<string, string> = {
   "Bedrijfsnaam": "Naziv tvrtke",
   "Postcode": "Poštanski broj",
   "E-mail voor facturen": "E-pošta za račune",
+  "Kies een icoon": "Odaberi ikonu",
+  "Of typ of plak zelf een emoji": "Ili upiši ili zalijepi vlastiti emoji",
 };
