@@ -38,3 +38,24 @@ export function partnerFieldChanges(rows: readonly OverridableRow[], taskId: str
   }
   return out;
 }
+
+/** Hoeveel opdrachten helemaal open staan voor partners. */
+export function openTaskCount(rows: readonly OverridableRow[], taskIds: readonly string[]): number {
+  return taskIds.filter((id) => isOpenForPartners(rows, id)).length;
+}
+
+/** Wijzigingen om alle opdrachten in één keer open of dicht te zetten. */
+export function allPartnerFieldChanges(
+  rows: readonly OverridableRow[],
+  taskIds: readonly string[],
+  open: boolean,
+): { insert: PartnerFieldChanges['insert']; update: (PartnerFieldChanges['update'][number] & { task_id: string })[]; remove: { task_id: string; field: string }[] } {
+  const out = { insert: [] as PartnerFieldChanges['insert'], update: [] as (PartnerFieldChanges['update'][number] & { task_id: string })[], remove: [] as { task_id: string; field: string }[] };
+  for (const taskId of taskIds) {
+    const c = partnerFieldChanges(rows, taskId, open);
+    out.insert.push(...c.insert);
+    out.update.push(...c.update.map((u) => ({ ...u, task_id: taskId })));
+    out.remove.push(...c.remove.map((field) => ({ task_id: taskId, field })));
+  }
+  return out;
+}

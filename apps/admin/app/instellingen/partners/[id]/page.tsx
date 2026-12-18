@@ -4,6 +4,7 @@ import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useAuth, type Org } from '@/lib/auth';
 import { displayName } from '@/lib/game-name';
+import { gameLanguageName } from '@/lib/game-languages';
 import type { GameRow } from '@/lib/game-model';
 import { useLanguage } from '@/lib/language';
 import { PARTNER_ROLES, roleKey } from '@/lib/roles';
@@ -13,6 +14,8 @@ interface Partner {
   id: string;
   name: string;
   description: string | null;
+  /** Taal waarin de partner schrijft (ontbreekt zolang de migratie niet live is). */
+  source_language?: string | null;
 }
 interface Account {
   /** Leeg bij een openstaande uitnodiging. */
@@ -25,6 +28,9 @@ interface City {
   id: string;
   name: string;
 }
+
+/** Talen waarin een partner zijn teksten kan schrijven. */
+const SOURCE_LANGUAGES = ['nl', 'en', 'de'] as const;
 
 /** Keuzelijst met de huidige rol erbij, ook als die niet meer te kiezen is. */
 const withCurrent = (roles: Org['role'][], current: Org['role']) => (roles.includes(current) ? roles : [...roles, current]);
@@ -41,6 +47,7 @@ export default function PartnerPage() {
   const [partner, setPartner] = useState<Partner | null | undefined>(undefined);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [sourceLanguage, setSourceLanguage] = useState('nl');
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [notes, setNotes] = useState<Map<string, string>>(new Map());
   const [cities, setCities] = useState<City[]>([]);
@@ -71,6 +78,7 @@ export default function PartnerPage() {
     if (found) {
       setName(found.name);
       setDescription(found.description ?? '');
+      setSourceLanguage(found.source_language ?? 'nl');
     }
     setAccounts([
       ...((m.data ?? []) as { user_id: string; email: string; role: Org['role'] }[]).map((x) => ({ ...x, invited: false })),
@@ -120,6 +128,8 @@ export default function PartnerPage() {
     e.preventDefault();
     void run(async () => supabase().rpc('update_partner', { p_org: id, p_name: name, p_description: description }), t('Partner opgeslagen.'));
   };
+  const changeSourceLanguage = (lang: string) =>
+    void run(async () => supabase().rpc('set_partner_source_language', { p_org: id, p_lang: lang }), t('Brontaal opgeslagen.'));
   const toggleCity = (city: string, on: boolean) =>
     void run(
       async () =>
@@ -194,6 +204,18 @@ export default function PartnerPage() {
           </button>
         </div>
       </form>
+
+      <h2>{t('Brontaal')}</h2>
+      <p className="muted small">
+        {t('De taal waarin deze partner de teksten van zijn partnerspel schrijft. Die taal staat in de opdrachteditor vooraan; met de vertaalknop kopieert de partner de tekst naar de andere talen.')}
+      </p>
+      <select aria-label={t('Brontaal')} value={sourceLanguage} disabled={busy} onChange={(e) => changeSourceLanguage(e.target.value)}>
+        {SOURCE_LANGUAGES.map((code) => (
+          <option key={code} value={code}>
+            {gameLanguageName(code)}
+          </option>
+        ))}
+      </select>
 
       <h2>{t('Steden')}</h2>
       <p className="muted small">{t('Vink de steden aan die deze partner mag spelen.')}</p>

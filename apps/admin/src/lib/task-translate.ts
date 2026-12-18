@@ -10,9 +10,41 @@ import { richToPlain } from '@hunt/engine';
 import type { TranslationRow } from './game-model';
 import type { TaskForm, Texts } from './task-form';
 
-/** Brontaal: Nederlands als het spel dat heeft, anders de standaardtaal. */
-export function sourceLanguage(languages: readonly string[], defaultLanguage: string): string {
+/**
+ * Brontaal: de brontaal van de partner als het spel die taal heeft (in een
+ * partnerspel), anders Nederlands als het spel dat heeft, anders de
+ * standaardtaal.
+ */
+export function sourceLanguage(languages: readonly string[], defaultLanguage: string, preferred?: string | null): string {
+  if (preferred && languages.includes(preferred)) return preferred;
   return languages.includes('nl') ? 'nl' : defaultLanguage;
+}
+
+/** Talen met de brontaal vooraan, de rest in dezelfde volgorde. */
+export function sourceFirst(languages: readonly string[], source: string): string[] {
+  return languages.includes(source) ? [source, ...languages.filter((l) => l !== source)] : [...languages];
+}
+
+/**
+ * Velden waarvan de brontekst in het formulier is veranderd sinds het laden,
+ * terwijl de andere talen nog de oude tekst hebben: die horen opnieuw vanuit
+ * de brontaal gekopieerd (vertaald) te worden.
+ */
+export function changedSourceFields(before: TaskForm, after: TaskForm, source: string, only?: (group: FieldGroup) => boolean): Record<string, string> {
+  const was = new Map(formFields(before));
+  const out: Record<string, string> = {};
+  for (const [field, value] of formFields(after)) {
+    if (only && !only(groupOf(field))) continue;
+    const src = value[source];
+    if (isBlank(src)) continue;
+    const old = was.get(field);
+    if (old?.[source] === src) continue;
+    // Andere talen al met de hand bijgewerkt? Dan niet nog eens voorstellen.
+    const others = Object.keys(value).filter((l) => l !== source && !isBlank(value[l]));
+    if (old && others.length > 0 && others.every((l) => value[l] !== old[l])) continue;
+    out[field] = src!;
+  }
+  return out;
 }
 
 /** Is deze tekst leeg (ook als er alleen lege opmaak in staat)? */

@@ -10,6 +10,7 @@ import {
   loadBaseVersions,
   loadChain,
   liveSessionsSummary,
+  resetTasks,
   publishLive,
   type LiveSessions,
   setCityBaseVersion,
@@ -37,6 +38,7 @@ import { useLanguage } from "@/lib/language";
 import { supabase } from "@/lib/supabase";
 import { missingPerTask, newTranslationRows, OTHER_ENTITIES, otherKeys, sourceLanguage, taskLanguageStates } from "@/lib/task-translate";
 import { PartialTranslation, translateTexts } from "@/lib/translate-client";
+import { allPartnerFieldChanges, openTaskCount } from "@/lib/partner-fields";
 
 const LAYER_LABEL = {
   base: tKey("Template"),
@@ -178,6 +180,7 @@ export default function GamePage() {
     for (const o of self.overrides)
       if (o.task_id) changed.add(keyById.get(o.task_id) ?? "");
     for (const l of self.locations) changed.add(keyById.get(l.task_id) ?? "");
+    changed.delete("");
   }
 
   const doPublish = async () => {
@@ -387,6 +390,56 @@ export default function GamePage() {
   const tasks = [...base.tasks].sort((a, b) => a.position - b.position);
   const source = sourceLanguage(base.game.languages, base.game.default_language);
   const targets = base.game.languages.filter((l) => l !== source);
+
+  /** Template: alle opdrachten in één keer open of dicht zetten voor partners. */
+  const openForPartners = tasks.length ? openTaskCount(base.overridable, tasks.map((tk) => tk.id)) : 0;
+  const doPartnersAll = async (open: boolean) => {
+    if (!open && !window.confirm(t("Alle opdrachten dichtzetten voor partners? Wat partners al hadden aangepast, telt vanaf de volgende templateversie niet meer mee."))) return;
+    setBusy(true);
+    setErrors([]);
+    setNotice(null);
+    try {
+      const db = supabase();
+      const must = (r: { error: { message: string } | null }) => {
+        if (r.error) throw new Error(r.error.message);
+      };
+      const c = allPartnerFieldChanges(base.overridable, tasks.map((tk) => tk.id), open);
+      if (c.insert.length) must(await db.from("overridable_fields").insert(c.insert.map((r) => ({ ...r, game_id: id }))));
+      for (const u of c.update) {
+        must(await db.from("overridable_fields").update({ layers: u.layers }).eq("game_id", id).eq("task_id", u.task_id).eq("field", u.field));
+      }
+      for (const r of c.remove) {
+        must(await db.from("overridable_fields").delete().eq("game_id", id).eq("task_id", r.task_id).eq("field", r.field));
+      }
+      setNotice(
+        open
+          ? t("Partners mogen nu alle opdrachten aanpassen. Sla de template op als nieuwe versie en zet de steden en partnerspellen daarna over.")
+          : t("Partners kunnen de opdrachten niet meer aanpassen (vanaf de volgende templateversie)."),
+      );
+      await load();
+    } catch (err) {
+      setErrors([err instanceof Error ? err.message : String(err)]);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** Partnerspel: alle eigen aanpassingen van opdrachten weg, terug naar de template. */
+  const doResetAll = async () => {
+    if (!window.confirm(t("Alle opdrachten terugzetten naar de template? Je eigen teksten, antwoorden en foto's van alle opdrachten verdwijnen uit dit spel. Wat al gepubliceerd is, blijft in die versie staan."))) return;
+    setBusy(true);
+    setErrors([]);
+    setNotice(null);
+    try {
+      await resetTasks(supabase(), id, null);
+      setNotice(t("Alle opdrachten staan weer zoals in de template. Publiceer het spel om dit in nieuwe tickets te gebruiken."));
+      await load();
+    } catch (err) {
+      setErrors([err instanceof Error ? err.message : String(err)]);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   /**
    * Basisspel: alle lege vertalingen vullen vanuit het Nederlands. Eerst de
@@ -842,6 +895,36 @@ export default function GamePage() {
                 {t("Vult alleen lege vertalingen in ({langs}); wat er al staat blijft staan.", {
                   langs: gameLanguageList(targets),
                 })}
+              </span>
+            </div>
+          ) : null}
+          {isBase && tasks.length > 0 ? (
+            <div className="actions" style={{ marginTop: 0, marginBottom: 12 }}>
+              {openForPartners < tasks.length ? (
+                <button type="button" className="secondary" onClick={() => void doPartnersAll(true)} disabled={busy}>
+                  {t("Alle opdrachten openzetten voor partners")}
+                </button>
+              ) : null}
+              {openForPartners > 0 ? (
+                <button type="button" className="link" onClick={() => void doPartnersAll(false)} disabled={busy}>
+                  {t("Alles dichtzetten voor partners")}
+                </button>
+              ) : null}
+              <span className="muted small">
+                {t("{n} van {total} opdrachten staan open voor partners (vraag, antwoord, hints, teksten en foto; punten en locatie blijven van ons).", {
+                  n: openForPartners,
+                  total: tasks.length,
+                })}
+              </span>
+            </div>
+          ) : null}
+          {self.game.layer === "partner" && changed.size > 0 ? (
+            <div className="actions" style={{ marginTop: 0, marginBottom: 12 }}>
+              <button type="button" className="secondary" onClick={() => void doResetAll()} disabled={busy}>
+                {t("Alle opdrachten terugzetten naar de template")}
+              </button>
+              <span className="muted small">
+                {changed.size === 1 ? t("1 opdracht is aangepast.") : t("{n} opdrachten zijn aangepast.", { n: changed.size })}
               </span>
             </div>
           ) : null}
