@@ -44,6 +44,8 @@ insert into public.game_versions (id, game_id, version, package) values
   ('8db00000-0000-0000-0000-000000000002', '6db00000-0000-0000-0000-000000000002', 1, '{}'),
   ('8db00000-0000-0000-0000-000000000003', '6db00000-0000-0000-0000-000000000003', 1, '{}'),
   ('8db00000-0000-0000-0000-000000000004', '6db00000-0000-0000-0000-000000000004', 1, '{}');
+-- Een nieuw partnerspel begint uit (schuifje Live); deze partners hebben al getest.
+update public.games set live = true where layer = 'partner' and id::text like '6db00000-%';
 
 -- Januari: 2 Amersfoort, 1 Utrecht, 1 op maat (telt bij Utrecht), 1 test. Februari: 1 Amersfoort.
 -- 31 januari 23:30 Nederlandse tijd is nog januari.
