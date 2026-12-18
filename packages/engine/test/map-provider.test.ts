@@ -21,7 +21,7 @@ describe('kaartdienst', () => {
     for (const url of [
       'https://tiles.openfreemap.org/planet/20261115_080022_pt/14/8434/5390.pbf',
       'https://tiles.openfreemap.org/sprites/ofm_f384/ofm',
-      'https://raw.githubusercontent.com/itandleisure/gameappescapegamethehunt/main/apps/admin/public/kaart/stijl.json',
+      'https://wrdhjzvgdwatdqubouuk.supabase.co/storage/v1/object/public/kaarten/stijlen/stijl.json',
       'https://example.test/overlay.png',
     ]) {
       expect(rewriteMapUrl(url, r)).toBe(url);

@@ -344,7 +344,13 @@ export function ownMap(map: MapSource | undefined | null): { brand: MapBrand; ti
   return map?.brand && typeof map.tiles === 'string' && /^https:\/\//.test(map.tiles) ? { brand: map.brand, tiles: map.tiles } : null;
 }
 
-const STYLE_BASE = 'https://raw.githubusercontent.com/itandleisure/gameappescapegamethehunt/main/apps/admin/public/kaart';
+/**
+ * Eigen kaartstijlen: kopie van apps/admin/public/kaart in de Supabase-opslag
+ * (bak "kaarten", map stijlen/), bijgewerkt na elke merge door
+ * .github/workflows/kaartstijlen.yml. Niet meer uit de repository zelf, zodat
+ * die privé kan.
+ */
+const STYLE_BASE = 'https://wrdhjzvgdwatdqubouuk.supabase.co/storage/v1/object/public/kaarten/stijlen';
 const OSM_ATTRIBUTION = '© OpenStreetMap-bijdragers, OpenFreeMap';
 
 export const OPENFREEMAP_LIBERTY = 'https://tiles.openfreemap.org/styles/liberty';
@@ -358,9 +364,8 @@ export const ZWART_WIT_SOURCE: MapSource = { styleUrl: `${STYLE_BASE}/stijl.json
  * Toner-stijl, erbinnen groene parken, blauw water en herkenningspunten
  * (kerken, stadhuis, musea). Eigen stijlen in apps/admin/public/kaart op
  * OpenStreetMap-data via OpenFreeMap (geen sleutel nodig), gemaakt met
- * scripts/kaartvoorbeelden/stijlbestanden.mjs. De stijlen staan in de openbare
- * repository en worden na elke merge vanzelf bijgewerkt. Voor productie
- * verhuizen naar een eigen domein of kaartbestand, zie docs/ontwerp.md §2.1.
+ * scripts/kaartvoorbeelden/stijlbestanden.mjs. De stijlen staan in de
+ * Supabase-opslag (zie STYLE_BASE) en worden na elke merge vanzelf bijgewerkt.
  */
 export const DEFAULT_MAP_SOURCE: MapSource = {
   styleUrl: `${STYLE_BASE}/toner.json`,
