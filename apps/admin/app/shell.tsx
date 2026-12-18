@@ -8,10 +8,14 @@ import { LanguageProvider, useLanguage, useT } from '@/lib/language';
 import { installAdminErrorReporting } from '@/lib/report-errors';
 import { supabase } from '@/lib/supabase';
 
-/** Pagina's onder het menu Instellingen (Toegang en Accounts hebben een eigen knop). */
+/** Pagina's onder het menu Instellingen (Toegang, met het tabblad Accounts, heeft een eigen knop). */
 const SETTINGS_PATHS = ['/instellingen/bedrijf', '/instellingen/tickets', '/instellingen/spellen', '/instellingen/fotoboek'];
 const isActive = (href: string, path: string) =>
-  href === '/instellingen' ? path === href || SETTINGS_PATHS.some((p) => path.startsWith(p)) : path.startsWith(href);
+  href === '/instellingen'
+    ? path === href || SETTINGS_PATHS.some((p) => path.startsWith(p))
+    : href === '/instellingen/leden'
+      ? path.startsWith(href) || path.startsWith('/instellingen/accounts') || path.startsWith('/instellingen/partners')
+      : path.startsWith(href);
 
 const NAV: { href: string; label: string; platformAdmin?: boolean; noInstructor?: boolean }[] = [
   { href: '/sessies', label: tKey('Tickets') },
@@ -24,7 +28,6 @@ const NAV: { href: string; label: string; platformAdmin?: boolean; noInstructor?
   { href: '/facturatie', label: tKey('Facturatie'), platformAdmin: true },
   { href: '/instellingen', label: tKey('Instellingen') },
   { href: '/instellingen/leden', label: tKey('Toegang') },
-  { href: '/instellingen/accounts', label: tKey('Accounts'), platformAdmin: true },
 ];
 
 /** Taalkeuze van de beheerapp; wordt per gebruiker onthouden. */
