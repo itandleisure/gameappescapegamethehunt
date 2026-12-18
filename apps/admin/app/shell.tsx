@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { ADMIN_LANGUAGES, ADMIN_LANGUAGE_NAMES, isAdminLanguage, tKey } from '@/lib/i18n';
 import { LanguageProvider, useLanguage, useT } from '@/lib/language';
@@ -13,13 +13,15 @@ const SETTINGS_PATHS = ['/instellingen/bedrijf', '/instellingen/tickets', '/inst
 const isActive = (href: string, path: string) =>
   href === '/instellingen' ? path === href || SETTINGS_PATHS.some((p) => path.startsWith(p)) : path.startsWith(href);
 
-const NAV: { href: string; label: string; platformAdmin?: boolean }[] = [
+const NAV: { href: string; label: string; platformAdmin?: boolean; noInstructor?: boolean }[] = [
   { href: '/sessies', label: tKey('Tickets') },
   { href: '/spellen', label: tKey('Spellen') },
   { href: '/partners', label: tKey('Partners'), platformAdmin: true },
   { href: '/templates', label: tKey('Templates') },
   { href: '/puzzels', label: tKey('Puzzels') },
   { href: '/logging', label: tKey('Logging') },
+  { href: '/bestellingen', label: tKey('Bestellingen'), noInstructor: true },
+  { href: '/facturatie', label: tKey('Facturatie'), platformAdmin: true },
   { href: '/instellingen', label: tKey('Instellingen') },
   { href: '/instellingen/leden', label: tKey('Toegang') },
   { href: '/instellingen/accounts', label: tKey('Accounts'), platformAdmin: true },
@@ -48,10 +50,32 @@ export function LanguagePicker() {
   );
 }
 
+/** Aantal nieuwe bestellingen van partners, voor het platform (ververst elke minuut). */
+function useNewOrders(enabled: boolean, path: string): number {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (!enabled) return;
+    let stop = false;
+    const load = async () => {
+      const { count: n } = await supabase().from('shop_orders').select('id', { count: 'exact', head: true }).eq('status', 'new');
+      if (!stop) setCount(n ?? 0);
+    };
+    void load();
+    const timer = setInterval(() => void load(), 60_000);
+    return () => {
+      stop = true;
+      clearInterval(timer);
+    };
+  }, [enabled, path]);
+  return enabled ? count : 0;
+}
+
 function Header() {
   const { user, org } = useAuth();
   const path = usePathname();
   const t = useT();
+  const platformAdmin = !!org && org.platform && ['owner', 'admin'].includes(org.role);
+  const newOrders = useNewOrders(platformAdmin, path);
   if (!user || !org) return null;
   return (
     <header className="top">
@@ -63,9 +87,14 @@ function Header() {
         Escape Game The Hunt
       </span>
       <nav>
-        {NAV.filter((n) => !n.platformAdmin || (org.platform && ['owner', 'admin'].includes(org.role))).map((n) => (
+        {NAV.filter((n) => (!n.platformAdmin || platformAdmin) && (!n.noInstructor || org.role !== 'instructor')).map((n) => (
           <Link key={n.href} href={n.href} className={isActive(n.href, path) ? 'active' : ''}>
             {t(n.label)}
+            {n.href === '/bestellingen' && newOrders > 0 ? (
+              <span className="navcount" title={t('{n} nieuwe bestellingen', { n: newOrders })}>
+                {newOrders}
+              </span>
+            ) : null}
           </Link>
         ))}
       </nav>

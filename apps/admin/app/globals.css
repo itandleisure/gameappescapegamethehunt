@@ -575,3 +575,30 @@ pre.logjson { font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; m
 .privacy h3 { font-size: 16px; margin: 24px 0 8px; }
 .privacy-table { overflow-x: auto; margin: 12px 0; }
 .privacy-table td { vertical-align: top; }
+
+/* Bestelshop en facturatie */
+.navcount { display: inline-block; min-width: 18px; margin-left: 6px; padding: 0 5px; border-radius: 9px; background: var(--danger); color: #fff; font-size: 11px; line-height: 18px; text-align: center; font-weight: 700; }
+.shopgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.shopitem { display: grid; gap: 8px; align-content: start; }
+.shopitem h3 { margin: 0; }
+.shopitem .price { font-weight: 700; }
+.qty { width: 90px; }
+.orderlines { margin: 6px 0 0; padding-left: 18px; }
+.status-new { border-color: var(--danger); color: var(--danger); }
+.status-sent { border-color: var(--ok); color: var(--ok); }
+.status-cancelled { text-decoration: line-through; }
+.addressgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0 16px; }
+.periodbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0 16px; }
+.periodbar strong { min-width: 160px; text-align: center; }
+.invoice { background: #fff; color: #111; border: 1px solid var(--line); border-radius: var(--radius); padding: 32px; max-width: 820px; }
+.invoice table { background: #fff; border: 0; }
+.invoice th, .invoice td { color: #111; }
+.invoice-head { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 24px; }
+.invoice-head address { font-style: normal; white-space: pre-line; }
+.invoice tfoot td { border-top: 1px solid #ccc; }
+.invoice .grand td { font-weight: 700; border-top: 2px solid #111; }
+@media print {
+  header.top, .noprint { display: none !important; }
+  main { padding: 0 !important; max-width: none !important; }
+  .invoice { border: 0; padding: 0; max-width: none; }
+}
