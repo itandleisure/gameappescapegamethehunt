@@ -10,8 +10,11 @@
 --   tellen ook als de naam van het spel later verandert. Bestaande regels
 --   krijgen het spel van hun ticket (als dat er nog is).
 -- - ticket_stats(): aantallen per maand (Nederlandse tijd), per partner en per
---   stad. Telt precies zoals de facturatie: geen testtickets, geen tickets die
---   wij op "niet factureren" zetten, wel tickets die later zijn verwijderd.
+--   stad. tickets telt precies zoals de facturatie: geen testtickets, geen
+--   tickets die wij op "niet factureren" zetten, wel tickets die later zijn
+--   verwijderd. test_tickets telt de testtickets apart, om te zien of een
+--   partner de testmodus (gratis, opdrachten openen zonder op de plek te zijn)
+--   vaak gebruikt.
 -- =============================================================================
 
 alter table public.ticket_ledger
@@ -89,7 +92,8 @@ revoke execute on function public.ticket_game_group(uuid) from public, anon, aut
 -- voor het platform of een lid van die partner.
 create function public.ticket_stats(p_from timestamptz, p_to timestamptz, p_org uuid default null)
 returns table (
-  org_id uuid, partner text, month date, game_id uuid, game text, tickets integer, teams integer, max_teams integer
+  org_id uuid, partner text, month date, game_id uuid, game text, tickets integer, teams integer, max_teams integer,
+  test_tickets integer
 )
 language plpgsql stable security definer set search_path = ''
 as $$
@@ -99,18 +103,21 @@ begin
   end if;
   return query
     with rows as (
-      select l.org_id, l.teams, l.max_teams,
+      select l.org_id, l.teams, l.max_teams, l.test_mode,
              (date_trunc('month', l.created_at at time zone 'Europe/Amsterdam'))::date as month,
              case when l.game_id is null then null else public.ticket_game_group(l.game_id) end as grp,
              l.game_name
       from public.ticket_ledger l
       where (p_org is null or l.org_id = p_org)
-        and not l.test_mode and not l.excluded
+        and (l.test_mode or not l.excluded)
         and l.created_at >= p_from and l.created_at < p_to
     )
     select r.org_id, o.name, r.month, r.grp,
            coalesce(public.game_display_name(r.grp), min(r.game_name)),
-           count(*)::integer, coalesce(sum(r.teams), 0)::integer, coalesce(sum(r.max_teams), 0)::integer
+           (count(*) filter (where not r.test_mode))::integer,
+           coalesce(sum(r.teams) filter (where not r.test_mode), 0)::integer,
+           coalesce(sum(r.max_teams) filter (where not r.test_mode), 0)::integer,
+           (count(*) filter (where r.test_mode))::integer
     from rows r join public.organizations o on o.id = r.org_id
     group by r.org_id, o.name, r.month, r.grp, case when r.grp is null then r.game_name end
     order by r.month, o.name, 5;

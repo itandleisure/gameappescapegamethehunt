@@ -81,6 +81,9 @@ begin
   assert (select tickets from public.ticket_stats('2027-01-01 00:00+01', '2027-03-01 00:00+01')
            where game = 'The Hunt Amersfoort' and month = '2027-02-01') = 1, 'Amersfoort februari';
   assert (select sum(tickets) from public.ticket_stats('2027-01-01 00:00+01', '2027-03-01 00:00+01')) = 6, 'totaal zonder test';
+  assert (select sum(test_tickets) from public.ticket_stats('2027-01-01 00:00+01', '2027-03-01 00:00+01')) = 1, 'testticket apart';
+  assert (select test_tickets from public.ticket_stats('2027-01-01 00:00+01', '2027-03-01 00:00+01')
+           where game = 'The Hunt Amersfoort' and month = '2027-01-01') = 1, 'testticket bij Amersfoort januari';
   assert (select count(distinct org_id) from public.ticket_stats('2027-01-01 00:00+01', '2027-03-01 00:00+01')) = 2, 'beide partners';
 end $$;
 

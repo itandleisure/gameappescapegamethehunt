@@ -27,7 +27,7 @@ function played(id: string, tangram: string) {
 
 describe('dashboard: tickets per maand', () => {
   const stat = (partner: string, game: string, month: string, tickets: number): TicketStatRow => ({
-    org_id: partner, partner, month, game_id: game, game, tickets, teams: tickets * 2, max_teams: 0,
+    org_id: partner, partner, month, game_id: game, game, tickets, teams: tickets * 2, max_teams: 0, test_tickets: game === 'Utrecht' ? 3 : 0,
   });
   const data = [
     stat('Midden', 'Amersfoort', '2027-01-01', 50),
@@ -43,13 +43,15 @@ describe('dashboard: tickets per maand', () => {
     expect(table.lines[0]!.months.slice(0, 3)).toEqual([50, 23, 0]);
     expect(table.months.slice(0, 2)).toEqual([54, 30]);
     expect(table.total).toBe(84);
+    expect(table.tests).toBe(3);
+    expect(table.lines[1]!.tests).toBe(3);
   });
 
   it('maakt een CSV voor Excel', () => {
     const csv = ticketTableCsv(ticketTable(data, 2027), ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'], {
-      partner: 'Partner', game: 'Stad', total: 'Totaal', teams: 'Teams',
+      partner: 'Partner', game: 'Stad', total: 'Totaal', teams: 'Teams', tests: 'Test',
     });
-    expect(csv.split('\r\n')[1]).toBe('Midden;Amersfoort;50;23;0;0;0;0;0;0;0;0;0;0;73;146');
+    expect(csv.split('\r\n')[1]).toBe('Midden;Amersfoort;50;23;0;0;0;0;0;0;0;0;0;0;73;146;0');
   });
 });
 
