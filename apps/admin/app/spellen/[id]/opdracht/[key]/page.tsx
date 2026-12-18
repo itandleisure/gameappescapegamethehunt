@@ -6,7 +6,7 @@ import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useState, type ChangeEvent, type ReactNode } from 'react';
 import { RichText } from '@/editor/RichText';
 import { answerToRow, rowsToBase, taskSettings, rowsToVariant, type GameRow, type LayerRows, type TranslationRow } from '@/lib/game-model';
-import { loadChain } from '@/lib/game-store';
+import { loadChain, resetTasks } from '@/lib/game-store';
 import { isOpenForPartners, partnerFieldChanges } from '@/lib/partner-fields';
 import { tKey } from '@/lib/i18n';
 import { useT } from '@/lib/language';
@@ -15,7 +15,7 @@ import { mediaPath } from '@/lib/map-settings';
 import { shrinkImage } from '@/lib/shrink-image';
 import { supabase } from '@/lib/supabase';
 import { cleanText, formToTask, taskToForm, type AnswerType, type TaskForm, type Texts } from '@/lib/task-form';
-import { applyTranslations, formFields, sourceLanguage, translationJob, type FieldGroup, type TranslationJob } from '@/lib/task-translate';
+import { applyTranslations, changedSourceFields, formFields, sourceFirst, sourceLanguage, translationJob, type FieldGroup, type TranslationJob } from '@/lib/task-translate';
 import { glossaryOf } from '@/lib/glossary';
 import { loadSources, recordSources, sourcesForEdits, staleJobs, staleTranslations, type SourceRow } from '@/lib/translation-sources';
 import { PartialTranslation, translateTexts } from '@/lib/translate-client';
@@ -91,6 +91,8 @@ export default function TaskPage() {
   const [askOverwrite, setAskOverwrite] = useState<TranslationJob | null>(null);
   /** Van welke brontekst de vertalingen komen (om verouderde te herkennen). */
   const [sources, setSources] = useState<SourceRow[]>([]);
+  /** Brontaal van de partner (in een partnerspel), anders null. */
+  const [partnerSource, setPartnerSource] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -117,6 +119,11 @@ export default function TaskPage() {
       const f = taskToForm(current);
       setChain(c);
       setSources(await loadSources(db, id));
+      if (c.some((x) => x.game.layer === 'partner')) {
+        const ps = await db.rpc('game_source_language', { p_game: id });
+        // Migratie nog niet live: dan gewoon vanuit het Nederlands.
+        setPartnerSource(ps.error ? null : ((ps.data as string | null) ?? null));
+      } else setPartnerSource(null);
       setForm(f);
       setOn(flags);
       setSaved(JSON.stringify([f, flags]));
@@ -156,9 +163,13 @@ export default function TaskPage() {
   const layer = self.game.layer;
   const isVariant = layer !== 'base';
   const taskRow = baseRows.tasks.find((tk) => tk.key === key)!;
-  const languages = baseRows.game.languages;
   const defaultLang = baseRows.game.default_language;
-  const l = lang && languages.includes(lang) ? lang : languages.includes(defaultLang) ? defaultLang : languages[0]!;
+  // Vertalen vanuit het Nederlands, of in een partnerspel vanuit de brontaal van de partner.
+  const source = sourceLanguage(baseRows.game.languages, defaultLang, layer === 'partner' ? partnerSource : null);
+  // In een partnerspel staat de brontaal vooraan en is die als eerste gekozen.
+  const languages = layer === 'partner' ? sourceFirst(baseRows.game.languages, source) : baseRows.game.languages;
+  const first = layer === 'partner' ? source : defaultLang;
+  const l = lang && languages.includes(lang) ? lang : languages.includes(first) ? first : languages[0]!;
 
   // Welke velden mag deze laag aanpassen?
   const allowed = new Set<TaskField>(
@@ -320,8 +331,6 @@ export default function TaskPage() {
     }
   };
 
-  // Vertalen vanuit het Nederlands (of de standaardtaal als het spel geen Nederlands heeft).
-  const source = sourceLanguage(languages, defaultLang);
   const targets = languages.filter((code) => code !== source);
   /** In een stad of klant alleen de velden die deze variant zelf aanpast. */
   const translatable = (group: FieldGroup) => !isVariant || (may(group) && Boolean(on[group]));
@@ -394,6 +403,51 @@ export default function TaskPage() {
       setTranslating(false);
     }
   };
+  // Brontekst aangepast terwijl de andere talen nog de oude tekst hebben: aanbieden om te kopiëren.
+  const loadedForm = (JSON.parse(saved) as [TaskForm])[0];
+  const changedSource = targets.length ? changedSourceFields(loadedForm, form, source, translatable) : {};
+  const changedCount = Object.keys(changedSource).length;
+  const runCopy = async () => {
+    setTranslating(true);
+    setErrors([]);
+    setNotice(null);
+    try {
+      let result;
+      try {
+        result = await translateTexts(source, targets, changedSource, glossary);
+      } catch (err) {
+        if (!(err instanceof PartialTranslation)) throw err;
+        result = err.translations;
+        setErrors([err.message]);
+      }
+      setForm((current) => (current ? applyTranslations(current, result, false) : current));
+      setNotice(t('Gekopieerd naar {langs}. Controleer de teksten en klik op Wijzigingen opslaan.', { langs: gameLanguageList(targets) }));
+    } catch (err) {
+      setErrors([err instanceof Error ? err.message : String(err)]);
+    } finally {
+      setTranslating(false);
+    }
+  };
+
+  /** Partnerspel: deze opdracht terug naar de template. */
+  const ownChanges =
+    self.translations.some((r) => r.entity === 'task' && r.entity_id === key) || self.overrides.some((o) => o.task_id === taskRow.id);
+  const resetTask = async () => {
+    if (!window.confirm(t('Deze opdracht terugzetten naar de template? Je eigen teksten, antwoord en foto van deze opdracht verdwijnen uit dit spel.'))) return;
+    setBusy(true);
+    setErrors([]);
+    setNotice(null);
+    try {
+      await resetTasks(db, id, { id: taskRow.id, key });
+      setNotice(t('De opdracht staat weer zoals in de template. Publiceer het spel om dit in nieuwe tickets te gebruiken.'));
+      await load();
+    } catch (err) {
+      setErrors([err instanceof Error ? err.message : String(err)]);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const startTranslation = () => {
     if (fullJob.filled > 0) setAskOverwrite(fullJob);
     else void runTranslation(false);
@@ -458,6 +512,30 @@ export default function TaskPage() {
         ))}
       </nav>
 
+      {layer === 'partner' ? (
+        <div className="te-translate">
+          <span className="muted small">
+            {t('Brontaal van jullie partnerspel: {lang}. Pas de tekst daarin aan en kopieer hem daarna naar de andere talen.', { lang: languageName(source) })}
+          </span>
+          {ownChanges ? (
+            <button type="button" className="link" onClick={() => void resetTask()} disabled={busy || translating}>
+              {t('Terug naar de template')}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+      {changedCount > 0 && !askOverwrite ? (
+        <div className="te-translate">
+          <span>
+            {changedCount === 1
+              ? t('Je hebt 1 tekst in de brontaal ({lang}) aangepast; de andere talen hebben nog de oude tekst.', { lang: languageName(source) })
+              : t('Je hebt {n} teksten in de brontaal ({lang}) aangepast; de andere talen hebben nog de oude tekst.', { n: changedCount, lang: languageName(source) })}
+          </span>
+          <button type="button" onClick={() => void runCopy()} disabled={translating || busy}>
+            {translating ? t('Bezig met vertalen…') : t('Kopieer naar de andere talen')}
+          </button>
+        </div>
+      ) : null}
       {stale.length && !askOverwrite ? (
         <div className="te-translate">
           <span>

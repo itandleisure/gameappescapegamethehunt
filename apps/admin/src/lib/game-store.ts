@@ -741,3 +741,20 @@ export async function restoreGameVersion(
   const row = r.data as { id: string; version: number };
   return { version: row.version, updated: updateLive ? await updateLiveSessions(db, row.id) : 0 };
 }
+
+/**
+ * Partnerspel: de eigen aanpassingen van één opdracht (of van alle opdrachten,
+ * met `task` null) weghalen, zodat weer de tekst, het antwoord en de foto van
+ * de template gelden. Gepubliceerde versies blijven zoals ze zijn; terugzetten
+ * kan via Versies.
+ */
+export async function resetTasks(db: SupabaseClient, gameId: string, task: { id: string; key: string } | null): Promise<void> {
+  const tr = db.from('translations').delete().eq('game_id', gameId).eq('entity', 'task');
+  check(await (task ? tr.eq('entity_id', task.key) : tr).select('game_id'));
+  const ov = db.from('overrides').delete().eq('game_id', gameId);
+  check(await (task ? ov.eq('task_id', task.id) : ov.not('task_id', 'is', null)).select('game_id'));
+  const src = db.from('translation_sources').delete().eq('game_id', gameId).eq('entity', 'task');
+  // Niet fataal: zonder bron weten we alleen niet of een vertaling verouderd is.
+  const r = await (task ? src.eq('entity_id', task.key) : src);
+  if (r.error) console.warn('Vertaalbronnen niet opgeruimd:', r.error.message);
+}
