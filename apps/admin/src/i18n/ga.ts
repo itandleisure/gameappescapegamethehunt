@@ -1710,4 +1710,6 @@ export const ga: Record<string, string> = {
   "Bedrijfsnaam": "Ainm an chomhlachta",
   "Postcode": "Cód poist",
   "E-mail voor facturen": "Ríomhphost do shonraisc",
+  "Kies een icoon": "Roghnaigh deilbhín",
+  "Of typ of plak zelf een emoji": "Nó clóscríobh nó greamaigh do emoji féin",
 };

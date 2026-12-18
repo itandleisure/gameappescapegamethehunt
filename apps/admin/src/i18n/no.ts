@@ -1710,4 +1710,6 @@ export const no: Record<string, string> = {
   "Bedrijfsnaam": "Firmanavn",
   "Postcode": "Postnummer",
   "E-mail voor facturen": "E-post for fakturaer",
+  "Kies een icoon": "Velg et ikon",
+  "Of typ of plak zelf een emoji": "Eller skriv eller lim inn en egen emoji",
 };

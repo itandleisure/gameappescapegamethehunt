@@ -1710,4 +1710,6 @@ export const ro: Record<string, string> = {
   "Bedrijfsnaam": "Numele firmei",
   "Postcode": "Cod poștal",
   "E-mail voor facturen": "E-mail pentru facturi",
+  "Kies een icoon": "Alege o pictogramă",
+  "Of typ of plak zelf een emoji": "Sau scrie ori lipește propriul emoji",
 };
